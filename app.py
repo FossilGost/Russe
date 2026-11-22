@@ -668,13 +668,23 @@ def create_app(test_config=None):
 
     @app.get("/audio/book/<slug>/<int:example>")
     def book_lesson_audio(slug, example):
-        index = book_by_slug.get(slug)
-        if index is None or index > next_book_lesson_index():
-            abort(404)
-        examples = book_lessons[index]["examples"]
+        examples = readable_book_lesson(slug)["examples"]
         if example >= len(examples):
             abort(404)
         return serve_audio(examples[example][0])
+
+    def readable_book_lesson(slug):
+        index = book_by_slug.get(slug)
+        if index is None or index > next_book_lesson_index():
+            abort(404)
+        return book_lessons[index]
+
+    @app.get("/courses/livre/<slug>/page/<int:page>")
+    def book_lesson_page(slug, page):
+        photos = readable_book_lesson(slug).get("photos", [])
+        if page >= len(photos):
+            abort(404)
+        return send_file(ROOT / "data" / "book_pages" / photos[page]["file"], mimetype="image/jpeg")
 
     @app.get("/alphabet")
     def alphabet():

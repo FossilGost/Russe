@@ -27,6 +27,27 @@ def load_book_lessons(directory):
                     for pair in entries
                 ):
                     raise ValueError(f"{key} doit contenir des paires de textes")
+            groups = lesson.get("dialogue_groups", [])
+            if not isinstance(groups, list) or any(type(count) is not int or count < 1 for count in groups):
+                raise ValueError("dialogue_groups doit contenir le nombre de répliques par passage")
+            if groups and sum(groups) != len(lesson["examples"]):
+                raise ValueError("les passages doivent couvrir toutes les répliques")
+            for photo in lesson.get("photos", []):
+                if (not re.fullmatch(r"[A-Za-z0-9_-]+\.jpg", photo["file"])
+                        or not isinstance(photo["pages"], str) or not photo["pages"].strip()):
+                    raise ValueError("chaque photo doit indiquer un fichier JPEG et ses pages")
+                if not (directory.parent / "book_pages" / photo["file"]).is_file():
+                    raise ValueError(f"photo introuvable : {photo['file']}")
+            for exercise in lesson.get("exercises", []):
+                if not isinstance(exercise["title"], str) or not exercise["title"].strip():
+                    raise ValueError("un intitulé est requis pour chaque série d’exercices")
+                items = exercise["items"]
+                if not isinstance(items, list) or not items or any(
+                    not isinstance(pair, list) or len(pair) != 2
+                    or not all(isinstance(text, str) and text.strip() for text in pair)
+                    for pair in items
+                ):
+                    raise ValueError("les exercices doivent contenir des paires consigne et corrigé")
             quiz = lesson["quiz"]
             if not isinstance(quiz, list) or not quiz:
                 raise ValueError("au moins une question est requise")

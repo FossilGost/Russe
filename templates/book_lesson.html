@@ -4,28 +4,93 @@
 {% block content %}
 <a class="text-button" href="{{ url_for('book_path') }}">← Leçons du livre</a>
 <div class="page-heading">
-  <div><p class="eyebrow">ÉTAPE {{ step }} / {{ count }}</p><h1>{{ lesson.title }}</h1><p>{{ lesson.goal }}</p></div>
+  <div>
+    <p class="eyebrow">ÉTAPE {{ step }} / {{ count }}</p>
+    <h1>{{ lesson.title }}</h1>
+    {% if lesson.title_ru %}<p class="book-russian-title" lang="ru">{{ lesson.title_ru }}</p>{% endif %}
+    <p>{{ lesson.goal }}</p>
+  </div>
   {% if completed %}<span class="completed-course">✓ Étape validée</span>{% else %}<a class="button outline" href="#validation">Aller au quiz ↓</a>{% endif %}
 </div>
-<div class="lesson-layout">
-  <article class="panel lesson-reading" aria-label="Explications de la leçon">
-    {% for title, text in lesson.sections %}
-    <section><h2>{{ title }}</h2><p>{{ text }}</p></section>
-    {% endfor %}
-  </article>
-  <aside class="lesson-examples">
-    <div class="section-title"><h2>Écoute et répète</h2></div>
-    {% for ru, fr in lesson.examples %}
-    <div class="panel lesson-example">
-      <h3 lang="ru">{{ ru }}</h3><p>{{ fr }}</p>
-      {{ pronunciation(ru, url_for('book_lesson_audio', slug=lesson.slug, example=loop.index0)) }}
-    </div>
+<article class="panel lesson-reading book-reading">
+  <section aria-labelledby="book-dialogue">
+    <h2 id="book-dialogue">{{ 'Texte et traduction' if lesson.dialogue_groups else 'Écoute et répète' }}</h2>
+    {% set offset = namespace(line=0) %}
+    {% for size in lesson.dialogue_groups or [lesson.examples|length] %}
+      {% if lesson.dialogue_groups %}<h3 class="book-passage">Passage {{ loop.index }}</h3>{% endif %}
+      <div class="book-dialogue">
+      {% for ru, fr in lesson.examples[offset.line:offset.line + size] %}
+        <div lang="ru" class="book-dialogue-russian">{{ ru }}</div>
+        <div>{{ fr }}</div>
+        {{ pronunciation(ru, url_for('book_lesson_audio', slug=lesson.slug, example=offset.line)) }}
+        {% set offset.line = offset.line + 1 %}
+      {% endfor %}
+      </div>
     {% endfor %}
     <p id="speech-status" class="tiny" role="status"></p>
-  </aside>
-</div>
+  </section>
+  {% if lesson.pronunciation %}
+  <section>
+    <h2>Prononciation</h2>
+    <ol class="book-notes">{% for note in lesson.pronunciation %}<li>{{ note }}</li>{% endfor %}</ol>
+  </section>
+  {% endif %}
+  {% if lesson.writing %}
+  <section>
+    <h2>Écriture</h2>
+    <p>Recopie ces mots ou phrases en cursive.{% if lesson.photos %} Les modèles manuscrits figurent dans les <a href="#pages-livre">pages photographiées</a>.{% endif %}</p>
+    <ul class="book-notes" lang="ru">{% for line in lesson.writing %}<li>{{ line }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% if lesson.vocabulary %}
+  <section><h2>Vocabulaire</h2><p>{{ lesson.vocabulary }}</p></section>
+  {% endif %}
+  {% if lesson.proverb %}
+  <section><h2>Expression du livre</h2><p><strong lang="ru">{{ lesson.proverb[0] }}</strong><br>{{ lesson.proverb[1] }}</p></section>
+  {% endif %}
+  <section>
+    <h2>Grammaire</h2>
+    {% for title, text in lesson.sections %}
+    <h3>{{ title }}</h3><p>{{ text }}</p>
+    {% endfor %}
+  </section>
+</article>
+{% if lesson.exercises %}
+<section class="panel book-validation">
+  <h2>Exercices du livre</h2>
+  {% set exercise_number = namespace(next=1) %}
+  {% for exercise in lesson.exercises %}
+  <details class="book-exercise">
+    <summary>{{ exercise.title }}</summary>
+    <ol start="{{ exercise_number.next }}">
+      {% for prompt, answer in exercise['items'] %}
+      <li>
+        {{ prompt }}
+        <details><summary>Voir le corrigé</summary><p>{{ answer }}</p></details>
+      </li>
+      {% endfor %}
+    </ol>
+  </details>
+  {% set exercise_number.next = exercise_number.next + exercise['items']|length %}
+  {% endfor %}
+</section>
+{% endif %}
+{% if lesson.photos %}
+<section id="pages-livre" class="panel book-validation">
+  <h2>Pages photographiées</h2>
+  {% for photo in lesson.photos %}
+  {% set page_url = url_for('book_lesson_page', slug=lesson.slug, page=loop.index0) %}
+  <details class="book-exercise">
+    <summary>Pages {{ photo.pages }}</summary>
+    <a href="{{ page_url }}">
+      <img class="book-page-photo" loading="lazy" src="{{ page_url }}" alt="Photographie des pages {{ photo.pages }} du livre">
+    </a>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
 <section id="validation" class="panel book-validation">
-  <h2>{{ 'Correction du quiz' if completed else 'Valide cette étape' }}</h2>
+  <h2>{{ 'Correction du quiz Slovo' if completed else 'Quiz Slovo · Valide cette étape' }}</h2>
   {% if completed %}
   {% for question in lesson.quiz %}
   <h3>{{ question.prompt }}</h3>
@@ -60,5 +125,5 @@
   <a class="button primary" href="{{ url_for('book_lesson', slug=following.slug) }}">Étape suivante →</a>
   {% endif %}
 </nav>
-<p class="course-provenance">{{ lesson.source }} Quiz et exemples adaptés pour Slovo.</p>
+<p class="course-provenance">{{ lesson.source }}</p>
 {% endblock %}

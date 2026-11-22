@@ -3,35 +3,132 @@
   "goal": "Parler de sa famille, choisir un possessif et demander où se trouve quelqu’un.",
   "source": "Dossier « lession livre », leçon 4, pages 22 à 25 (IMG_4087 et IMG_4089).",
   "sections": [
-    ["Choisir le pronom sujet", "Я, ты et он ou она́ correspondent à « je », « tu » et « il » ou « elle ». Оно́ reprend un nom neutre. Мы, вы et они́ correspondent à « nous », « vous » et « ils/elles ». Вы sert aussi à vouvoyer une personne."],
-    ["Accorder le possessif", "Мой, моя́, моё et мои́ ont le même sens de possession. Ils s’accordent avec ce qui est possédé : мой сын, моя́ семья́, моё окно́, мои́ де́ти. Твой, наш et ваш suivent le même principe."],
-    ["Dire où chacun se trouve", "Где? signifie « où ? ». Здесь et тут signifient « ici ». До́ма signifie « à la maison », tandis que дом est le nom « maison ». Pour opposer deux situations, emploie а ou но selon la nuance : а juxtapose ou oppose, но marque plus nettement « mais »."],
-    ["Prononcer et mettre au pluriel", "Le signe ь s’entend par son effet sur ce qui l’entoure. Dans гость, il adoucit le т final. Dans семья́, il sépare м de я, qui commence alors par un son [j]. Retiens quelques pluriels par paires : гость → го́сти, музе́й → музе́и, зда́ние → зда́ния."]
+    ["Гость", "Le livre présente des pluriels de noms de type mou. Au masculin : музе́й → музе́и, гость → го́сти. Au féminin : ба́ня → ба́ни, но́вость → но́вости. Au neutre : зда́ние → зда́ния."],
+    ["Я, ты, он", "Au singulier : я (je), ты (tu), он (il), она́ (elle) et оно́ pour un référent neutre. Au pluriel : мы (nous), вы (vous) et они́ (ils ou elles). Вы sert aussi à vouvoyer une personne."],
+    ["Мой, твой", "Les possessifs мой, твой, наш et ваш s’accordent avec ce qui est possédé. Au féminin, compare моя́, твоя́, на́ша, ва́ша. Au pluriel : мои́, твои́, на́ши, ва́ши. Dans la leçon, on passe par exemple de наш гость à на́ши го́сти."],
+    ["Но et а", "Но se traduit ici par « mais ». А se traduit par « et » ou « mais » selon le contraste. Dans « Ты студе́нт, а он нет », а introduit « quant à lui, non » : « Tu es étudiant, mais pas lui. »"]
   ],
   "examples": [
-    ["Где твой сын? Он до́ма.", "Où est ton fils ? Il est à la maison."],
-    ["Моя́ семья́ здесь.", "Ma famille est ici."],
-    ["Наши го́сти уже́ тут.", "Nos invités sont déjà ici."],
-    ["Ты студе́нт, а он нет.", "Tu es étudiant, mais lui ne l’est pas."]
+    ["— Я мясни́к, а мой сын — студе́нт. Вот он.", "— Je suis boucher et mon fils étudiant. Le voici."],
+    ["— Где твоя́ жена́?", "— Où est ta femme ?"],
+    ["— Она́ всегда́ до́ма, но она́ не здесь сего́дня.", "— Elle est toujours à la maison mais elle n’est pas ici aujourd’hui."],
+    ["Ты наш гость. Твои́ де́ти то́же на́ши го́сти.", "Tu es notre invité. Tes enfants aussi sont nos invités."],
+    ["— Кто вы?", "— Qui êtes-vous ?"],
+    ["— Мы студе́нты. А вы?", "— Nous sommes des étudiants. Et vous ?"],
+    ["— Мы то́же студе́нты.", "— Nous sommes aussi des étudiants."],
+    ["— Вот статья́. Кака́я но́вость?", "— Voici l’article. Quelle est la nouvelle ?"],
+    ["— Ваш муж и мои́ де́ти уже́ здесь? Где они́?", "— Votre mari et mes enfants sont déjà ici ? Où sont-ils ?"],
+    ["— Ва́ши де́ти уже́ здесь, а мой муж до́ма.", "— Vos enfants sont déjà ici, mais mon mari est à la maison."],
+    ["— Где зда́ние?", "— Où est l’édifice ?"],
+    ["— Оно́ там. Э́то музе́й.", "— Il est là-bas. C’est un musée."],
+    ["— Но́вые зда́ния — музе́и?", "— Les édifices neufs sont des musées ?"],
+    ["— Да, а си́нее зда́ние — магази́н.", "— Oui, mais l’édifice bleu est un magasin."],
+    ["— Вот ба́ня.", "— Voici l’établissement de bains."],
+    ["— Нет, ба́ни там.", "— Non, les établissements de bains sont là-bas."]
   ],
   "quiz": [
     {
-      "prompt": "Complète « … де́ти здесь » pour dire « Mes enfants sont ici ».",
-      "choices": ["Мой", "Мои́", "Моя́"],
+      "prompt": "Exercice 4 · Mets « Ва́ша ба́бушка здесь » au pluriel.",
+      "choices": [
+        "Ва́ша ба́бушка здесь.",
+        "Ва́ши ба́бушки здесь.",
+        "На́ши ба́бушки здесь."
+      ],
       "correct": 1,
-      "explanation": "Де́ти est au pluriel, donc le possessif prend la forme мои́."
+      "explanation": "Ва́ша et ба́бушка passent au pluriel : ва́ши ба́бушки."
     },
     {
-      "prompt": "Quel mot signifie « à la maison » ?",
-      "choices": ["до́ма", "дом", "где"],
+      "prompt": "Exercice 10 · Complète « … де́ти ».",
+      "choices": [
+        "Ва́ши",
+        "наш",
+        "ба́ни"
+      ],
       "correct": 0,
-      "explanation": "До́ма indique où l’on se trouve. Дом désigne le bâtiment."
+      "explanation": "Le possessif ва́ши s’accorde avec le pluriel де́ти."
     },
     {
-      "prompt": "Quel pronom permet de vouvoyer quelqu’un ?",
-      "choices": ["ты", "они́", "вы"],
+      "prompt": "Exercice 18 · Traduis « Elle est ici et lui là-bas ».",
+      "choices": [
+        "Он здесь, а она́ там.",
+        "Они́ здесь.",
+        "Она́ здесь, а он там."
+      ],
       "correct": 2,
-      "explanation": "Вы sert à parler à plusieurs personnes ou à vouvoyer une personne."
+      "explanation": "Она́ signifie « elle », здесь « ici », он « il » et там « là-bas »."
+    }
+  ],
+  "title_ru": "Семья́ и го́сти",
+  "dialogue_groups": [
+    4,
+    6,
+    6
+  ],
+  "photos": [
+    {
+      "file": "IMG_4087.jpg",
+      "pages": "22–23"
+    },
+    {
+      "file": "IMG_4089.jpg",
+      "pages": "24–25"
+    }
+  ],
+  "pronunciation": [
+    "Devant une voyelle, le ж de то́же se rapproche du j de « jour ». En fin de mot devant une pause, comme dans муж, il s’assourdit en ш, proche du ch français.",
+    "Ш et ж restent durs devant les voyelles. Compare уже́, на́ши et жена́. Après ces consonnes, и s’entend comme ы et, avant l’accent, е se réduit vers un son proche de ы.",
+    "Le signe mou ь adoucit la consonne précédente. Écoute la différence qu’il marque dans судьба́, гость et день. Il ne forme pas une syllabe à lui seul.",
+    "Entre une consonne et une voyelle comme я ou е, le signe ь peut marquer une séparation avec le son [j]. Écoute семья́."
+  ],
+  "writing": [
+    "Жена́. Но́вость. Зда́ние. Ба́ня. Статья́."
+  ],
+  "vocabulary": "Тут et здесь signifient tous deux « ici ». Le livre présente тут comme une manière d’insister sur le lieu précis où l’on se trouve.",
+  "proverb": ["Муж и жена́ — одна́ душа́.", "Le mari et la femme sont une seule âme."],
+  "exercises": [
+    {
+      "title": "A · Mets au pluriel",
+      "items": [
+        ["Моя́ кни́га но́вая.", "Мои́ кни́ги но́вые."],
+        ["Я мясни́к, а ты студе́нтка.", "Мы мясники́, а вы студе́нтки."],
+        ["Окно́ си́нее.", "О́кна си́ние."],
+        ["Ва́ша ба́бушка здесь.", "Ва́ши ба́бушки здесь."],
+        ["Наш гость там.", "На́ши го́сти там."],
+        ["Си́нее зда́ние — магази́н.", "Си́ние зда́ния — магази́ны."]
+      ]
+    },
+    {
+      "title": "B · Choisis le mot qui convient et recopie-le en cursive",
+      "items": [
+        ["… де́душка (она́, ба́бушка, мой).", "Мой"],
+        ["… гость (мой, твой, на́ши).", "Твой dans le corrigé du livre. Мой est également possible sans autre contexte."],
+        ["Они́ … (студе́нт, мясники́, сын).", "мясники́"],
+        ["… де́ти (наш, ба́ни, ва́ши).", "Ва́ши"],
+        ["Де́душка и дя́дя — на́ши … (го́сти, они́, зда́ния).", "го́сти"],
+        ["Где … мать? (моя́, твой, ваш)", "моя́"]
+      ]
+    },
+    {
+      "title": "C · Traduis en français",
+      "items": [
+        ["Кто вы? Я твой дя́дя.", "Qui êtes-vous ? Je suis ton oncle."],
+        ["Твоя́ мать и моя́ здесь.", "Ta mère et la mienne sont ici."],
+        ["Наш де́душка там сего́дня и ваш то́же.", "Notre grand-père est là-bas aujourd’hui et le vôtre aussi."],
+        ["Где на́ши го́сти? Вот они́, здесь.", "Où sont nos invités ? Les voici, ici."]
+      ]
+    },
+    {
+      "title": "D · Traduis en russe",
+      "items": [
+        ["Le mari et la femme sont étudiants.", "Муж и жена́ — студе́нты."],
+        ["Elle est ici et lui là-bas.", "Она́ здесь, а он там."],
+        ["Ils sont vos invités, mais pas moi.", "Они́ ва́ши го́сти, а я нет."],
+        ["Ils sont étudiants ? Oui, mais ils ne sont pas ici.", "Они́ студе́нты? Да, но они́ не здесь."],
+        ["Voici les nouvelles.", "Вот но́вости."],
+        ["Ton fils est ici.", "Твой сын здесь."],
+        ["Les enfants ne sont pas étudiants.", "Де́ти не студе́нты."],
+        ["Les édifices bleus sont des magasins.", "Си́ние зда́ния — магази́ны."]
+      ]
     }
   ]
 }

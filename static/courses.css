@@ -47,6 +47,18 @@
 .book-question label{display:flex;align-items:center;gap:10px;min-height:42px;cursor:pointer}
 .book-question input{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent)}
 .book-quiz-feedback{font-weight:600;color:var(--ink)}
+.book-russian-title,.book-dialogue-russian{font-weight:700;color:var(--ink)}
+.book-passage{margin:22px 0 10px}
+.book-dialogue{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px 22px;align-items:start;font-size:17px;line-height:1.5}
+.book-dialogue-russian{font-size:19px}
+.book-dialogue .speech-actions{margin:0}
+.book-reading h3{font-size:18px}
+.book-notes li,.book-exercise li{margin:8px 0;line-height:1.6}
+.book-exercise{border-top:1px solid var(--border);padding:12px 0}
+.book-exercise summary{cursor:pointer;padding:5px 0;font-weight:600}
+.book-exercise li summary{font-size:.9em;color:var(--accent)}
+.book-page-photo{display:block;max-width:100%;height:auto;border-radius:6px}
+@media(max-width:780px){.book-dialogue{grid-template-columns:1fr;gap:5px}.book-dialogue .speech-actions{margin-bottom:12px}}
 @media(max-width:1150px){.course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.course-welcome{align-items:flex-start;flex-direction:column}.lesson-layout{grid-template-columns:1fr}.lesson-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.lesson-examples>.section-title,.lesson-examples>#speech-status,.lesson-practice{grid-column:1/-1}.lesson-example{margin-bottom:0}.lesson-reading p{font-size:18px}}
 @media(max-width:780px){.sidebar nav{flex-wrap:wrap;justify-content:flex-start}.sidebar nav .nav-link{flex:0 1 auto}.course-card h4{font-size:21px}}
 @media(max-width:540px){.course-grid,.lesson-examples{grid-template-columns:1fr}.course-welcome{padding:22px}.course-card{padding:24px}.lesson-reading{padding:22px}.lesson-reading h2{font-size:22px}.lesson-reading p{font-size:17px;line-height:1.85}.lesson-pagination{flex-direction:column}.course-welcome .button{width:100%;white-space:normal}}

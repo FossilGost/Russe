@@ -7,6 +7,7 @@ RUN pip install --no-cache-dir --upgrade "pip>=26.2" && pip install --no-cache-d
 COPY app.py accounts.py storage.py security.py speech.py serve.py wsgi.py ./
 COPY data/*.json data/alphabet.py data/appearance.py data/book_lessons.py data/calendar_numbers.py data/courses.py data/learning.py data/
 COPY data/book_lessons/ data/book_lessons/
+COPY data/book_pages/ data/book_pages/
 COPY templates/ templates/
 COPY static/ static/
 COPY scripts/ scripts/

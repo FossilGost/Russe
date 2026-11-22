@@ -3,35 +3,131 @@
   "goal": "Présenter un lieu, dire où il se trouve et poser une première question.",
   "source": "Dossier « lession livre », leçon 1, pages 10 à 13 (IMG_4081 et IMG_4082).",
   "sections": [
-    ["Présenter ce qu’on voit", "Utilise вот pour montrer quelque chose et э́то pour l’identifier. Le russe n’a pas d’articles : дом peut se rendre par « une maison » ou « la maison » selon le contexte."],
-    ["Dire où c’est", "Тут signifie « ici » et там signifie « là-bas ». Au présent, le verbe « être » reste généralement implicite dans ces phrases. Pour marquer un contraste, la conjonction russe « а » relie les deux propositions après une virgule."],
-    ["Transformer une phrase en question", "Э́то дом. et Э́то дом? gardent les mêmes mots dans le même ordre. À l’oral, fais monter la voix sur le mot important de la question."],
-    ["Repérer le genre et l’accent", "Дом est masculin, ко́мната est féminin et окно́ est neutre. Ces terminaisons donnent des indices fréquents. Prononce nettement la syllabe accentuée : le premier о de окно́ est réduit. Dans сад, le д final s’entend comme un т."]
+    ["Дом", "Le russe n’a pas d’article. Selon le contexte, дом se traduit par « maison », « une maison » ou « la maison ». On distingue trois genres. Dans les exemples du livre, дом, сад et мост sont masculins. Ко́мната, Москва́, мука́, вода́ et доска́ sont féminins. Окно́, кино́ et вино́ sont neutres. Les terminaisons donnent des indices fréquents."],
+    ["Дом тут", "Dans ces phrases au présent, le verbe « être » reste implicite. Дом тут signifie « La maison est ici » et сад там signifie « Le jardin est là-bas »."],
+    ["Э́то", "Э́то дом signifie « C’est une maison ». Э́то Ива́н и А́нна signifie « Ce sont Jean et Anne ». Le démonstratif э́то garde sa forme."],
+    ["Э́то дом? — Да, э́то дом.", "L’ordre des mots peut rester celui de l’affirmation. À l’oral, la question se reconnaît à son intonation."],
+    ["Ко́мната тут, а окно́ там?", "Le mot а après une virgule met en contraste la chambre ici et la fenêtre là-bas. И relie simplement deux éléments, comme dans дом и сад."]
   ],
   "examples": [
-    ["Вот сад.", "Voici le jardin."],
-    ["Э́то окно́?", "Est-ce une fenêtre ?"],
-    ["Сад тут, а дом там.", "Le jardin est ici et la maison est là-bas."],
-    ["Э́то ко́мната.", "C’est une pièce."]
+    ["— Ива́н, вот дом.", "— Jean, voici la maison."],
+    ["— Э́то дом?", "— Est-ce une maison ?"],
+    ["— Да, э́то дом.", "— Oui, c’est une maison."],
+    ["— Дом тут?", "— La maison est-elle ici ?"],
+    ["— Да, дом тут.", "— Oui, la maison est ici."],
+    ["— Э́то ко́мната?", "— Est-ce une chambre ?"],
+    ["— Да, вот ко́мната.", "— Oui, voici une chambre."],
+    ["— Э́то окно́?", "— Est-ce une fenêtre ?"],
+    ["— Да, окно́ там.", "— Oui, la fenêtre est là-bas."],
+    ["— Э́то дом и сад. Вот ко́мната и окно́.", "— C’est une maison et un jardin. Voici une chambre et une fenêtre."],
+    ["— Ко́мната тут, а окно́ там?", "— La chambre est-elle ici et la fenêtre là ?"],
+    ["— Да, тут ко́мната, а там окно́.", "— Oui, ici est la chambre et là-bas la fenêtre."]
   ],
   "quiz": [
     {
-      "prompt": "Comment dire « Voici la maison » en la montrant ?",
-      "choices": ["Дом там.", "Вот дом.", "Э́то окно́."],
+      "prompt": "Exercice 21 · Complète « Вот … ».",
+      "choices": [
+        "и",
+        "мост",
+        "э́то"
+      ],
       "correct": 1,
-      "explanation": "Вот sert à montrer, et дом signifie « maison »."
+      "explanation": "Вот мост signifie « Voici un pont »."
     },
     {
-      "prompt": "Que signifie « Сад там » ?",
-      "choices": ["Le jardin est ici.", "Voici la fenêtre.", "Le jardin est là-bas."],
+      "prompt": "Exercice 18 · Traduis « La maison est-elle là-bas ? ».",
+      "choices": [
+        "Окно́ там?",
+        "Дом тут?",
+        "Дом там?"
+      ],
       "correct": 2,
-      "explanation": "Сад est le jardin et там signifie « là-bas »."
+      "explanation": "Дом signifie « maison » et там signifie « là-bas »."
     },
     {
-      "prompt": "Dans « Э́то окно́? », quel mot désigne la fenêtre ?",
-      "choices": ["окно́", "э́то", "ко́мната"],
+      "prompt": "Exercice 24 · Complète « Да, окно́ … ».",
+      "choices": [
+        "там",
+        "ко́мната",
+        "вино́"
+      ],
       "correct": 0,
-      "explanation": "Окно́ est le nom neutre qui signifie « fenêtre »."
+      "explanation": "Да, окно́ там signifie « Oui, la fenêtre est là-bas »."
+    }
+  ],
+  "title_ru": "Дом",
+  "dialogue_groups": [
+    5,
+    4,
+    3
+  ],
+  "photos": [
+    {
+      "file": "IMG_4081.jpg",
+      "pages": "10–11"
+    },
+    {
+      "file": "IMG_4082.jpg",
+      "pages": "12–13"
+    }
+  ],
+  "pronunciation": [
+    "En fin de mot, articule la consonne de дом et de там. Les approximations françaises « domme » et « tamme » du livre signalent le m audible.",
+    "Le д sonore s’assourdit en т en fin de mot ou devant une consonne sourde. Écoute сад : son д final se prononce [t].",
+    "Les voyelles sont nettes sous l’accent. Hors de la syllabe accentuée, leur son peut s’affaiblir ou changer.",
+    "Le а accentué se rapproche du a français de « pas ». Après l’accent, il s’affaiblit, comme dans ко́мната.",
+    "Le э accentué de э́то se rapproche du è français de « être ».",
+    "Le о de вот est net. Le premier о de окно́ est réduit, de même que le о final de э́то. Leur son varie selon leur position par rapport à l’accent."
+  ],
+  "writing": [
+    "Дом. Ко́мната. Окно́ тут. Сад. Вот Ива́н."
+  ],
+  "proverb": ["Он тут как до́ма.", "Il est ici comme chez lui (littéralement « comme à la maison »)."],
+  "exercises": [
+    {
+      "title": "A · Transcris en cursive russe",
+      "items": [
+        ["Дива́н", "Modèle manuscrit dans le corrigé de la page 13 · Дива́н"],
+        ["Дон", "Modèle manuscrit dans le corrigé de la page 13 · Дон"],
+        ["Во́дка", "Modèle manuscrit dans le corrigé de la page 13 · Во́дка"],
+        ["Квас", "Modèle manuscrit dans le corrigé de la page 13 · Квас"],
+        ["Дина́мо", "Modèle manuscrit dans le corrigé de la page 13 · Дина́мо"],
+        ["Тут", "Modèle manuscrit dans le corrigé de la page 13 · Тут"],
+        ["И", "Modèle manuscrit dans le corrigé de la page 13 · И"],
+        ["А", "Modèle manuscrit dans le corrigé de la page 13 · А"],
+        ["Сад", "Modèle manuscrit dans le corrigé de la page 13 · Сад"],
+        ["Э́то", "Modèle manuscrit dans le corrigé de la page 13 · Э́то"]
+      ]
+    },
+    {
+      "title": "B · Traduis en français",
+      "items": [
+        ["Э́то мост.", "C’est un pont."],
+        ["Тут доска́.", "Ici est la planche."],
+        ["Вот Москва́.", "Voici Moscou."],
+        ["Мука́ там?", "La farine est-elle là-bas ?"],
+        ["Вот мука́ и вода́.", "Voici la farine et l’eau."]
+      ]
+    },
+    {
+      "title": "C · Traduis en russe",
+      "items": [
+        ["La planche est là-bas.", "Доска́ там."],
+        ["Voici un jardin.", "Вот сад."],
+        ["La maison est-elle là-bas ?", "Дом там?"],
+        ["Le pont est ici et Moscou là-bas.", "Мост тут, а Москва́ там."],
+        ["Est-ce une chambre et une fenêtre ?", "Э́то ко́мната и окно́?"]
+      ]
+    },
+    {
+      "title": "D · Choisis le mot qui convient",
+      "items": [
+        ["Вот … (и, мост, э́то).", "мост"],
+        ["… тут (окно́, да, там).", "Окно́"],
+        ["Вот … и сад (дом, э́то, тут).", "дом"],
+        ["Да, окно́ … (ко́мната, там, вино́).", "там"],
+        ["Сад там, … дом тут (вода́, а, кино́).", "а"]
+      ]
     }
   ]
 }

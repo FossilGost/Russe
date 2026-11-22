@@ -53,7 +53,9 @@ class SlovoTests(unittest.TestCase):
         self.assertIn(f'href="{first}"', self.client.get(path).get_data(as_text=True))
         self.assertEqual(self.client.get(second).location, path)
         audio_url = f"/audio/book/{lessons[1]['slug']}/0"
+        photo_url = f"{second}/page/0"
         self.assertEqual(self.client.get(audio_url).status_code, 404)
+        self.assertEqual(self.client.get(photo_url).status_code, 404)
         self.assertIn("Valide d’abord", self.post(second, answer_0=0, answer_1=1, answer_2=2).get_data(as_text=True))
         response = self.post(first, answer_0=1, answer_1=0, answer_2=0).get_data(as_text=True)
         self.assertIn("Réponse à revoir.", response)
@@ -63,10 +65,20 @@ class SlovoTests(unittest.TestCase):
 
         for lesson in lessons:
             lesson_url = f"{path}/{lesson['slug']}"
-            self.assertEqual(self.client.get(lesson_url).status_code, 200)
+            page = self.client.get(lesson_url)
+            self.assertEqual(page.status_code, 200)
+            body = page.get_data(as_text=True)
+            last_example = len(lesson["examples"]) - 1
+            self.assertIn(f'data-audio-url="/audio/book/{lesson["slug"]}/{last_example}"', body)
+            if lesson.get("exercises"):
+                self.assertIn("Exercices du livre", body)
             response = self.post(lesson_url, **{f"answer_{i}": question["correct"]
                                                 for i, question in enumerate(lesson["quiz"])})
             self.assertIn("✓ Étape validée", response.get_data(as_text=True))
+        with self.client.get(photo_url) as photo:
+            self.assertEqual(photo.mimetype, "image/jpeg")
+            self.assertTrue(photo.data.startswith(b"\xff\xd8"))
+        self.assertEqual(self.client.get(f"{second}/page/999").status_code, 404)
         audio_file = Path(self.tmp.name) / "example.mp3"
         audio_file.write_bytes(b"audio")
         with patch("app.generate_audio", return_value=audio_file) as generate:
