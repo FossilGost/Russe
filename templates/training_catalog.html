@@ -1,0 +1,57 @@
+{% from 'locked_content.html' import lock %}
+{% from 'access_filter.html' import access_filter %}
+{% set selected = request.args.get('access') %}
+{% set selected = selected if selected in ('available', 'locked') else none %}
+{% set exercises = [
+  ('quiz', '▦', 'Un mot russe, 4 choix. À toi de trouver sa traduction.', '+10 XP / réponse'),
+  ('copy', '✎', 'Observe, recopie et apprivoise les lettres cyrilliques.', '+15 XP / réponse'),
+  ('listen_quiz', '🎧', 'Écoute le russe et retrouve son écriture parmi 4 mots.', '+10 XP / réponse'),
+  ('type', '⌨', 'Retrouve le mot russe et fais travailler ta mémoire.', '+15 XP / réponse'),
+  ('mixed', '↝', 'Alterne les questions de traduction et d’écriture.', '+10 à 15 XP / réponse'),
+  ('dictation', '♫', 'Écoute sans voir le mot, puis écris-le en russe.', '+15 XP / réponse')
+] %}
+<div class="section-title" id="entrainements"><h2>Entraînements</h2><a href="{{ url_for('vocabulary') }}">Tous mes mots →</a></div>
+{{ access_filter('home', selected, 'Filtrer les entraînements', 'entrainements') }}
+{% for status, title in [('available', 'Entraînements déverrouillés'), ('locked', 'Entraînements verrouillés')] if not selected or selected == status %}
+{% set unlocked = status == 'available' %}
+{% set topics = groups|selectattr('access.unlocked', 'equalto', unlocked)|list %}
+{% set modes_in_section = learning.modes.values()|selectattr('unlocked', 'equalto', unlocked)|list %}
+{% if topics or modes_in_section %}
+<section class="access-section" id="training-{{ status }}">
+  <h3>{{ title }}</h3>
+  {% if modes_in_section %}
+  <div class="exercise-grid">
+    {% for mode, icon, description, tag in exercises if learning.modes[mode].unlocked == unlocked %}
+    <form action="{{ url_for('start') }}" method="post" class="exercise-card{{ '' if unlocked else ' quiz-locked' }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <input type="hidden" name="mode" value="{{ mode }}">
+      <span class="exercise-icon" aria-hidden="true">{{ icon }}</span><span class="xp-label">{{ tag }}</span>
+      <h4>{{ modes[mode] }}</h4><p>{{ description }}</p>
+      {% if not unlocked %}{{ lock(learning.modes[mode], 'Entraînement') }}{% endif %}
+      <button class="text-button" {% if not unlocked %}disabled{% endif %}>{{ 'Jouer ↗' if unlocked else 'À débloquer' }}</button>
+    </form>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if topics %}
+  <h4 class="access-topics-title">Par thème</h4>
+  <div class="topic-grid">
+    {% for group in topics %}
+    <form method="post" action="{{ url_for('start') }}" class="topic-card{{ '' if unlocked else ' quiz-locked' }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <input type="hidden" name="mode" value="{{ practice_mode }}">
+      <input type="hidden" name="category" value="{{ group.name }}">
+      <div class="topic-top"><span class="topic-symbol" aria-hidden="true">{{ ['⌂','☀','♫','文','✦','☕'][loop.index0%6] }}</span><span class="tiny">{{ group.count }} mots</span></div>
+      <h5>{{ group.name }}</h5>
+      {% if not unlocked %}{{ lock(group.access, 'Thème') }}{% endif %}
+      <div class="progress-track"><span style="width:{{ group.mastered/group.count*100 }}%"></span></div>
+      <div class="topic-bottom"><small>{{ group.mastered }} maîtrisé{{ 's' if group.mastered!=1 }}</small><button {% if not unlocked %}disabled{% endif %} aria-label="Travailler : {{ group.name }}">→</button></div>
+    </form>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% elif selected == 'locked' %}
+<p>Tous les entraînements sont déverrouillés.</p>
+{% endif %}
+{% endfor %}

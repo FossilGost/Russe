@@ -1,0 +1,6 @@
+{% macro lock(access, label='Contenu') -%}
+<div class="content-lock" role="group" aria-label="{{ label }} verrouillé. Déblocage à {{ access.xp }} XP, encore {{ access.remaining }} XP.">
+  <svg class="content-lock-icon" width="72" height="72" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><path d="M19 28V19a13 13 0 0 1 26 0v9" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><rect x="9" y="25" width="46" height="34" rx="10" fill="currentColor"/><circle cx="32" cy="39" r="5" fill="var(--paper)"/><path d="M32 42v7" stroke="var(--paper)" stroke-width="4" stroke-linecap="round"/></svg>
+  <strong>Verrouillé</strong><span>Déblocage à {{ access.xp }} XP</span><small>Encore {{ access.remaining }} XP à gagner</small>
+</div>
+{%- endmacro %}

@@ -15,6 +15,8 @@ function setup({ delayed=false, storage=new Map(), account='7' }={}) {
     {name:'strict',type:'checkbox',checked:false},
     {name:'theme',type:'radio',value:'normal',checked:true},
     {name:'theme',type:'radio',value:'full-dark',checked:false},
+    {name:'accent_color',type:'radio',value:'blue',checked:true},
+    {name:'accent_color',type:'radio',value:'violet',checked:false},
     {name:'voice',type:'select-one',value:'svetlana'},
     {name:'length',type:'select-one',value:'10'},
   ];
@@ -54,6 +56,9 @@ module.exports=async function run(){
   const direct=setup();
   direct.change('theme','full-dark');
   assert.equal(direct.document.documentElement.dataset.theme,'full-dark','theme applies before a request');
+  direct.change('accent_color','violet');
+  assert.equal(direct.document.documentElement.dataset.color,'violet','primary color applies immediately without changing brightness');
+  assert.equal(direct.document.documentElement.dataset.theme,'full-dark');
   direct.change('sound',false);
   assert.equal(direct.document.body.dataset.sound,'0','sound switches off immediately');
   await direct.tick();
@@ -61,6 +66,7 @@ module.exports=async function run(){
   assert.equal(direct.calls[0].options.body.get('csrf'),'csrf-fixture');
   assert.equal(direct.calls[0].options.body.get('sound'),'0','unchecked toggles are explicitly saved');
   assert.equal(direct.calls[0].options.body.get('theme'),'full-dark');
+  assert.equal(direct.calls[0].options.body.get('accent_color'),'violet');
   assert.equal(direct.status.dataset.state,'saved');
   assert.equal(direct.storage.size,0,'acknowledged changes leave the recovery queue');
 

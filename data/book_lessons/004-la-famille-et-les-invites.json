@@ -1,0 +1,37 @@
+{
+  "title": "La famille et les invités",
+  "goal": "Parler de sa famille, choisir un possessif et demander où se trouve quelqu’un.",
+  "source": "Dossier « lession livre », leçon 4, pages 22 à 25 (IMG_4087 et IMG_4089).",
+  "sections": [
+    ["Choisir le pronom sujet", "Я, ты et он ou она́ correspondent à « je », « tu » et « il » ou « elle ». Оно́ reprend un nom neutre. Мы, вы et они́ correspondent à « nous », « vous » et « ils/elles ». Вы sert aussi à vouvoyer une personne."],
+    ["Accorder le possessif", "Мой, моя́, моё et мои́ ont le même sens de possession. Ils s’accordent avec ce qui est possédé : мой сын, моя́ семья́, моё окно́, мои́ де́ти. Твой, наш et ваш suivent le même principe."],
+    ["Dire où chacun se trouve", "Где? signifie « où ? ». Здесь et тут signifient « ici ». До́ма signifie « à la maison », tandis que дом est le nom « maison ». Pour opposer deux situations, emploie а ou но selon la nuance : а juxtapose ou oppose, но marque plus nettement « mais »."],
+    ["Prononcer et mettre au pluriel", "Le signe ь s’entend par son effet sur ce qui l’entoure. Dans гость, il adoucit le т final. Dans семья́, il sépare м de я, qui commence alors par un son [j]. Retiens quelques pluriels par paires : гость → го́сти, музе́й → музе́и, зда́ние → зда́ния."]
+  ],
+  "examples": [
+    ["Где твой сын? Он до́ма.", "Où est ton fils ? Il est à la maison."],
+    ["Моя́ семья́ здесь.", "Ma famille est ici."],
+    ["Наши го́сти уже́ тут.", "Nos invités sont déjà ici."],
+    ["Ты студе́нт, а он нет.", "Tu es étudiant, mais lui ne l’est pas."]
+  ],
+  "quiz": [
+    {
+      "prompt": "Complète « … де́ти здесь » pour dire « Mes enfants sont ici ».",
+      "choices": ["Мой", "Мои́", "Моя́"],
+      "correct": 1,
+      "explanation": "Де́ти est au pluriel, donc le possessif prend la forme мои́."
+    },
+    {
+      "prompt": "Quel mot signifie « à la maison » ?",
+      "choices": ["до́ма", "дом", "где"],
+      "correct": 0,
+      "explanation": "До́ма indique où l’on se trouve. Дом désigne le bâtiment."
+    },
+    {
+      "prompt": "Quel pronom permet de vouvoyer quelqu’un ?",
+      "choices": ["ты", "они́", "вы"],
+      "correct": 2,
+      "explanation": "Вы sert à parler à plusieurs personnes ou à vouvoyer une personne."
+    }
+  ]
+}

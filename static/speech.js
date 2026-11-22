@@ -149,7 +149,9 @@
     const voice = browserVoice || rankedVoices().find(v => v.voiceURI === selected) || rankedVoices()[0];
     if (!voice) { sayStatus('Aucune voix russe disponible sur cet appareil. Choisis Svetlana ou Dmitry avec une connexion Internet.'); return; }
     browserVoice = voice;
-    utterance = new SpeechSynthesisUtterance(text.replace(/\u0301/g, ''));
+    const unmarked = text.replace(/\u0301/g, '');
+    // Keep the stress when speaking a single letter, such as о́.
+    utterance = new SpeechSynthesisUtterance(unmarked.length === 1 ? text : unmarked);
     utterance.lang = 'ru-RU'; utterance.voice = voice; utterance.rate = { slow: 0.75, normal: 0.9, fast: 1 }[rate] || 0.9;
     utterance.pitch = 1;
     utterance.volume = volume();

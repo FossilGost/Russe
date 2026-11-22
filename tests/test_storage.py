@@ -14,6 +14,24 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class StorageTests(unittest.TestCase):
+    def test_primary_color_migration_preserves_existing_accounts_and_progress(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'existing.sqlite3'
+            with closing(sqlite3.connect(path)) as db:
+                initialize(db,path)
+                db.execute("INSERT INTO users(id,username,created) VALUES(2,'existing','now')")
+                db.execute("INSERT INTO settings(id,name,theme) VALUES(2,'Camille','full-dark')")
+                db.execute("INSERT INTO mastery(user_id,word_id,chain,favorite) VALUES(2,1,3,1)")
+                db.execute('ALTER TABLE settings DROP COLUMN accent_color')
+                db.commit()
+                initialize(db,path)
+                self.assertEqual(db.execute('SELECT name,theme,accent_color FROM settings WHERE id=2').fetchone(),('Camille','full-dark','blue'))
+                self.assertEqual(db.execute('SELECT chain,favorite FROM mastery WHERE user_id=2').fetchone(),(3,1))
+                db.execute("UPDATE settings SET accent_color='violet' WHERE id=2")
+                db.commit()
+                initialize(db,path)
+                self.assertEqual(db.execute('SELECT accent_color FROM settings WHERE id=2').fetchone()[0],'violet')
+
     def test_full_legacy_migration_is_atomic_and_preserves_history(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "legacy.sqlite3"

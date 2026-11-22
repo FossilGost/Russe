@@ -1,0 +1,10 @@
+<fieldset class="primary-color-settings">
+  <legend>Couleur principale</legend>
+  <p class="tiny">Choisis ta couleur pour les boutons, les liens et le thème principal. Elle s’applique immédiatement dans les cinq ambiances.</p>
+  <div class="color-options">
+    {% for value, color in colors.items() %}<label class="color-option" style="--color-chip:{{ color[1] }}">
+      <input type="radio" name="accent_color" value="{{ value }}" {{ 'checked' if profile.accent_color==value }}>
+      <span class="color-dot" aria-hidden="true">✓</span><strong>{{ color[0] }}</strong>
+    </label>{% endfor %}
+  </div>
+</fieldset>

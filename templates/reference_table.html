@@ -1,0 +1,4 @@
+<section class="lesson-reference"><h2>Toute la liste, dans l’ordre</h2><p class="tiny">Écoute à ton rythme. Les accents indiquent les syllabes à appuyer.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Français / nombre</th><th scope="col">Russe</th><th scope="col">Prononciation</th></tr></thead><tbody>
+{% for word in reference_words %}<tr><th scope="row">{{ word.fr }}</th><td lang="ru" class="reference-russian">{{ word.ru }}</td><td><div class="speech-actions">{% for rate,label in [('normal','Écouter'),('slow','Lent')] %}<button class="sound-icon" type="button" data-speak="{{ word.ru }}" data-audio-url="{{ url_for('audio',word_id=word.id) }}" {% if rate=='slow' %}data-speech-rate="slow"{% endif %} aria-label="{{ label }} : {{ word.ru }}">{{ label }}</button>{% endfor %}</div></td></tr>{% endfor %}
+</tbody></table></div></section>

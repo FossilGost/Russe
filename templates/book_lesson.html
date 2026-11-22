@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% from 'pronunciation.html' import pronunciation %}
+{% block title %}{{ lesson.title }} · Leçons du livre{% endblock %}
+{% block content %}
+<a class="text-button" href="{{ url_for('book_path') }}">← Leçons du livre</a>
+<div class="page-heading">
+  <div><p class="eyebrow">ÉTAPE {{ step }} / {{ count }}</p><h1>{{ lesson.title }}</h1><p>{{ lesson.goal }}</p></div>
+  {% if completed %}<span class="completed-course">✓ Étape validée</span>{% else %}<a class="button outline" href="#validation">Aller au quiz ↓</a>{% endif %}
+</div>
+<div class="lesson-layout">
+  <article class="panel lesson-reading" aria-label="Explications de la leçon">
+    {% for title, text in lesson.sections %}
+    <section><h2>{{ title }}</h2><p>{{ text }}</p></section>
+    {% endfor %}
+  </article>
+  <aside class="lesson-examples">
+    <div class="section-title"><h2>Écoute et répète</h2></div>
+    {% for ru, fr in lesson.examples %}
+    <div class="panel lesson-example">
+      <h3 lang="ru">{{ ru }}</h3><p>{{ fr }}</p>
+      {{ pronunciation(ru, url_for('book_lesson_audio', slug=lesson.slug, example=loop.index0)) }}
+    </div>
+    {% endfor %}
+    <p id="speech-status" class="tiny" role="status"></p>
+  </aside>
+</div>
+<section id="validation" class="panel book-validation">
+  <h2>{{ 'Correction du quiz' if completed else 'Valide cette étape' }}</h2>
+  {% if completed %}
+  {% for question in lesson.quiz %}
+  <h3>{{ question.prompt }}</h3>
+  <p><strong>{{ question.choices[question.correct] }}</strong> · {{ question.explanation }}</p>
+  {% endfor %}
+  {% else %}
+  <p>Toutes les réponses doivent être justes pour valider la leçon.</p>
+  {% if correct %}<p class="book-quiz-feedback" role="alert">Tu as {{ correct|select|list|length }} bonne(s) réponse(s) sur {{ correct|length }}. Corrige les réponses signalées puis réessaie.</p>{% endif %}
+  <form method="post" action="{{ url_for('book_lesson', slug=lesson.slug) }}#validation">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    {% for question in lesson.quiz %}
+    {% set question_index = loop.index0 %}
+    <fieldset class="book-question">
+      <legend>{{ loop.index }}. {{ question.prompt }}</legend>
+      {% for choice in question.choices %}
+      <label>
+        <input type="radio" name="answer_{{ question_index }}" value="{{ loop.index0 }}"
+               {% if selections and selections[question_index] == loop.index0|string %}checked{% endif %} required>
+        {{ choice }}
+      </label>
+      {% endfor %}
+      {% if correct and not correct[question_index] %}<p class="book-quiz-feedback">Réponse à revoir.</p>{% endif %}
+    </fieldset>
+    {% endfor %}
+    <button class="button primary" type="submit">Vérifier mes réponses</button>
+  </form>
+  {% endif %}
+</section>
+<nav class="lesson-pagination" aria-label="Parcourir les leçons du livre">
+  <a class="button outline" href="{{ url_for('book_path') }}">← Toutes les étapes</a>
+  {% if completed and following %}
+  <a class="button primary" href="{{ url_for('book_lesson', slug=following.slug) }}">Étape suivante →</a>
+  {% endif %}
+</nav>
+<p class="course-provenance">{{ lesson.source }} Quiz et exemples adaptés pour Slovo.</p>
+{% endblock %}

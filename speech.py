@@ -18,7 +18,10 @@ RATES = {"slow": "-25%", "normal": "-10%", "fast": "+0%"}
 
 def generate_audio(text: str, voice: str, rate: str, cache: Path) -> Path:
     speaker, speed = VOICES[voice], RATES[rate]
-    text = text.replace("\u0301", "")
+    unmarked = text.replace("\u0301", "")
+    # An isolated letter needs its stress mark: bare о can sound like а.
+    if len(unmarked) != 1:
+        text = unmarked
     fingerprint = hashlib.sha256(f"{speaker}|{speed}|{text}".encode("utf-8")).hexdigest()
     cache.mkdir(parents=True, exist_ok=True)
     destination = cache / f"{fingerprint}.mp3"

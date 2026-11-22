@@ -7,7 +7,7 @@
   const form = document.getElementById('settings-form');
   const status = document.getElementById('settings-save-status');
   const retry = document.getElementById('settings-retry');
-  const fields = new Set(['name', 'goal', 'length', 'strict', 'sound', 'theme', 'voice', 'speech_rate', 'browser_voice', 'volume', 'keyboard_open']);
+  const fields = new Set(['name', 'goal', 'length', 'strict', 'sound', 'theme', 'accent_color', 'voice', 'speech_rate', 'browser_voice', 'volume', 'keyboard_open']);
   let pending = {}, timer, saving = false;
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
@@ -39,8 +39,8 @@
     const datasetNames = { voice: 'voice', speech_rate: 'speechRate', browser_voice: 'browserVoice', sound: 'sound', volume: 'volume', keyboard_open: 'keyboardOpen' };
     for (const [key, value] of Object.entries(values)) {
       if (datasetNames[key]) document.body.dataset[datasetNames[key]] = String(value);
-      if (key === 'theme') {
-        document.documentElement.dataset.theme = value;
+      if (key === 'theme' || key === 'accent_color') {
+        document.documentElement.dataset[key === 'theme' ? 'theme' : 'color'] = value;
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
       }

@@ -1,0 +1,37 @@
+{
+  "title": "La maison",
+  "goal": "Présenter un lieu, dire où il se trouve et poser une première question.",
+  "source": "Dossier « lession livre », leçon 1, pages 10 à 13 (IMG_4081 et IMG_4082).",
+  "sections": [
+    ["Présenter ce qu’on voit", "Utilise вот pour montrer quelque chose et э́то pour l’identifier. Le russe n’a pas d’articles : дом peut se rendre par « une maison » ou « la maison » selon le contexte."],
+    ["Dire où c’est", "Тут signifie « ici » et там signifie « là-bas ». Au présent, le verbe « être » reste généralement implicite dans ces phrases. Pour marquer un contraste, la conjonction russe « а » relie les deux propositions après une virgule."],
+    ["Transformer une phrase en question", "Э́то дом. et Э́то дом? gardent les mêmes mots dans le même ordre. À l’oral, fais monter la voix sur le mot important de la question."],
+    ["Repérer le genre et l’accent", "Дом est masculin, ко́мната est féminin et окно́ est neutre. Ces terminaisons donnent des indices fréquents. Prononce nettement la syllabe accentuée : le premier о de окно́ est réduit. Dans сад, le д final s’entend comme un т."]
+  ],
+  "examples": [
+    ["Вот сад.", "Voici le jardin."],
+    ["Э́то окно́?", "Est-ce une fenêtre ?"],
+    ["Сад тут, а дом там.", "Le jardin est ici et la maison est là-bas."],
+    ["Э́то ко́мната.", "C’est une pièce."]
+  ],
+  "quiz": [
+    {
+      "prompt": "Comment dire « Voici la maison » en la montrant ?",
+      "choices": ["Дом там.", "Вот дом.", "Э́то окно́."],
+      "correct": 1,
+      "explanation": "Вот sert à montrer, et дом signifie « maison »."
+    },
+    {
+      "prompt": "Que signifie « Сад там » ?",
+      "choices": ["Le jardin est ici.", "Voici la fenêtre.", "Le jardin est là-bas."],
+      "correct": 2,
+      "explanation": "Сад est le jardin et там signifie « là-bas »."
+    },
+    {
+      "prompt": "Dans « Э́то окно́? », quel mot désigne la fenêtre ?",
+      "choices": ["окно́", "э́то", "ко́мната"],
+      "correct": 0,
+      "explanation": "Окно́ est le nom neutre qui signifie « fenêtre »."
+    }
+  ]
+}

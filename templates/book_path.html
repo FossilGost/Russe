@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Leçons du livre{% endblock %}
+{% block content %}
+<a class="text-button" href="{{ url_for('courses') }}">← Tous les cours</a>
+<div class="page-heading">
+  <div><h1>Leçons du livre</h1><p>Réussis le quiz de chaque leçon pour accéder à la suivante.</p></div>
+  <span class="count-tag">{{ next_index }} / {{ lessons|length }} étapes validées</span>
+</div>
+{% if lessons %}
+<ol class="course-grid book-path">
+  {% for lesson in lessons %}
+  {% set locked = loop.index0 > next_index %}
+  <li>
+    {% if locked %}
+    <article class="panel course-card quiz-locked course-locked">
+    {% else %}
+    <a class="panel course-card" href="{{ url_for('book_lesson', slug=lesson.slug) }}">
+    {% endif %}
+      <span class="course-number">Étape {{ loop.index }}</span>
+      <h2>{{ lesson.title }}</h2>
+      <p>{{ lesson.goal }}</p>
+      {% if locked %}
+      <span class="book-lock"><span aria-hidden="true">🔒</span> Valide l’étape {{ loop.index - 1 }}</span>
+      {% elif loop.index0 < next_index %}
+      <span class="completed-course">✓ Validée · Relire la leçon</span>
+      {% else %}
+      <span class="course-open">Ouvrir la leçon →</span>
+      {% endif %}
+    {% if locked %}</article>{% else %}</a>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p>Aucune leçon du livre n’est disponible.</p>
+{% endif %}
+{% endblock %}

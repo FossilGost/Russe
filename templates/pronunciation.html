@@ -1,0 +1,8 @@
+{% macro pronunciation(text, audio_url) %}
+<div class="speech-actions">
+  {% for rate, label in [('normal', 'Écouter'), ('slow', 'Écouter lentement')] %}
+  <button class="sound-icon" type="button" data-speak="{{ text }}" data-audio-url="{{ audio_url }}"
+          {% if rate == 'slow' %}data-speech-rate="slow"{% endif %} aria-label="{{ label }} : {{ text }}">{{ label }}</button>
+  {% endfor %}
+</div>
+{% endmacro %}

@@ -1,0 +1,37 @@
+{
+  "title": "Décrire au singulier et au pluriel",
+  "goal": "Accorder un adjectif et demander de quel genre de chose il s’agit.",
+  "source": "Dossier « lession livre », leçon 3, pages 18 à 21 (IMG_4085 et IMG_4086).",
+  "sections": [
+    ["Passer au pluriel", "Compare мост → мосты́ (ponts), газе́та → газе́ты (journaux) et окно́ → о́кна (fenêtres). Le pluriel a plusieurs terminaisons et l’accent peut bouger. Après г, к, х, ж, ч, ш et щ, on écrit и à la place de ы : кни́га → кни́ги."],
+    ["Accorder les adjectifs", "Avec но́вый (nouveau), compare но́вый мост, но́вая кни́га, но́вое окно́ et но́вые мосты́. Avec си́ний (bleu), les formes sont си́ний, си́няя, си́нее et си́ние."],
+    ["Demander « quel ? »", "Како́й s’accorde comme un adjectif : како́й мост au masculin, кака́я кни́га au féminin, како́е окно́ au neutre et каки́е мосты́ au pluriel."],
+    ["Écouter les terminaisons", "Dans но́вый, le й final se prononce brièvement. Dans си́ний, le premier и porte l’accent. Compare surtout la fin de си́няя et de си́нее pour entendre la différence entre le féminin et le neutre."]
+  ],
+  "examples": [
+    ["Э́то но́вый мост.", "C’est un pont neuf."],
+    ["Вот си́няя кни́га.", "Voici un livre bleu."],
+    ["Како́е э́то окно́?", "De quel genre de fenêtre s’agit-il ?"],
+    ["Вот но́вые газе́ты.", "Voici de nouveaux journaux."]
+  ],
+  "quiz": [
+    {
+      "prompt": "Complète « … кни́га? » avec la forme de « quel ».",
+      "choices": ["Како́й", "Каки́е", "Кака́я"],
+      "correct": 2,
+      "explanation": "Кни́га est un nom féminin singulier, donc on emploie кака́я."
+    },
+    {
+      "prompt": "Quelle expression signifie « des ponts neufs » ?",
+      "choices": ["но́вое окно́", "но́вые мосты́", "но́вый мост"],
+      "correct": 1,
+      "explanation": "Мосты́ est au pluriel et s’accorde avec но́вые."
+    },
+    {
+      "prompt": "Quel est le pluriel de « окно́ » ?",
+      "choices": ["о́кна", "окно́", "кни́ги"],
+      "correct": 0,
+      "explanation": "Окно́ devient о́кна au pluriel. L’accent passe sur la première syllabe."
+    }
+  ]
+}

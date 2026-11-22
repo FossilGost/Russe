@@ -1,0 +1,13 @@
+<div class="volume-control" data-volume-state="high">
+  <button id="volume-mute" class="volume-mute" type="button" aria-label="Couper le son" aria-pressed="false" title="Couper le son">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 4 6 8H3v8h3l5 4V4Z"/>
+      <path class="volume-wave" d="M15 8a6 6 0 0 1 0 8"/>
+      <path class="volume-wave volume-wave-outer" d="M18 5a10 10 0 0 1 0 14"/>
+      <path class="volume-cross" d="m16 9 5 6m0-6-5 6"/>
+    </svg>
+  </button>
+  <label class="volume-label" for="app-volume">Volume des voix et des effets sonores</label>
+  <input id="app-volume" type="range" min="0" max="100" step="1" value="{{ profile.volume|default(100) }}" aria-label="Volume des voix et des effets sonores">
+  <output id="volume-value" for="app-volume">{{ profile.volume|default(100) }} %</output>
+</div>

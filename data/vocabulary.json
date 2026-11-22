@@ -1,5 +1,6 @@
 {
   "sources": {
+    "calendar_numbers": "Complément pédagogique Slovo demandé : jours de la semaine, mois de l’année et nombres de 0 à 100",
     "prepositions": "Complément pédagogique : prépositions russes courantes et exemples contextualisés (ajout à la demande)",
     "consonnes": "fiche_pedagogique_consonnes.pdf",
     "accent": "fiche_pedagogique_accent_tonique.pdf",
@@ -438,7 +439,7 @@
       "id": 61,
       "ru": "март",
       "fr": "mars",
-      "category": "Au quotidien",
+      "category": "Les mois de l’année",
       "source": "lecon2"
     },
     {
@@ -858,7 +859,7 @@
       "id": 121,
       "ru": "пя́тница",
       "fr": "vendredi",
-      "category": "Météo et soirée",
+      "category": "Les jours de la semaine",
       "source": "soir"
     },
     {
@@ -2085,6 +2086,832 @@
       "fr": "le long de la rue",
       "category": "Les prépositions",
       "source": "prepositions"
+    },
+    {
+      "id": 297,
+      "ru": "понеде́льник",
+      "fr": "lundi",
+      "category": "Les jours de la semaine",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 298,
+      "ru": "вто́рник",
+      "fr": "mardi",
+      "category": "Les jours de la semaine",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 299,
+      "ru": "среда́",
+      "fr": "mercredi",
+      "category": "Les jours de la semaine",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 300,
+      "ru": "четве́рг",
+      "fr": "jeudi",
+      "category": "Les jours de la semaine",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 301,
+      "ru": "суббо́та",
+      "fr": "samedi",
+      "category": "Les jours de la semaine",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 302,
+      "ru": "воскресе́нье",
+      "fr": "dimanche",
+      "category": "Les jours de la semaine",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 303,
+      "ru": "янва́рь",
+      "fr": "janvier",
+      "category": "Les mois de l’année",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 304,
+      "ru": "февра́ль",
+      "fr": "février",
+      "category": "Les mois de l’année",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 305,
+      "ru": "апре́ль",
+      "fr": "avril",
+      "category": "Les mois de l’année",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 306,
+      "ru": "май",
+      "fr": "mai",
+      "category": "Les mois de l’année",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 307,
+      "ru": "ию́нь",
+      "fr": "juin",
+      "category": "Les mois de l’année",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 308,
+      "ru": "ию́ль",
+      "fr": "juillet",
+      "category": "Les mois de l’année",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 309,
+      "ru": "а́вгуст",
+      "fr": "août",
+      "category": "Les mois de l’année",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 310,
+      "ru": "сентя́брь",
+      "fr": "septembre",
+      "category": "Les mois de l’année",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 311,
+      "ru": "октя́брь",
+      "fr": "octobre",
+      "category": "Les mois de l’année",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 312,
+      "ru": "ноя́брь",
+      "fr": "novembre",
+      "category": "Les mois de l’année",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 313,
+      "ru": "дека́брь",
+      "fr": "décembre",
+      "category": "Les mois de l’année",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 314,
+      "ru": "ноль",
+      "fr": "0",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 315,
+      "ru": "оди́н",
+      "fr": "1",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 316,
+      "ru": "два",
+      "fr": "2",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 317,
+      "ru": "три",
+      "fr": "3",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 318,
+      "ru": "четы́ре",
+      "fr": "4",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 319,
+      "ru": "пять",
+      "fr": "5",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 320,
+      "ru": "шесть",
+      "fr": "6",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 321,
+      "ru": "семь",
+      "fr": "7",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 322,
+      "ru": "во́семь",
+      "fr": "8",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 323,
+      "ru": "де́вять",
+      "fr": "9",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 324,
+      "ru": "де́сять",
+      "fr": "10",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 325,
+      "ru": "оди́ннадцать",
+      "fr": "11",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 326,
+      "ru": "двена́дцать",
+      "fr": "12",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 327,
+      "ru": "трина́дцать",
+      "fr": "13",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 328,
+      "ru": "четы́рнадцать",
+      "fr": "14",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 329,
+      "ru": "пятна́дцать",
+      "fr": "15",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 330,
+      "ru": "шестна́дцать",
+      "fr": "16",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 331,
+      "ru": "семна́дцать",
+      "fr": "17",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 332,
+      "ru": "восемна́дцать",
+      "fr": "18",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 333,
+      "ru": "девятна́дцать",
+      "fr": "19",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 334,
+      "ru": "два́дцать",
+      "fr": "20",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 335,
+      "ru": "два́дцать оди́н",
+      "fr": "21",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 336,
+      "ru": "два́дцать два",
+      "fr": "22",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 337,
+      "ru": "два́дцать три",
+      "fr": "23",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 338,
+      "ru": "два́дцать четы́ре",
+      "fr": "24",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 339,
+      "ru": "два́дцать пять",
+      "fr": "25",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 340,
+      "ru": "два́дцать шесть",
+      "fr": "26",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 341,
+      "ru": "два́дцать семь",
+      "fr": "27",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 342,
+      "ru": "два́дцать во́семь",
+      "fr": "28",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 343,
+      "ru": "два́дцать де́вять",
+      "fr": "29",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 344,
+      "ru": "три́дцать",
+      "fr": "30",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 345,
+      "ru": "три́дцать оди́н",
+      "fr": "31",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 346,
+      "ru": "три́дцать два",
+      "fr": "32",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 347,
+      "ru": "три́дцать три",
+      "fr": "33",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 348,
+      "ru": "три́дцать четы́ре",
+      "fr": "34",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 349,
+      "ru": "три́дцать пять",
+      "fr": "35",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 350,
+      "ru": "три́дцать шесть",
+      "fr": "36",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 351,
+      "ru": "три́дцать семь",
+      "fr": "37",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 352,
+      "ru": "три́дцать во́семь",
+      "fr": "38",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 353,
+      "ru": "три́дцать де́вять",
+      "fr": "39",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 354,
+      "ru": "со́рок",
+      "fr": "40",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 355,
+      "ru": "со́рок оди́н",
+      "fr": "41",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 356,
+      "ru": "со́рок два",
+      "fr": "42",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 357,
+      "ru": "со́рок три",
+      "fr": "43",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 358,
+      "ru": "со́рок четы́ре",
+      "fr": "44",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 359,
+      "ru": "со́рок пять",
+      "fr": "45",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 360,
+      "ru": "со́рок шесть",
+      "fr": "46",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 361,
+      "ru": "со́рок семь",
+      "fr": "47",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 362,
+      "ru": "со́рок во́семь",
+      "fr": "48",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 363,
+      "ru": "со́рок де́вять",
+      "fr": "49",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 364,
+      "ru": "пятьдеся́т",
+      "fr": "50",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 365,
+      "ru": "пятьдеся́т оди́н",
+      "fr": "51",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 366,
+      "ru": "пятьдеся́т два",
+      "fr": "52",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 367,
+      "ru": "пятьдеся́т три",
+      "fr": "53",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 368,
+      "ru": "пятьдеся́т четы́ре",
+      "fr": "54",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 369,
+      "ru": "пятьдеся́т пять",
+      "fr": "55",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 370,
+      "ru": "пятьдеся́т шесть",
+      "fr": "56",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 371,
+      "ru": "пятьдеся́т семь",
+      "fr": "57",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 372,
+      "ru": "пятьдеся́т во́семь",
+      "fr": "58",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 373,
+      "ru": "пятьдеся́т де́вять",
+      "fr": "59",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 374,
+      "ru": "шестьдеся́т",
+      "fr": "60",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 375,
+      "ru": "шестьдеся́т оди́н",
+      "fr": "61",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 376,
+      "ru": "шестьдеся́т два",
+      "fr": "62",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 377,
+      "ru": "шестьдеся́т три",
+      "fr": "63",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 378,
+      "ru": "шестьдеся́т четы́ре",
+      "fr": "64",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 379,
+      "ru": "шестьдеся́т пять",
+      "fr": "65",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 380,
+      "ru": "шестьдеся́т шесть",
+      "fr": "66",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 381,
+      "ru": "шестьдеся́т семь",
+      "fr": "67",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 382,
+      "ru": "шестьдеся́т во́семь",
+      "fr": "68",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 383,
+      "ru": "шестьдеся́т де́вять",
+      "fr": "69",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 384,
+      "ru": "се́мьдесят",
+      "fr": "70",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 385,
+      "ru": "се́мьдесят оди́н",
+      "fr": "71",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 386,
+      "ru": "се́мьдесят два",
+      "fr": "72",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 387,
+      "ru": "се́мьдесят три",
+      "fr": "73",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 388,
+      "ru": "се́мьдесят четы́ре",
+      "fr": "74",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 389,
+      "ru": "се́мьдесят пять",
+      "fr": "75",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 390,
+      "ru": "се́мьдесят шесть",
+      "fr": "76",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 391,
+      "ru": "се́мьдесят семь",
+      "fr": "77",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 392,
+      "ru": "се́мьдесят во́семь",
+      "fr": "78",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 393,
+      "ru": "се́мьдесят де́вять",
+      "fr": "79",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 394,
+      "ru": "во́семьдесят",
+      "fr": "80",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 395,
+      "ru": "во́семьдесят оди́н",
+      "fr": "81",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 396,
+      "ru": "во́семьдесят два",
+      "fr": "82",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 397,
+      "ru": "во́семьдесят три",
+      "fr": "83",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 398,
+      "ru": "во́семьдесят четы́ре",
+      "fr": "84",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 399,
+      "ru": "во́семьдесят пять",
+      "fr": "85",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 400,
+      "ru": "во́семьдесят шесть",
+      "fr": "86",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 401,
+      "ru": "во́семьдесят семь",
+      "fr": "87",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 402,
+      "ru": "во́семьдесят во́семь",
+      "fr": "88",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 403,
+      "ru": "во́семьдесят де́вять",
+      "fr": "89",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 404,
+      "ru": "девяно́сто",
+      "fr": "90",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 405,
+      "ru": "девяно́сто оди́н",
+      "fr": "91",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 406,
+      "ru": "девяно́сто два",
+      "fr": "92",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 407,
+      "ru": "девяно́сто три",
+      "fr": "93",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 408,
+      "ru": "девяно́сто четы́ре",
+      "fr": "94",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 409,
+      "ru": "девяно́сто пять",
+      "fr": "95",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 410,
+      "ru": "девяно́сто шесть",
+      "fr": "96",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 411,
+      "ru": "девяно́сто семь",
+      "fr": "97",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 412,
+      "ru": "девяно́сто во́семь",
+      "fr": "98",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 413,
+      "ru": "девяно́сто де́вять",
+      "fr": "99",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
+    },
+    {
+      "id": 414,
+      "ru": "сто",
+      "fr": "100",
+      "category": "Les nombres de 0 à 100",
+      "source": "calendar_numbers"
     }
   ]
 }

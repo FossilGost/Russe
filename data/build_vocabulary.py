@@ -5,8 +5,13 @@ Runtime needs only vocabulary.json, not the original documents or pypdf.
 """
 import json
 from pathlib import Path
+if __package__:
+    from .calendar_numbers import supplement_rows
+else:
+    from calendar_numbers import supplement_rows
 
 SOURCES = {
+    "calendar_numbers": "Complément pédagogique Slovo demandé : jours de la semaine, mois de l’année et nombres de 0 à 100",
     "prepositions": "Complément pédagogique : prépositions russes courantes et exemples contextualisés (ajout à la demande)",
     "consonnes": "fiche_pedagogique_consonnes.pdf",
     "accent": "fiche_pedagogique_accent_tonique.pdf",
@@ -82,7 +87,7 @@ ROWS = """
 брат|le frère|Les personnes|lecon2
 тра́сса|la route principale|Au quotidien|lecon2
 дра́ма|le drame|Loisirs|lecon2
-март|mars|Au quotidien|lecon2
+март|mars|Les mois de l’année|lecon2
 тра́ктор|le tracteur|Au quotidien|lecon2
 друг|un ami|Les personnes|soir
 спорт|le sport|Loisirs|lecon2
@@ -142,7 +147,7 @@ ROWS = """
 дождь|la pluie|Météo et soirée|soir
 ве́тер|le vent|Météo et soirée|soir
 у́лица|la rue|Météo et soirée|soir
-пя́тница|vendredi|Météo et soirée|soir
+пя́тница|vendredi|Les jours de la semaine|soir
 ве́чер|le soir, la soirée|Météo et soirée|soir
 чай|le thé|À table|soir
 му́зыка|la musique|Loisirs|soir
@@ -320,12 +325,27 @@ ROWS = """
 по у́лице|le long de la rue|Les prépositions|prepositions
 """
 
-if __name__ == "__main__":
+def build_catalog():
     words = []
     for line in ROWS.strip().splitlines():
         parts = line.split("|")
         ru, fr, category, source = parts
         words.append(dict(id=len(words)+1, ru=ru, fr=fr, category=category, source=source))
+    # Append only: old IDs, favorites and learning history remain attached.
+    known = {word['ru'].replace('\u0301',''):word for word in words}
+    for ru,fr,category,source in supplement_rows():
+        key = ru.replace('\u0301','')
+        if key in known:
+            assert known[key]['category'] == category
+            continue
+        word = dict(id=len(words)+1,ru=ru,fr=fr,category=category,source=source)
+        words.append(word)
+        known[key] = word
+    return dict(sources=SOURCES, words=words)
+
+
+if __name__ == "__main__":
+    catalog = build_catalog()
     Path(__file__).with_name("vocabulary.json").write_text(
-        json.dumps(dict(sources=SOURCES, words=words), ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"{len(words)} entrées enregistrées.")
+        json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"{len(catalog['words'])} entrées enregistrées.")

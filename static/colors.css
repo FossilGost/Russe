@@ -1,0 +1,41 @@
+/* Ten account colors, composed with the existing five brightness themes. */
+.primary-color-settings{border:0;border-top:1px solid var(--border);padding:22px 0 0;margin:20px 0 0;min-width:0}
+.primary-color-settings legend{padding-right:10px;font-size:16px;font-weight:700;color:var(--ink)}
+.color-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0 8px}
+.color-option{position:relative;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:9px;min-height:84px;padding:12px 5px;border:2px solid var(--border);border-radius:14px;background:var(--subtle);cursor:pointer}
+.color-option input{position:absolute;width:1px;height:1px;opacity:0}
+.color-option strong{font-size:12px;color:var(--ink);font-weight:600}
+.color-dot{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--color-chip);color:transparent;font-size:18px;font-weight:800;box-shadow:inset 0 0 0 1px #0001}
+.color-option:has(input:checked){background:var(--blue-soft);border-color:var(--accent)}
+.color-option:has(input:checked) .color-dot{color:#fff;box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--color-chip)}
+.color-option:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
+html[data-color] body{background:radial-gradient(ellipse at 85% 0%,var(--color-halo),transparent 55%),radial-gradient(ellipse at 20% 90%,var(--glow-two),transparent 65%),var(--bg)}
+html[data-color] .sidebar{background:linear-gradient(165deg,var(--paper) 55%,var(--blue-soft))}
+html[data-color] .hero{background:linear-gradient(120deg,var(--hero),var(--hero-end))}
+html[data-color] .brand-mark{background:linear-gradient(150deg,var(--hero),var(--hero-end));color:#fff}
+html[data-color] .floating-word{color:var(--hero-end)}
+html[data-color] .progress-track>span{background:linear-gradient(90deg,var(--accent),var(--hero-end))}
+html[data-color] .bar{background:var(--accent)}
+html[data-color] .topbar .volume-control:not([data-volume-state=muted]){--volume-accent:var(--accent);--volume-soft:var(--blue-soft)}
+@media(max-width:420px){.color-options{grid-template-columns:repeat(3,minmax(0,1fr))}.color-option{min-height:78px}}
+@media(prefers-reduced-motion:no-preference){.color-option{transition:border-color .15s,background-color .15s,transform .15s}.color-option:hover{transform:translateY(-2px)}}
+html[data-color="blue"]{--accent:#245bc4;--accent-hover:#1d499d;--blue-soft:#e5eeff;--hero:#1b4493;--hero-end:#245bc4;--hero-text:#f5f8ff;--on-accent:#fff;--color-halo:#e5eeff77}
+html:is([data-theme="semi-dark"],[data-theme="full-dark"])[data-color="blue"]{--accent:#a6c8ff;--accent-hover:#f1f5ff;--blue-soft:#233c62;--on-accent:#122136;--color-halo:#245bc422}
+html[data-color="indigo"]{--accent:#4f46b5;--accent-hover:#3f3891;--blue-soft:#eae8ff;--hero:#3b3488;--hero-end:#4f46b5;--hero-text:#f5f8ff;--on-accent:#fff;--color-halo:#eae8ff77}
+html:is([data-theme="semi-dark"],[data-theme="full-dark"])[data-color="indigo"]{--accent:#c4bdff;--accent-hover:#f1f5ff;--blue-soft:#342d58;--on-accent:#122136;--color-halo:#4f46b522}
+html[data-color="violet"]{--accent:#783cad;--accent-hover:#60308a;--blue-soft:#f0e5fc;--hero:#5a2d82;--hero-end:#783cad;--hero-text:#f5f8ff;--on-accent:#fff;--color-halo:#f0e5fc77}
+html:is([data-theme="semi-dark"],[data-theme="full-dark"])[data-color="violet"]{--accent:#debaff;--accent-hover:#f1f5ff;--blue-soft:#412c54;--on-accent:#122136;--color-halo:#783cad22}
+html[data-color="pink"]{--accent:#ad3073;--accent-hover:#8a265c;--blue-soft:#fbe4f0;--hero:#822456;--hero-end:#ad3073;--hero-text:#f5f8ff;--on-accent:#fff;--color-halo:#fbe4f077}
+html:is([data-theme="semi-dark"],[data-theme="full-dark"])[data-color="pink"]{--accent:#ffb4d9;--accent-hover:#f1f5ff;--blue-soft:#4a293e;--on-accent:#122136;--color-halo:#ad307322}
+html[data-color="red"]{--accent:#b63248;--accent-hover:#92283a;--blue-soft:#fce5e9;--hero:#882636;--hero-end:#b63248;--hero-text:#f5f8ff;--on-accent:#fff;--color-halo:#fce5e977}
+html:is([data-theme="semi-dark"],[data-theme="full-dark"])[data-color="red"]{--accent:#ffb4c0;--accent-hover:#f1f5ff;--blue-soft:#492b37;--on-accent:#122136;--color-halo:#b6324822}
+html[data-color="orange"]{--accent:#a64b16;--accent-hover:#853c12;--blue-soft:#ffeadb;--hero:#7c3810;--hero-end:#a64b16;--hero-text:#f5f8ff;--on-accent:#fff;--color-halo:#ffeadb77}
+html:is([data-theme="semi-dark"],[data-theme="full-dark"])[data-color="orange"]{--accent:#ffc59d;--accent-hover:#f1f5ff;--blue-soft:#463427;--on-accent:#122136;--color-halo:#a64b1622}
+html[data-color="amber"]{--accent:#886000;--accent-hover:#6d4d00;--blue-soft:#fff0cd;--hero:#664800;--hero-end:#886000;--hero-text:#f5f8ff;--on-accent:#fff;--color-halo:#fff0cd77}
+html:is([data-theme="semi-dark"],[data-theme="full-dark"])[data-color="amber"]{--accent:#f0d17e;--accent-hover:#f1f5ff;--blue-soft:#40371f;--on-accent:#122136;--color-halo:#88600022}
+html[data-color="green"]{--accent:#267044;--accent-hover:#1e5a36;--blue-soft:#e1f2e7;--hero:#1c5433;--hero-end:#267044;--hero-text:#f5f8ff;--on-accent:#fff;--color-halo:#e1f2e777}
+html:is([data-theme="semi-dark"],[data-theme="full-dark"])[data-color="green"]{--accent:#a5e1b8;--accent-hover:#f1f5ff;--blue-soft:#254234;--on-accent:#122136;--color-halo:#26704422}
+html[data-color="teal"]{--accent:#146d72;--accent-hover:#10575b;--blue-soft:#ddf2f1;--hero:#0f5256;--hero-end:#146d72;--hero-text:#f5f8ff;--on-accent:#fff;--color-halo:#ddf2f177}
+html:is([data-theme="semi-dark"],[data-theme="full-dark"])[data-color="teal"]{--accent:#93e0d8;--accent-hover:#f1f5ff;--blue-soft:#1e4140;--on-accent:#122136;--color-halo:#146d7222}
+html[data-color="slate"]{--accent:#4b6077;--accent-hover:#3c4d5f;--blue-soft:#e7edf4;--hero:#384859;--hero-end:#4b6077;--hero-text:#f5f8ff;--on-accent:#fff;--color-halo:#e7edf477}
+html:is([data-theme="semi-dark"],[data-theme="full-dark"])[data-color="slate"]{--accent:#c2d1e2;--accent-hover:#f1f5ff;--blue-soft:#2c3a4b;--on-accent:#122136;--color-halo:#4b607722}

@@ -1,0 +1,9 @@
+{% macro access_filter(endpoint, selected, label, anchor=none) %}
+<nav class="access-filter" aria-label="{{ label }}">
+  {% for value, title in [(none, 'Tout'), ('available', 'Déverrouillés'), ('locked', 'Verrouillés')] %}
+  <a class="button {{ 'primary' if selected == value else 'outline' }}"
+     href="{{ url_for(endpoint, access=value, _anchor=anchor) }}"
+     {% if selected == value %}aria-current="true"{% endif %}>{{ title }}</a>
+  {% endfor %}
+</nav>
+{% endmacro %}

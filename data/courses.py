@@ -1,14 +1,14 @@
 """Short French lessons explaining the themes already available in Slovo.
 
-Explanations and self-checks are pedagogical supplements, not PDF quotations.
-Example vocabulary and audio are resolved from the existing catalog.
+Lessons can use catalog vocabulary or paired listening examples from a course sheet.
 """
 
 
-def lesson(slug, title, category, goal, sections, examples, question, answer, tip):
+def lesson(slug, title, category, goal, sections, examples, question, answer, tip,
+           *, source=None, listening_pairs=()):
     return dict(slug=slug, title=title, category=category, goal=goal,
                 sections=sections, examples=examples, question=question,
-                answer=answer, tip=tip)
+                answer=answer, tip=tip, source=source, listening_pairs=listening_pairs)
 
 
 COURSES = [
@@ -28,6 +28,28 @@ COURSES = [
            ["вода́", "окно́", "бу́ква"], "Dans вода́, quelle voyelle faut-il appuyer ?",
            "Le а final. Écoute вода́, puis répète sans déplacer l’accent.",
            "Utilise l’écoute lente, puis l’écoute normale avec la même voix. Les accents ne sont pas nécessaires dans les réponses tapées."),
+    lesson("consonnes-dures-et-molles", "Prononcer les consonnes dures et molles", None,
+           "Repérer ce qui adoucit une consonne et entendre la différence dans de vrais mots.",
+           [("Le geste de la langue",
+             "Pour une consonne molle (palatalisée), soulève le milieu de la langue vers le palais, comme pour amorcer un « i ». Fais ce geste pendant la consonne, sans ajouter de syllabe. Compare на et ня : c’est le н qui change."),
+            ("Lire la lettre qui suit",
+             "Pour une consonne qui a les deux formes, а, э, о, у et ы indiquent généralement la forme dure ; я, е, ё, ю et и indiquent généralement la forme molle. Entraîne-toi en alternant на / ня, до / дё et ту / тю. Dans де́ти, д et т sont tous deux mous. К aussi a les deux formes : dur dans рука́, mou dans ру́ки."),
+            ("Reconnaître le signe mou ь",
+             "Ь n’a pas de son propre. Dans бра́ть, il marque le т mou en fin de mot. Dans письмо́, il indique que с est mou avant м. Compare бра́т et бра́ть : le dernier son suffit à changer le sens."),
+            ("Reconnaître les exceptions",
+             "Ж, ш et ц représentent normalement des consonnes dures ; ч, щ et й des consonnes molles. Ainsi, ш reste dur dans маши́на malgré и. Après une consonne à deux formes, е indique souvent une consonne molle, comme dans де́ти. Dans certains emprunts comme те́ннис, le т reste dur devant е."),
+            ("Mettre le mot interrogatif en relief",
+             "La fiche travaille aussi les questions Кто́ э́то? (Qui est-ce ?) et Где де́ти? (Où sont les enfants ?). Pour imiter le modèle de la fiche, mets en relief кто ou где, puis laisse redescendre la voix.")],
+           [], "Dans бра́т et бра́ть, quel mot se termine par un т mou ?",
+           "Бра́ть (prendre). Le signe ь indique que т est mou. Dans бра́т (le frère), le т final est dur.",
+           "Écoute les deux mots d’une paire lentement, puis à vitesse normale. Répète-les en te concentrant sur la dernière consonne.",
+           source="Fiche pédagogique – Leçon 3 · Consonnes dures et consonnes molles",
+           listening_pairs=(
+               ("Т dur / т mou", (("бра́т", "le frère"), ("бра́ть", "prendre"))),
+               ("Т dur / т mou", (("отве́т", "la réponse"), ("отве́ть", "réponds !"))),
+               ("С dur / с mou", (("ве́с", "le poids"), ("ве́сь", "tout entier"))),
+               ("В final : son [f] dur / son [f] mou", (("гото́в", "prêt"), ("гото́вь", "prépare !"))),
+           )),
     lesson("premiers-mots", "Tes premiers mots", "Premiers mots",
            "Mémoriser les mots utiles pour parler de l’apprentissage.",
            [("Associer un mot à une idée", "Бу́ква désigne une lettre écrite et звук un son entendu. Une lettre et un son ne sont donc pas la même chose. Relie chaque nouveau mot à une image ou à une situation."),
@@ -134,4 +156,33 @@ COURSES = [
            ["Приве́т!", "Как дела́?", "Всё хорошо́.", "До встре́чи!"], "Après Как дела?, quelle expression du cours répond « Tout va bien » ?",
            "Всё хорошо. Pour terminer l’échange : До встречи!",
            "Joue les deux rôles : salut, question, réponse, au revoir."),
+]
+
+COURSES += [
+    lesson('nombres', 'Compter de 0 à 100', 'Les nombres de 0 à 100',
+           'Lire, écouter et écrire les 101 nombres, de zéro à cent.',
+           [('De 0 à 19', 'Commence par ноль (0), один (1), два (2), три (3). Les nombres de 11 à 19 sont des mots à mémoriser : одиннадцать (11), двенадцать (12), puis jusqu’à девятнадцать (19). Ноль est la forme courante de zéro ; нуль existe aussi.'),
+            ('Les dizaines', '20 = двадцать ; 30 = тридцать ; 40 = сорок ; 50 = пятьдесят ; 60 = шестьдесят ; 70 = семьдесят ; 80 = восемьдесят ; 90 = девяносто ; 100 = сто. Attention aux formes particulières de 40 et 90.'),
+            ('Assembler une dizaine et une unité', 'On écrit deux mots séparés : 21 = двадцать один ; 48 = сорок восемь ; 99 = девяносто девять. Chaque élément conserve son orthographe. Ici, on apprend les nombres cardinaux pour compter, pas les nombres ordinaux pour les dates.'),
+            ('Compter des objets ensuite', 'Pour compter seuls, retiens один et два. Devant des noms, on peut rencontrer одна, одно ou две selon le genre, et le nom change de forme selon le nombre. Ce cours présente d’abord les formes de base.')],
+           ['ноль', 'оди́н', 'два́дцать', 'два́дцать оди́н', 'со́рок', 'сто'],
+           'Comment écrire 42 : сорок два ou четыре два ?',
+           'Сорок два : сорок signifie 40, puis on ajoute два (2).',
+           'Apprends 0–10, puis 11–19, puis les dizaines. Assemble ensuite les autres nombres.'),
+    lesson('jours-semaine', 'Les 7 jours de la semaine', 'Les jours de la semaine',
+           'Reconnaître et prononcer les jours du lundi au dimanche.',
+           [('Les jours dans l’ordre', 'Понедельник = lundi ; вторник = mardi ; среда = mercredi ; четверг = jeudi ; пятница = vendredi ; суббота = samedi ; воскресенье = dimanche. Les jours s’écrivent avec une minuscule, sauf en début de phrase.'),
+            ('Dire quel jour on fait quelque chose', 'Pour « lundi » au sens de « pendant ce jour », on dit в понедельник. Pour mercredi et vendredi : в среду, в пятницу ; la forme change. Le carnet donne les noms des jours à leur forme de base.'),
+            ('Écouter les détails', 'Суббота prend deux б. Воскресенье contient un signe mou ь. Écoute chaque jour lentement puis normalement pour retenir sa syllabe accentuée.')],
+           ['понеде́льник', 'среда́', 'пя́тница', 'суббо́та', 'воскресе́нье'],
+           'Quel jour vient après пятница ?', 'Суббота (samedi), puis воскресенье (dimanche).',
+           'Récite les sept jours dans l’ordre, puis retrouve-les sans regarder.'),
+    lesson('mois-annee', 'Les 12 mois de l’année', 'Les mois de l’année',
+           'Reconnaître et prononcer les mois de janvier à décembre.',
+           [('Les douze mois', 'Январь = janvier ; февраль = février ; март = mars ; апрель = avril ; май = mai ; июнь = juin ; июль = juillet ; август = août ; сентябрь = septembre ; октябрь = octobre ; ноябрь = novembre ; декабрь = décembre. Comme les jours, les mois s’écrivent avec une minuscule.'),
+            ('Ne pas confondre juin et juillet', 'Июнь désigne juin ; июль désigne juillet. Écoute surtout leur dernière consonne adoucie : нь et ль. L’accent porte sur ю dans les deux mots.'),
+            ('Dire « en » un mois', 'Pour « en janvier », on dit в январе ; pour « en mai », в мае. Ces formes diffèrent de январь et май, les noms de base appris dans ce thème. Les mois et les dates complètes ne se construisent pas exactement de la même façon.')],
+           ['янва́рь', 'март', 'ию́нь', 'ию́ль', 'а́вгуст', 'дека́брь'],
+           'Июль signifie-t-il juin ou juillet ?', 'Июль = juillet. Июнь = juin.',
+           'Apprends les mois par groupes de trois, puis dis ton mois d’anniversaire en russe.'),
 ]

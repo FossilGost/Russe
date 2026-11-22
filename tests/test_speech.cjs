@@ -5,12 +5,12 @@ const path = require('node:path');
 const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../static/speech.js'), 'utf8');
 
-function setup({ voice = 'svetlana', failure = false, delayed = false, volume = 1, listening = false } = {}) {
+function setup({ voice = 'svetlana', failure = false, delayed = false, volume = 1, listening = false, text = 'ко́фе' } = {}) {
   const events = {}, fetches = [], players = [], spoken = [], revoked = [], status = { textContent: '' };
   let release;
   const gate = delayed ? new Promise(resolve => { release = resolve; }) : Promise.resolve();
   const buttons = ['normal', 'slow'].map(rate => ({
-    dataset: { speak: 'ко́фе', audioUrl: '/audio/1', ...(rate === 'slow' ? { speechRate: 'slow' } : {}) },
+    dataset: { speak: text, audioUrl: '/audio/1', ...(rate === 'slow' ? { speechRate: 'slow' } : {}) },
     setAttribute() {}, removeAttribute() {}, closest() { return true; },
   }));
   const voices = [{ lang: 'ru-RU', name: 'Russian voice A', voiceURI: 'A' }];
@@ -82,6 +82,10 @@ module.exports = async function run() {
   assert.equal(browser.spoken[0].voice, browser.spoken[1].voice, 'browser voice stays fixed across speeds');
   assert.ok(browser.spoken[1].rate < browser.spoken[0].rate);
   assert.equal(browser.fetches.length, 0);
+  const letterO = setup({ voice: 'browser', text: 'о́' });
+  letterO.click(0); await flush();
+  letterO.click(1); await flush();
+  assert.deepEqual(letterO.spoken.map(utterance => utterance.text), ['о́', 'о́']);
   const quiet = setup({ volume: 0.3 });
   await flush(); quiet.click(0);
   assert.equal(quiet.players[0].volume, 0.3);

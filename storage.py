@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS settings (
  sound INTEGER DEFAULT 1, theme TEXT NOT NULL DEFAULT 'normal',
  voice TEXT NOT NULL DEFAULT 'svetlana', speech_rate TEXT NOT NULL DEFAULT 'normal',
  browser_voice TEXT NOT NULL DEFAULT '', volume INTEGER NOT NULL DEFAULT 100,
- keyboard_open INTEGER NOT NULL DEFAULT 0);
+ keyboard_open INTEGER NOT NULL DEFAULT 0, accent_color TEXT NOT NULL DEFAULT 'blue');
 CREATE TABLE IF NOT EXISTS mastery (
  user_id INTEGER NOT NULL REFERENCES users(id), word_id INTEGER NOT NULL,
  attempts INTEGER DEFAULT 0, correct INTEGER DEFAULT 0, chain INTEGER DEFAULT 0,
@@ -72,6 +72,9 @@ def initialize(connection, path):
         for statement in SCHEMA.split(";"):
             if statement.strip():
                 connection.execute(statement)
+        settings_columns = {row[1] for row in connection.execute("PRAGMA table_info(settings)")}
+        if "accent_color" not in settings_columns:
+            connection.execute("ALTER TABLE settings ADD COLUMN accent_color TEXT NOT NULL DEFAULT 'blue'")
         connection.execute("INSERT OR IGNORE INTO users(id,created) VALUES(1,?)",
                            (datetime.now(timezone.utc).isoformat(),))
         if legacy:

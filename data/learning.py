@@ -1,8 +1,8 @@
 """Learning unlocks derived from lifetime XP, including existing progress."""
 STAGES = [
-    dict(xp=0, title="Les premiers mots", categories=["Premiers mots", "Au quotidien", "À table"]),
-    dict(xp=60, title="Rencontrer et écouter", categories=["Les personnes", "Les pronoms", "Questions"]),
-    dict(xp=150, title="Vivre et écrire", categories=["Loisirs", "Météo et soirée", "Les verbes"]),
+    dict(xp=0, title="Les premiers mots", categories=["Premiers mots", "Au quotidien", "À table", "Les nombres de 0 à 100"]),
+    dict(xp=60, title="Rencontrer et écouter", categories=["Les personnes", "Les pronoms", "Questions", "Les jours de la semaine"]),
+    dict(xp=150, title="Vivre et écrire", categories=["Loisirs", "Météo et soirée", "Les verbes", "Les mois de l’année"]),
     dict(xp=300, title="Assembler les mots", categories=["Petits mots", "Expressions", "Les possessifs"]),
     dict(xp=500, title="Comprendre les phrases", categories=["Être au présent", "Avoir au présent", "Phrases et intonation"]),
     dict(xp=750, title="Se repérer dans l’espace", categories=["Les prépositions"]),

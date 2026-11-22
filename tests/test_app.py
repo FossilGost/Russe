@@ -6,6 +6,7 @@ from pathlib import Path
 
 from app import BY_ID, CATALOG, THEMES, WORDS, create_app, normalize
 from speech import generate_audio
+from data.book_lessons import load_book_lessons
 from data.courses import COURSES
 from data.alphabet import LETTERS
 
@@ -43,6 +44,47 @@ class SlovoTests(unittest.TestCase):
         self.assertIn("дождь", response.get_data(as_text=True))
         self.assertNotIn("футбо́л", response.get_data(as_text=True))
 
+    def test_book_lessons_require_correct_answers_in_order_per_account(self):
+        path = "/courses/livre"
+        lessons = load_book_lessons(Path(__file__).resolve().parents[1] / "data" / "book_lessons")
+        first = f"{path}/{lessons[0]['slug']}"
+        second = f"{path}/{lessons[1]['slug']}"
+        self.assertIn(f'href="{path}"', self.client.get("/courses").get_data(as_text=True))
+        self.assertIn(f'href="{first}"', self.client.get(path).get_data(as_text=True))
+        self.assertEqual(self.client.get(second).location, path)
+        audio_url = f"/audio/book/{lessons[1]['slug']}/0"
+        self.assertEqual(self.client.get(audio_url).status_code, 404)
+        self.assertIn("Valide d’abord", self.post(second, answer_0=0, answer_1=1, answer_2=2).get_data(as_text=True))
+        response = self.post(first, answer_0=1, answer_1=0, answer_2=0).get_data(as_text=True)
+        self.assertIn("Réponse à revoir.", response)
+        self.assertIn('value="1"\n               checked required', response)
+        self.assertEqual(self.client.get(second).status_code, 302)
+        self.assertEqual(self.client.get("/export").get_json()["courses"], [])
+
+        for lesson in lessons:
+            lesson_url = f"{path}/{lesson['slug']}"
+            self.assertEqual(self.client.get(lesson_url).status_code, 200)
+            response = self.post(lesson_url, **{f"answer_{i}": question["correct"]
+                                                for i, question in enumerate(lesson["quiz"])})
+            self.assertIn("✓ Étape validée", response.get_data(as_text=True))
+        audio_file = Path(self.tmp.name) / "example.mp3"
+        audio_file.write_bytes(b"audio")
+        with patch("app.generate_audio", return_value=audio_file) as generate:
+            with self.client.get(f"{audio_url}?voice=svetlana&rate=slow") as response:
+                self.assertEqual(response.status_code, 200)
+            self.assertEqual(generate.call_args.args[:3], (lessons[1]["examples"][0][0], "svetlana", "slow"))
+        self.assertIn(f"{len(lessons)} / {len(lessons)} étapes validées", self.client.get(path).get_data(as_text=True))
+        self.assertIn(f"0 / {len(COURSES)} COURS TERMINÉS", self.client.get("/courses").get_data(as_text=True))
+        self.assertEqual(len(self.client.get("/export").get_json()["courses"]), len(lessons))
+
+        self.post("/logout")
+        with self.client.session_transaction() as session:
+            self.csrf = session["csrf"]
+        self.post("/register", username="autre-compte", password="Encore une phrase 456",
+                  confirmation="Encore une phrase 456")
+        self.assertIn(f"0 / {len(lessons)} étapes validées", self.client.get(path).get_data(as_text=True))
+        self.assertEqual(self.client.get(second).location, path)
+
     def test_courses_cover_existing_themes_and_link_to_practice(self):
         from app import CATEGORIES
         self.assertEqual({c["category"] for c in COURSES if c["category"]}, set(CATEGORIES))
@@ -67,6 +109,32 @@ class SlovoTests(unittest.TestCase):
                 self.assertTrue(all(BY_ID[q["word_id"]]["category"] == course["category"] for q in questions))
         self.assertEqual(self.client.get("/courses/inconnu").status_code, 404)
 
+    def test_hard_and_soft_consonants_lesson_audio_and_completion(self):
+        slug = "consonnes-dures-et-molles"
+        lesson_url = "/courses/" + slug
+        self.app.config["PROGRESSION_ENABLED"] = True
+        index = self.client.get("/courses?access=available").get_data(as_text=True)
+        self.assertIn(lesson_url, index)
+        body = self.client.get(lesson_url).get_data(as_text=True)
+        self.assertIn("Fiche pédagogique – Leçon 3", body)
+        fixture = Path(self.tmp.name) / "consonants.mp3"
+        fixture.write_bytes(b"ID3-consonants-fixture")
+        with patch("app.generate_audio", return_value=fixture) as generate:
+            for pair, words in enumerate([("бра́т", "бра́ть"), ("отве́т", "отве́ть"),
+                                         ("ве́с", "ве́сь"), ("гото́в", "гото́вь")]):
+                for side, word in enumerate(words):
+                    url = f"/audio/course/{slug}/{pair}/{side}"
+                    self.assertEqual(body.count(f'data-audio-url="{url}"'), 2)
+                    with self.client.get(url, query_string={"voice": "dmitry", "rate": "normal"}) as response:
+                        self.assertEqual(response.mimetype, "audio/mpeg")
+                        self.assertEqual(generate.call_args.args[:3], (word, "dmitry", "normal"))
+            self.assertEqual(self.client.get(f"/audio/course/{slug}/4/0").status_code, 404)
+            self.assertEqual(self.client.get(f"/audio/course/{slug}/0/2").status_code, 404)
+            self.assertEqual(self.client.get(f"/audio/course/{slug}/0/0?voice=inconnue").status_code, 400)
+            self.assertEqual(generate.call_count, 8)
+        completed = self.post(lesson_url + "/complete").get_data(as_text=True)
+        self.assertIn("Tu as terminé ce cours", completed)
+
     def test_catalog_is_curated_and_unique(self):
         self.assertGreater(len(WORDS), 100)
         self.assertEqual(len(WORDS), len({normalize(w["ru"]) for w in WORDS}))
@@ -74,6 +142,35 @@ class SlovoTests(unittest.TestCase):
             self.assertIn(w["source"], CATALOG["sources"])
             self.assertFalse(any("a"<=char.lower()<= "z" for char in w["ru"]), w["ru"])
         self.assertFalse(any("Tome" in s or "Cours .pdf" in s for s in CATALOG["sources"].values()))
+
+    def test_calendar_and_numbers_are_complete_and_preserve_existing_words(self):
+        from data.calendar_numbers import DAYS_CATEGORY, MONTHS_CATEGORY, NUMBERS_CATEGORY
+        from data.build_vocabulary import build_catalog
+        numbers = {int(word['fr']):normalize(word['ru']) for word in WORDS if word['category']==NUMBERS_CATEGORY}
+        self.assertEqual(set(numbers),set(range(101)))
+        expected={0:'ноль',11:'одиннадцать',14:'четырнадцать',18:'восемнадцать',20:'двадцать',21:'двадцать один',40:'сорок',57:'пятьдесят семь',60:'шестьдесят',70:'семьдесят',80:'восемьдесят',90:'девяносто',99:'девяносто девять',100:'сто'}
+        for number,word in expected.items(): self.assertEqual(numbers[number],word)
+        self.assertEqual(sum(w['category']==DAYS_CATEGORY for w in WORDS),7)
+        self.assertEqual(sum(w['category']==MONTHS_CATEGORY for w in WORDS),12)
+        self.assertEqual((BY_ID[61]['ru'],BY_ID[61]['category']),('март',MONTHS_CATEGORY))
+        self.assertEqual((BY_ID[121]['ru'],BY_ID[121]['category']),('пя́тница',DAYS_CATEGORY))
+        self.assertEqual(build_catalog(),CATALOG)
+
+    def test_calendar_number_courses_and_all_exercises(self):
+        from data.calendar_numbers import DAYS_CATEGORY, MONTHS_CATEGORY, NUMBERS_CATEGORY
+        for slug,category,count in [('nombres',NUMBERS_CATEGORY,101),('jours-semaine',DAYS_CATEGORY,7),('mois-annee',MONTHS_CATEGORY,12)]:
+            body=self.client.get('/courses/'+slug).get_data(as_text=True)
+            self.assertIn('Toute la liste, dans l’ordre',body)
+            self.assertEqual(body.count('class="reference-russian"'),count)
+            for mode in ('quiz','type','copy','listen_quiz','dictation','mixed'):
+                self.post('/start',mode=mode,category=category)
+                run=self.run_record()
+                q=json.loads(run['questions'])[0]
+                word=BY_ID[q['word_id']]
+                self.assertEqual(word['category'],category)
+                answer=word['fr'] if q['kind']=='quiz' else word['ru']
+                self.post('/answer',run_id=run['id'],position=0,answer=answer)
+                self.assertEqual(self.run_record()['correct'],1)
 
     def test_catalog_extension_preserves_existing_ids_and_excludes_personal_work(self):
         import hashlib
@@ -152,12 +249,11 @@ class SlovoTests(unittest.TestCase):
     def test_vocabulary_pagination_covers_every_word_and_preserves_filters(self):
         import re
         ids = []
-        for page in range(1,10):
+        for page in range(1,(len(WORDS)+35)//36+1):
             body = self.client.get(f'/vocabulary?page={page}').get_data(as_text=True)
             current = [int(value) for value in re.findall(r'illustrations/(\d+)\.svg',body)]
             self.assertLessEqual(len(current),36)
-            if page<=9: ids.extend(current)
-        # Page 9 clamps to the final page, which is page 9 for this catalog.
+            ids.extend(current)
         self.assertEqual(ids,[word['id'] for word in WORDS])
         filtered = self.client.get('/vocabulary?category=Les+possessifs&page=2').get_data(as_text=True)
         self.assertIn('category=Les+possessifs',filtered)
@@ -326,6 +422,23 @@ class SlovoTests(unittest.TestCase):
         self.assertNotIn('Enregistrer mes préférences',body)
         self.assertNotIn('puis enregistre',body)
 
+    def test_ten_primary_colors_are_saved_independently_from_brightness(self):
+        from app import COLORS
+        self.assertEqual(len(COLORS),10)
+        self.post('/settings/interface',theme='full-dark')
+        for color in COLORS:
+            self.assertEqual(self.post('/settings/interface',accent_color=color).get_json(),{'saved':True})
+            body=self.client.get('/settings').get_data(as_text=True)
+            self.assertIn(f'data-color="{color}"',body)
+            self.assertIn('data-theme="full-dark"',body)
+            self.assertEqual(body.count('name="accent_color"'),10)
+        self.assertEqual(self.post('/settings/interface',accent_color='invalid').status_code,400)
+        self.assertEqual(self.post('/settings',goal=50,length=10,accent_color='invalid').status_code,400)
+        self.post('/settings',name='Test',goal=50,length=10,theme='light')
+        saved=self.client.get('/export').get_json()['settings']
+        self.assertEqual(saved['theme'],'light')
+        self.assertEqual(saved['accent_color'],'slate')
+
     def test_live_writing_check_does_not_score_or_reveal_answer(self):
         self.post("/start", mode="type")
         run = self.run_record()
@@ -421,6 +534,7 @@ class SlovoTests(unittest.TestCase):
         parser.feed(body)
         self.assertEqual(len(parser.audio), 33 * 4)
         self.assertEqual(sum(b.get("data-speech-rate") == "slow" for b in parser.audio), 66)
+        self.assertEqual([b["data-speak"] for b in parser.audio if "lettre О" in b["aria-label"]], ["о́", "о́"])
         self.assertIn("Ce signe ne se prononce pas seul.", body)
         fixture = Path(self.tmp.name) / "letters.mp3"
         fixture.write_bytes(b"ID3-letter-fixture")
@@ -470,6 +584,21 @@ class SlovoTests(unittest.TestCase):
             self.assertEqual(one.read_bytes(), b"ID3-generated")
             communicate.assert_called_once_with("кофе", "ru-RU-SvetlanaNeural", rate="-10%")
         self.assertEqual(len(list(cache.iterdir())), 1)
+
+    def test_speech_preserves_stress_for_isolated_o(self):
+        cache = Path(self.tmp.name) / "audio"
+
+        async def save(temporary):
+            Path(temporary).write_bytes(b"ID3-generated")
+
+        with patch("edge_tts.Communicate") as communicate:
+            communicate.return_value.save.side_effect = save
+            bare = generate_audio("о", "svetlana", "normal", cache)
+            stressed = generate_audio("о́", "svetlana", "normal", cache)
+            self.assertNotEqual(bare, stressed)
+            self.assertEqual(generate_audio("о́", "svetlana", "normal", cache), stressed)
+            communicate.assert_called_with("о́", "ru-RU-SvetlanaNeural", rate="-10%")
+            self.assertEqual(communicate.call_count, 2)
 
 
 if __name__ == "__main__":

@@ -21,6 +21,7 @@
     <span class="tiny">DANS UN MOT</span>
     <h2 lang="ru" aria-label="{{ item.example }}">{% for part in item.parts %}{% if part.highlight %}<mark>{{ part.text }}</mark>{% else %}{{ part.text }}{% endif %}{% endfor %}</h2>
     <p>{{ item.fr }}</p>
+    {% if item.letter == 'О' %}<p class="tiny">Dans <span lang="ru">кот</span>, le о est accentué. Il se prononce [o].</p>{% endif %}
     <div class="speech-actions">
       {% for rate,label in [('normal','Écouter le mot'),('slow','Lent')] %}<button class="sound-icon" type="button" data-speak="{{ item.example }}" data-audio-url="{{ url_for('audio',word_id=item.word.id) if item.word else url_for('letter_audio',letter=item.letter,kind='example') }}" {% if rate=='slow' %}data-speech-rate="slow"{% endif %} aria-label="{{ 'Écouter lentement le mot' if rate=='slow' else label }} {{ item.example }}">{{ label }}</button>{% endfor %}
     </div>

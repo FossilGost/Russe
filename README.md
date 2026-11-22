@@ -20,12 +20,14 @@ Ouvrir **http://127.0.0.1:5000**. Si l’environnement est déjà installé, seu
 
 ## Fonctionnalités
 
-- Apprentissage progressif en six paliers, calculé à partir des XP cumulés du compte (les XP existants comptent). Départ : quiz de traduction et copie, sur les premiers mots, le quotidien et les aliments. À 60 XP : personnes, pronoms, questions et QCM sonore ; à 150 XP : loisirs, météo, verbes et écriture ; à 300 XP : expressions, possessifs, petits mots et parcours mixte ; à 500 XP : phrases, être/avoir et dictée ; à 750 XP : prépositions. Les cartes indiquent les XP manquants, le serveur vérifie les accès et les cours restent consultables. Les erreurs ne retirent pas de déblocages. Seuils regroupés dans `data/learning.py`.
+- Apprentissage progressif en six paliers, calculé à partir des XP cumulés du compte (les XP existants comptent). Départ : quiz de traduction et copie, sur les premiers mots, le quotidien et les aliments. À 60 XP : personnes, pronoms, questions et QCM sonore ; à 150 XP : loisirs, météo, verbes et écriture ; à 300 XP : expressions, possessifs, petits mots et parcours mixte ; à 500 XP : phrases, être/avoir et dictée ; à 750 XP : prépositions. Les cartes verrouillées affichent un grand cadenas et les XP manquants, le serveur vérifie les accès et les cours suivent les mêmes paliers que les thèmes et les cours déjà terminés restent accessibles. Les erreurs ne retirent pas de déblocages. Seuils regroupés dans `data/learning.py`.
 - Cinq palettes avec accents violet, turquoise, corail, doré et bleu sur les cartes, les panneaux et les indicateurs ; luminosité adaptée à chaque thème.
+- Sélecteur de 10 couleurs principales dans Préférences : bleu, indigo, violet, rose, rouge, orange, doré, vert, turquoise et ardoise. Application et sauvegarde automatiques, indépendantes de l’ambiance claire ou sombre. Les comptes existants démarrent en bleu et conservent leur progression.
 - QCM : un mot russe, quatre traductions, une seule réponse exacte.
 - Dictée sonore : écouter le russe sans mot ni traduction à l’écran, puis le saisir. Réécoute normale ou lente, validation automatique, correction illustrée et XP.
 - Écoute et choisis : écouter puis reconnaître l’écriture russe parmi quatre propositions (touches 1 à 4 puis Entrée).
-- 296 repères visuels locaux dans le carnet, les exemples des cours, l’alphabet et les corrections : scènes composées et schémas des prépositions. Les mots abstraits utilisent des associations visuelles. Aucun téléchargement d’image pendant l’utilisation. Crédits et licence dans `static/illustrations/CREDITS.md` ; reconstruction explicite avec `python scripts/build_illustrations.py` (Internet requis).
+- 414 repères visuels locaux dans le carnet, les exemples des cours, l’alphabet et les corrections : scènes composées et schémas des prépositions. Les mots abstraits utilisent des associations visuelles. Aucun téléchargement d’image pendant l’utilisation. Crédits et licence dans `static/illustrations/CREDITS.md` ; reconstruction explicite avec `python scripts/build_illustrations.py` (Internet requis).
+- Calendrier et nombres : 7 jours de la semaine, 12 mois de l’année et tous les nombres de 0 à 100. Trois cours avec listes complètes, écoute normale et lente, exercices et illustrations. Nombres disponibles au départ ; jours à 60 XP et mois à 150 XP.
 - Saisie français → russe, copie russe → russe et parcours mixte.
 - Clavier cyrillique avec insertion à la position du curseur, espace et effacement.
 - Corrections immédiates, accents toniques et ponctuation facultatifs, distinction е/ё configurable.
@@ -34,7 +36,7 @@ Ouvrir **http://127.0.0.1:5000**. Si l’environnement est déjà installé, seu
 - Objectif quotidien, série de jours, badges, activité sur sept jours, historique des sessions terminées.
 - Carnet avec recherche russe/français, filtres, favoris et provenance de chaque entrée.
 - Alphabet de 33 lettres avec écoute du nom, mots d’exemple surlignés et lecture lente.
-- 18 cours simples par thème, exemples à écouter et suivi des cours terminés.
+- 21 cours simples par thème, exemples à écouter et suivi des cours terminés.
 - Profil, longueur des sessions et préférences sauvegardés ; export JSON des progrès.
 - Paramètres appliqués dès la modification et enregistrés automatiquement sans bouton de confirmation. L’indicateur affiche la sauvegarde ou un problème de connexion ; les changements en attente sont conservés localement pour être réessayés. Chaque modification ne touche que le réglage concerné.
 - Bouton « Se déconnecter » dans la barre du haut, accessible aussi sur mobile ; menu latéral défilable sur les petites hauteurs.
@@ -55,7 +57,7 @@ En saisie et en copie, une réponse correcte est détectée automatiquement apr�
 
 Entrée et le bouton Valider restent disponibles, même avec une saisie vide : ils montrent et lisent la bonne réponse, puis passent à la suite. Un mot inconnu ou incorrect ne rapporte pas de points et rejoint les révisions. La correction est chargée sans navigation complète pour conserver l’interaction clavier et faciliter la lecture audio automatique. Une correction déjà lue n’est pas répétée lors d’un simple rechargement. Si la lecture est indisponible ou bloquée par le navigateur, la correction reste affichée ; Écouter permet de réessayer, et Entrée sur Continuer permet de poursuivre.
 
-`Sources.txt` pointe vers `C:\Users\fossi\Documents\Russe`. Le catalogue comprend **296 entr?es s?lectionn?es**, dont 38 entrées sur les prépositions et 94 ajouts du 6 novembre 2026 provenant des devoirs n? 3, du cours ?tre/avoir corrig?, de la fiche sur les possessifs et du compl?ment ? la le?on 2. Le carnet propose des rappels sur ces notions. Les corrections et exclusions sont d?taill?es dans [le compte rendu de v?rification](data/verification_documents.md).
+`Sources.txt` pointe vers `C:\Users\fossi\Documents\Russe`. Le catalogue comprend **414 entrées**, issues des fiches retenues et des compléments pédagogiques explicitement demandés. Le complément calendrier/nombres ajoute 118 nouvelles entrées et regroupe vendredi et mars sans changer leurs identifiants. Les corrections et exclusions sont détaillées dans [le compte rendu de vérification](data/verification_documents.md).
 
 Le manuel Tome 1, les images non transcrites et les exercices personnels du dossier `??????????` sont exclus. `Texte_russe.docx` et sa version PDF ne servent pas de r?f?rences. Le catalogue n'est pas une transcription exhaustive du dossier ; les corrections concernent le contenu int?gr?, sans modifier les PDF originaux.
 
@@ -68,6 +70,12 @@ Pour ajouter du vocabulaire : ajouter une ligne `russe|français|thème|clé_sou
 ```
 
 Redémarrer le serveur ensuite. Conserver l’ordre des entrées existantes : leurs identifiants sont associés aux progrès. Le serveur lit seulement `data/vocabulary.json` ; les documents originaux et `pypdf` ne sont pas nécessaires pour le lancement. Changer `Sources.txt` ne déclenche pas d’import automatique.
+
+## Ajouter une leçon au parcours du livre
+
+Dans `data/book_lessons/`, ajoute un fichier UTF-8 nommé comme `005-nouvelle-lecon.json` en prenant une leçon existante pour modèle. Le numéro détermine l’ordre de lecture. Garde la partie textuelle du nom stable après publication, car elle identifie la progression des comptes.
+
+Renseigne `title`, `goal` et `source`, puis `sections` (paires titre et explication), `examples` (paires russe et français à écouter) et `quiz`. Chaque question contient `prompt`, `choices`, `correct` (indice du bon choix, à partir de 0) et `explanation`. Au redémarrage de Slovo, le nouveau fichier est chargé automatiquement. Pour un déploiement Docker, reconstruis l’image pour inclure le fichier.
 
 ## Données et périmètre
 

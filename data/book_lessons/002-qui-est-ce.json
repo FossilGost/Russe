@@ -1,0 +1,37 @@
+{
+  "title": "Qui est-ce ?",
+  "goal": "Identifier une personne ou un animal, puis répondre avec oui ou non.",
+  "source": "Dossier « lession livre », leçon 2, pages 14 à 17 (IMG_4083 et IMG_4084).",
+  "sections": [
+    ["Poser la bonne question", "Кто э́то? sert à identifier une personne ou un animal. Pour un objet, la question est Что э́то? Dans la réponse, э́то peut introduire une personne, un animal ou plusieurs personnes."],
+    ["Nommer une personne", "Dans А́нна — студе́нтка, le tiret marque la séparation entre le sujet et ce qu’on dit de lui. Le verbe « être » est implicite au présent. Студе́нт désigne un étudiant et студе́нтка une étudiante."],
+    ["Répondre et nier", "Нет peut constituer une réponse complète. Не se place devant l’élément que tu nies. Dans Э́то не ко́шка, il nie que l’animal soit un chat."],
+    ["Retenir les exceptions", "Un nom en -а ou -я est souvent féminin. Де́душка (grand-père) et дя́дя (oncle) sont masculins. Écoute aussi le т adouci de де́ти."]
+  ],
+  "examples": [
+    ["Кто э́то? Э́то соба́ка.", "Qui est-ce ? C’est un chien."],
+    ["А́нна — студе́нтка.", "Anna est étudiante."],
+    ["Нет, э́то не ко́шка.", "Non, ce n’est pas un chat."],
+    ["Э́то де́ти.", "Ce sont des enfants."]
+  ],
+  "quiz": [
+    {
+      "prompt": "Quelle question permet d’identifier un animal ?",
+      "choices": ["Кто э́то?", "Где дом?", "Кака́я кни́га?"],
+      "correct": 0,
+      "explanation": "Кто s’emploie pour les personnes et les animaux."
+    },
+    {
+      "prompt": "Choisis « Ce ne sont pas des enfants ».",
+      "choices": ["Э́то де́ти.", "Э́то не де́ти.", "Вот де́ти."],
+      "correct": 1,
+      "explanation": "Не se place juste devant де́ти."
+    },
+    {
+      "prompt": "Quel nom en -а est masculin ?",
+      "choices": ["ко́шка", "студе́нтка", "де́душка"],
+      "correct": 2,
+      "explanation": "Де́душка signifie « grand-père » et est masculin, malgré sa terminaison."
+    }
+  ]
+}

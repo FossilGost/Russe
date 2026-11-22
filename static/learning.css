@@ -45,10 +45,27 @@ body{background:radial-gradient(ellipse at 90% 5%,var(--glow-one),transparent 55
 .learning-steps strong{font-size:14px;line-height:1.5;color:var(--ink)}
 .learning-steps small{font-size:12px}
 .quiz-locked{border-top-style:dashed}
+.content-lock{display:flex;flex-direction:column;align-items:center;gap:5px;margin:16px 0 20px;padding:20px 12px;border:1px solid var(--border);border-radius:18px;background:var(--subtle);text-align:center;color:var(--accent)}
+.content-lock .content-lock-icon{display:block;width:72px;height:72px;margin:0 0 8px;flex-shrink:0}
+.content-lock strong{font-size:17px;color:var(--ink)}
+.content-lock span{font-size:14px;font-weight:600;color:var(--accent)}
+.content-lock small{font-size:13px;color:var(--muted);line-height:1.5}
+.topic-card .content-lock{padding:16px 8px;margin-bottom:14px}
+.course-locked{border-top:4px dashed var(--border);cursor:default}
+.course-locked:hover{transform:none;border-color:var(--border)}
+.course-locked .course-number{color:var(--muted)}
+.locked-next{background:var(--surface);color:var(--muted);cursor:not-allowed}
 .unlock-note{font-size:14px;font-weight:600;color:var(--violet);line-height:1.5}
 .unlock-celebration{padding:16px;margin:12px 0;border-radius:14px;background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);font-weight:700}
 .quiz-locked button:disabled,.lesson-practice button:disabled{cursor:not-allowed;color:var(--muted);background:var(--surface);opacity:1}
 .quiz-locked:hover{transform:none;border-color:var(--border)}
 .result-card+.learning-path{margin-top:28px}
+.access-filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.access-section h3{font-size:19px;margin:0 0 14px}
+.access-section+.access-section{margin-top:28px;padding-top:24px;border-top:1px solid var(--border)}
+.access-topics-title{font-size:16px;margin:20px 0 12px}
+.exercise-card h4{margin:0 0 8px;font-size:20px}
+.topic-card h5{margin:0 0 11px;font-size:17px}
+.lesson-practice-actions{display:grid;gap:8px;margin-bottom:14px}
 @media(max-width:650px){.learning-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-heading{align-items:flex-start}.learning-heading h2{font-size:18px}}
 @media(max-width:380px){.learning-steps{grid-template-columns:1fr}}

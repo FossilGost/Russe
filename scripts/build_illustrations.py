@@ -7,8 +7,11 @@ import json
 from pathlib import Path
 import urllib.request
 import xml.etree.ElementTree as ET
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from data.calendar_numbers import DAYS, MONTHS, DAYS_CATEGORY, MONTHS_CATEGORY, NUMBERS_CATEGORY
 DEST = ROOT / 'static' / 'illustrations'
 ICONS = DEST / 'icons'
 BASE = 'https://raw.githubusercontent.com/jdecked/twemoji/v16.0.1/'
@@ -74,18 +77,48 @@ def spatial(obj, relation, motion):
         arrow = f'<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#28614c"/></marker></defs><path d="M{start[0]} {start[1]} L{x} {y}" stroke="#28614c" stroke-width="4" fill="none" marker-end="url(#a)"/>'
     return frame(shape+arrow+dot)
 
+
+def calendar_number_picture(word):
+    if word['category'] == NUMBERS_CATEGORY:
+        number = int(word['fr'])
+        tens, units = divmod(number,10)
+        picture = f'<text x="85" y="103" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="72" fill="#245ba1">{number}</text>'
+        for index in range(tens):
+            picture += f'<rect x="{169+(index%5)*23}" y="{24+(index//5)*44}" width="15" height="34" rx="4" fill="#5684c6"/>'
+        for index in range(units):
+            picture += f'<circle cx="{175+(index%5)*23}" cy="{119+(index//5)*17}" r="5" fill="#ed8759"/>'
+        return frame(picture),f'{number} · {tens} dizaine(s) et {units} unité(s)'
+    names = DAYS if word['category'] == DAYS_CATEGORY else MONTHS
+    position = next(index+1 for index,(_,fr) in enumerate(names) if fr == word['fr'])
+    count = len(names)
+    picture = '<rect x="42" y="18" width="236" height="122" rx="12" fill="#fff" stroke="#bdcfe1" stroke-width="2"/><path d="M54 18H266Q278 18 278 30V45H42V30Q42 18 54 18" fill="#5684c6"/>'
+    cols = 7 if count==7 else 4
+    rows = 1 if count==7 else 3
+    width = 210/cols
+    height = 77/rows
+    for index in range(count):
+        x,y = 55+(index%cols)*width,53+(index//cols)*height
+        active = index+1==position
+        fill,text_fill = ('#ed8759','#fff') if active else ('#edf3fa','#334e68')
+        picture += f'<rect x="{x:.1f}" y="{y:.1f}" width="{width-4:.1f}" height="{height-4:.1f}" rx="5" fill="{fill}"/>'
+        picture += f'<text x="{x+(width-4)/2:.1f}" y="{y+(height-4)/2+5:.1f}" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="{text_fill}">{index+1}</text>'
+    return frame(picture),f'{word["fr"].capitalize()} · {"jour" if count==7 else "mois"} {position} / {count}'
+
 def main():
     ICONS.mkdir(parents=True, exist_ok=True)
     scenes = assignments()
     words = json.loads((ROOT/'data/vocabulary.json').read_text(encoding='utf-8'))['words']
-    assert set(scenes) | set(SPATIAL) == {w['id'] for w in words}
+    supplements = {word['id'] for word in words if word['category'] in (DAYS_CATEGORY,MONTHS_CATEGORY,NUMBERS_CATEGORY)}
+    assert set(scenes) | set(SPATIAL) | supplements == {w['id'] for w in words}
     emojis = {emoji for value in scenes.values() for emoji in emoji_parts(value)}
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         icons = dict(executor.map(download, sorted(emojis)))
     manifest = {}
     for word in words:
         word_id = word['id']
-        if word_id in SPATIAL:
+        if word_id in supplements:
+            content,caption = calendar_number_picture(word)
+        elif word_id in SPATIAL:
             content = spatial(*SPATIAL[word_id])
             caption = 'Schéma : '+word['fr']+' · point orange = personne ou objet'
         else:
@@ -101,12 +134,15 @@ def main():
                 content += ET.tostring(element, encoding='unicode')
             content = frame(content)
             caption = 'Repère visuel : '+word['fr']
-        (DEST/f'{word_id}.svg').write_text(content, encoding='utf-8')
+        picture_path = DEST/f'{word_id}.svg'
+        if not picture_path.exists() or picture_path.read_text(encoding='utf-8') != content:
+            picture_path.write_text(content, encoding='utf-8')
         manifest[str(word_id)] = {'caption':caption}
     (ROOT/'data/illustrations.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-    license_text = urllib.request.urlopen(BASE+'LICENSE-GRAPHICS', timeout=30).read()
-    (DEST/'LICENSE-GRAPHICS.txt').write_bytes(license_text)
-    (DEST/'CREDITS.md').write_text('Illustrations: Twemoji, Twitter, Inc. and other contributors.\nSource: https://github.com/jdecked/twemoji/tree/v16.0.1/assets/svg\nLicense: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\nModifications: grouped and resized into vocabulary scenes on a background.\nSpatial diagrams: original Slovo pedagogical illustrations.\n',encoding='utf-8')
+    if not (DEST/'LICENSE-GRAPHICS.txt').exists():
+        license_text = urllib.request.urlopen(BASE+'LICENSE-GRAPHICS', timeout=30).read()
+        (DEST/'LICENSE-GRAPHICS.txt').write_bytes(license_text)
+    (DEST/'CREDITS.md').write_text('Illustrations: Twemoji, Twitter, Inc. and other contributors.\nSource: https://github.com/jdecked/twemoji/tree/v16.0.1/assets/svg\nLicense: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\nModifications: grouped and resized into vocabulary scenes on a background.\nSpatial, number and calendar diagrams: original Slovo pedagogical illustrations.\n',encoding='utf-8')
     print(f'{len(manifest)} illustrated entries; {len(icons)} local source icons.')
 
 if __name__ == '__main__':

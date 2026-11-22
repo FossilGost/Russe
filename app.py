@@ -14,9 +14,12 @@ from pathlib import Path
 from flask import Flask, abort, flash, g, redirect, render_template, request, send_file, session, url_for
 
 from speech import generate_audio
+from data.book_lessons import load_book_lessons
 from data.courses import COURSES
 from data.alphabet import LETTERS, BY_LETTER
 from data.learning import learning_state
+from data.appearance import COLORS
+from data.calendar_numbers import DAYS, MONTHS, DAYS_CATEGORY, MONTHS_CATEGORY, NUMBERS_CATEGORY
 from storage import initialize, backup_database
 from accounts import install_accounts
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -69,6 +72,8 @@ def create_app(test_config=None):
                       TRUSTED_HOSTS=[host.strip() for host in os.environ.get("SLOVO_HOSTS", "").split(",") if host.strip()] or None)
     if test_config:
         app.config.update(test_config)
+    book_lessons = load_book_lessons(ROOT / "data" / "book_lessons")
+    book_by_slug = {lesson["slug"]: index for index, lesson in enumerate(book_lessons)}
     app.jinja_env.auto_reload = app.debug
 
     @app.url_defaults
@@ -166,7 +171,7 @@ def create_app(test_config=None):
 
     def settings():
         if not g.get("user"):
-            return dict(name="Visiteur", theme="normal", sound=0, voice="svetlana", speech_rate="normal", browser_voice="", volume=100, keyboard_open=0)
+            return dict(name="Visiteur", theme="normal", accent_color="blue", sound=0, voice="svetlana", speech_rate="normal", browser_voice="", volume=100, keyboard_open=0)
         if "profile" not in g:
             g.profile = dict(db().execute("SELECT * FROM settings WHERE id=?", (user_id(),)).fetchone())
         return g.profile
@@ -212,12 +217,13 @@ def create_app(test_config=None):
     def limit_account_work():
         if not g.get("user") or request.endpoint in (None, "static", "health"):
             return
-        policies = {"start": (30, 600), "audio": (240, 60), "letter_audio": (240, 60),
+        audio_endpoints = ("audio", "letter_audio", "course_audio", "book_lesson_audio")
+        policies = {**dict.fromkeys(audio_endpoints, (240, 60)), "start": (30, 600),
                     "export": (10, 60), "check_answer": (600, 60),
                     "answer": (180, 60), "next_question": (180, 60)}
         if request.method == "POST" or request.endpoint in policies:
             limit, seconds = policies.get(request.endpoint, (120, 60))
-            scope = "audio" if request.endpoint in ("audio", "letter_audio") else request.endpoint
+            scope = "audio" if request.endpoint in audio_endpoints else request.endpoint
             rate_limit(db(), app.secret_key, "account-" + scope, user_id(), limit, seconds)
 
     @app.context_processor
@@ -226,7 +232,7 @@ def create_app(test_config=None):
         return dict(profile=settings(), stats=stats(), categories=CATEGORIES, modes=MODES,
                     account=g.get("user"), allow_registration=app.config["ALLOW_REGISTRATION"],
                     csrf_token=session.get("csrf"), total_words=len(WORDS), sources=CATALOG["sources"],
-                    themes=THEMES, voices=VOICES, speech_rates=SPEECH_RATES, illustrations=ILLUSTRATIONS,
+                    themes=THEMES, colors=COLORS, voices=VOICES, speech_rates=SPEECH_RATES, illustrations=ILLUSTRATIONS,
                     learning=learning, practice_mode="mixed" if learning["modes"]["mixed"]["unlocked"] else "quiz")
 
     def progression():
@@ -238,18 +244,73 @@ def create_app(test_config=None):
     @app.get("/")
     def home():
         category_stats = []
+        topics = progression()["topics"]
         mastery = {r["word_id"]: r["chain"] for r in db().execute("SELECT * FROM mastery WHERE user_id=?", (user_id(),))}
         for category in CATEGORIES:
             group = WORDS_BY_CATEGORY[category]
-            category_stats.append(dict(name=category, count=len(group), mastered=sum(mastery.get(w["id"], 0)>=3 for w in group)))
-        category_stats.sort(key=lambda group: (progression()["topics"][group["name"]]["xp"], group["name"]))
+            category_stats.append(dict(name=category, count=len(group), access=topics[category],
+                                       mastered=sum(mastery.get(w["id"], 0)>=3 for w in group)))
+        category_stats.sort(key=lambda group: (group["access"]["xp"], group["name"]))
         active_run = db().execute("SELECT id FROM runs WHERE user_id=? AND finished IS NULL ORDER BY started DESC LIMIT 1", (user_id(),)).fetchone()
         return render_template("home.html", groups=category_stats, active_run=active_run)
 
     @app.get("/courses")
     def courses():
-        completed = {r[0] for r in db().execute("SELECT slug FROM course_progress WHERE user_id=?", (user_id(),))}
-        return render_template("courses.html", courses=COURSES, completed=completed)
+        course_groups = {"available": [], "locked": []}
+        for number, item in enumerate(COURSES, start=1):
+            status = "available" if course_available(item) else "locked"
+            course_groups[status].append((number, item))
+        return render_template("courses.html", courses=COURSES, course_groups=course_groups,
+                               completed={item["slug"] for item in COURSES} & completed_courses(),
+                               has_book_lessons=bool(book_lessons))
+
+    def completed_courses():
+        if "completed_courses" not in g:
+            g.completed_courses = {row[0] for row in db().execute("SELECT slug FROM course_progress WHERE user_id=?", (user_id(),))}
+        return g.completed_courses
+
+    def next_book_lesson_index():
+        completed = completed_courses()
+        return next((index for index, lesson in enumerate(book_lessons)
+                     if lesson["progress_key"] not in completed), len(book_lessons))
+
+    @app.get("/courses/livre")
+    def book_path():
+        return render_template("book_path.html", lessons=book_lessons,
+                               next_index=next_book_lesson_index())
+
+    @app.route("/courses/livre/<slug>", methods=["GET", "POST"])
+    def book_lesson(slug):
+        index = book_by_slug.get(slug)
+        if index is None:
+            abort(404)
+        next_index = next_book_lesson_index()
+        if index > next_index:
+            flash(f"Valide d’abord l’étape {next_index + 1} pour poursuivre le parcours.")
+            return redirect(url_for("book_path"))
+
+        lesson = book_lessons[index]
+        following = book_lessons[index + 1] if index + 1 < len(book_lessons) else None
+        completed = index < next_index
+        selections = []
+        correct = []
+        if request.method == "POST" and not completed:
+            selections = [request.form.get(f"answer_{i}") for i in range(len(lesson["quiz"]))]
+            correct = [selection == str(question["correct"])
+                       for selection, question in zip(selections, lesson["quiz"])]
+            if all(correct):
+                db().execute("INSERT OR IGNORE INTO course_progress(user_id,slug,completed) VALUES(?,?,?)",
+                             (user_id(), lesson["progress_key"], datetime.now().isoformat()))
+                db().commit()
+                flash("Étape validée. La suivante est disponible." if following else "Parcours du livre terminé !")
+                return redirect(url_for("book_lesson", slug=slug))
+
+        return render_template("book_lesson.html", lesson=lesson, completed=completed,
+                               step=index + 1, count=len(book_lessons), following=following,
+                               selections=selections, correct=correct)
+
+    def course_available(item):
+        return not item["category"] or progression()["topics"][item["category"]]["unlocked"] or item["slug"] in completed_courses()
 
     @app.get("/courses/<slug>")
     def course(slug):
@@ -257,17 +318,37 @@ def create_app(test_config=None):
         if index is None:
             abort(404)
         item = COURSES[index]
+        if not course_available(item):
+            access = progression()["topics"][item["category"]]
+            flash(f"Cours verrouillé : déblocage à {access['xp']} XP. Encore {access['remaining']} XP à gagner.")
+            return redirect(url_for("courses"))
         examples = [NORMALIZED_WORDS[normalize(value)] for value in item["examples"]]
+        reference = []
+        calendar_modes = ()
+        if item['category'] == NUMBERS_CATEGORY:
+            reference = sorted(WORDS_BY_CATEGORY[item['category']], key=lambda word:int(word['fr']))
+        elif item['category'] in (DAYS_CATEGORY, MONTHS_CATEGORY):
+            entries = DAYS if item['category'] == DAYS_CATEGORY else MONTHS
+            reference = [NORMALIZED_WORDS[normalize(ru)] for ru,_ in entries]
+            learning_modes = progression()["modes"]
+            calendar_modes = [mode for mode in ("quiz", "copy", "listen_quiz", "type", "mixed", "dictation")
+                              if learning_modes[mode]["unlocked"]]
         return render_template("course.html", course=item, examples=examples,
+                               reference_words=reference, calendar_modes=calendar_modes,
                                completed=db().execute("SELECT 1 FROM course_progress WHERE user_id=? AND slug=?", (user_id(), slug)).fetchone() is not None,
                                number=index + 1, count=len(COURSES),
                                previous=COURSES[index - 1] if index else None,
-                               following=COURSES[index + 1] if index + 1 < len(COURSES) else None)
+                               following=COURSES[index + 1] if index + 1 < len(COURSES) else None,
+                               following_unlocked=course_available(COURSES[index+1]) if index+1 < len(COURSES) else True)
 
     @app.post("/courses/<slug>/complete")
     def complete_course(slug):
-        if slug not in {item["slug"] for item in COURSES}:
+        item = next((item for item in COURSES if item["slug"] == slug), None)
+        if item is None:
             abort(404)
+        if not course_available(item):
+            flash("Ce cours est encore verrouillé. Gagne des XP sur les entraînements disponibles pour le débloquer.")
+            return redirect(url_for("courses"))
         db().execute("INSERT OR IGNORE INTO course_progress(user_id,slug,completed) VALUES(?,?,?)",
                      (user_id(), slug, datetime.now().isoformat()))
         db().commit()
@@ -288,7 +369,7 @@ def create_app(test_config=None):
                 if field == "goal" and value not in (30, 50, 100, 150) or field == "length" and value not in (5, 10, 15, 20):
                     abort(400)
                 changes[field] = value
-        for field, choices in (("theme", THEMES), ("voice", VOICES), ("speech_rate", SPEECH_RATES)):
+        for field, choices in (("theme", THEMES), ("accent_color", COLORS), ("voice", VOICES), ("speech_rate", SPEECH_RATES)):
             if field in request.form:
                 if request.form[field] not in choices:
                     abort(400)
@@ -302,8 +383,8 @@ def create_app(test_config=None):
         db().execute("""UPDATE settings SET volume=COALESCE(?,volume),keyboard_open=COALESCE(?,keyboard_open),
                      name=COALESCE(?,name),goal=COALESCE(?,goal),length=COALESCE(?,length),strict=COALESCE(?,strict),
                      sound=COALESCE(?,sound),theme=COALESCE(?,theme),voice=COALESCE(?,voice),
-                     speech_rate=COALESCE(?,speech_rate),browser_voice=COALESCE(?,browser_voice) WHERE id=?""",
-                     tuple(changes.get(field) for field in ("volume", "keyboard_open", "name", "goal", "length", "strict", "sound", "theme", "voice", "speech_rate", "browser_voice")) + (user_id(),))
+                     speech_rate=COALESCE(?,speech_rate),browser_voice=COALESCE(?,browser_voice),accent_color=COALESCE(?,accent_color) WHERE id=?""",
+                     tuple(changes.get(field) for field in ("volume", "keyboard_open", "name", "goal", "length", "strict", "sound", "theme", "voice", "speech_rate", "browser_voice", "accent_color")) + (user_id(),))
         db().commit()
         return {"saved": True}
 
@@ -535,14 +616,15 @@ def create_app(test_config=None):
                 abort(400)
             current = settings()
             theme = request.form.get("theme", current["theme"])
+            accent_color = request.form.get("accent_color", current["accent_color"])
             voice = request.form.get("voice", current["voice"])
             speech_rate = request.form.get("speech_rate", current["speech_rate"])
-            if theme not in THEMES or voice not in VOICES or speech_rate not in SPEECH_RATES:
+            if theme not in THEMES or accent_color not in COLORS or voice not in VOICES or speech_rate not in SPEECH_RATES:
                 abort(400)
             browser_voice = request.form.get("browser_voice", current["browser_voice"])[:300]
             name = request.form.get("name", "").strip()[:40] or "Explorateur"
-            db().execute("UPDATE settings SET name=?,goal=?,length=?,strict=?,sound=?,theme=?,voice=?,speech_rate=?,browser_voice=? WHERE id=?",
-                         (name,goal,length,int("strict" in request.form),int("sound" in request.form),theme,voice,speech_rate,browser_voice,user_id()))
+            db().execute("UPDATE settings SET name=?,goal=?,length=?,strict=?,sound=?,theme=?,voice=?,speech_rate=?,browser_voice=?,accent_color=? WHERE id=?",
+                         (name,goal,length,int("strict" in request.form),int("sound" in request.form),theme,voice,speech_rate,browser_voice,accent_color,user_id()))
             db().commit()
             flash("Tes préférences sont enregistrées.")
             return redirect(url_for("preferences"))
@@ -553,15 +635,15 @@ def create_app(test_config=None):
     def audio(word_id):
         if word_id is not None and word_id not in BY_ID:
             abort(404)
+        text = BY_ID[word_id]["ru"] if word_id is not None else "Привет! Как дела? Я люблю русский язык."
+        return serve_audio(text)
+
+    def serve_audio(text):
         profile = settings()
         voice = request.args.get("voice", profile["voice"])
         rate = request.args.get("rate", profile["speech_rate"])
         if voice not in ("svetlana", "dmitry") or rate not in SPEECH_RATES:
             abort(400)
-        text = BY_ID[word_id]["ru"] if word_id is not None else "Привет! Как дела? Я люблю русский язык."
-        return serve_audio(text, voice, rate)
-
-    def serve_audio(text, voice, rate):
         try:
             path = generate_audio(text, voice, rate, Path(app.config.get("AUDIO_CACHE", instance / "audio")))
         except Exception:
@@ -574,12 +656,25 @@ def create_app(test_config=None):
         entry = BY_LETTER.get(letter.upper())
         if entry is None or kind not in ("name", "example"):
             abort(404)
-        profile = settings()
-        voice = request.args.get("voice", profile["voice"])
-        rate = request.args.get("rate", profile["speech_rate"])
-        if voice not in ("svetlana", "dmitry") or rate not in SPEECH_RATES:
-            abort(400)
-        return serve_audio(entry[kind], voice, rate)
+        return serve_audio(entry[kind])
+
+    @app.get("/audio/course/<slug>/<int:pair>/<int:side>")
+    def course_audio(slug, pair, side):
+        item = next((item for item in COURSES if item["slug"] == slug), None)
+        if item is None or pair >= len(item["listening_pairs"]) or side not in (0, 1) or not course_available(item):
+            abort(404)
+        _, words = item["listening_pairs"][pair]
+        return serve_audio(words[side][0])
+
+    @app.get("/audio/book/<slug>/<int:example>")
+    def book_lesson_audio(slug, example):
+        index = book_by_slug.get(slug)
+        if index is None or index > next_book_lesson_index():
+            abort(404)
+        examples = book_lessons[index]["examples"]
+        if example >= len(examples):
+            abort(404)
+        return serve_audio(examples[example][0])
 
     @app.get("/alphabet")
     def alphabet():

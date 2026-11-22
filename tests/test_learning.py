@@ -4,6 +4,7 @@ import sqlite3
 import unittest
 import test_app
 from app import BY_ID, CATEGORIES, MODES, create_app
+from data.calendar_numbers import DAYS_CATEGORY, MONTHS_CATEGORY
 from data.learning import TOPIC_XP, MODE_XP
 
 
@@ -91,6 +92,85 @@ class LearningTests(unittest.TestCase):
         self.post('/register',username='debutant',password='Une phrase de test 123',confirmation='Une phrase de test 123')
         self.assertIn('Palier 1',self.client.get('/').get_data(as_text=True))
         self.assertEqual(self.client.get('/export').get_json()['stats']['xp'],0)
+
+    def test_large_locks_and_course_access_follow_the_same_xp_unlocks(self):
+        from data.courses import COURSES
+        course=next(item for item in COURSES if item['category']=='Les pronoms')
+        path='/courses/'+course['slug']
+        home=self.client.get('/').get_data(as_text=True)
+        self.assertIn('class="content-lock-icon"',home)
+        self.assertIn('width="72" height="72"',home)
+        index=self.client.get('/courses').get_data(as_text=True)
+        self.assertIn('course-locked',index)
+        self.assertNotIn('href="'+path+'"',index)
+        self.assertEqual(self.client.get(path).status_code,302)
+        self.post(path+'/complete')
+        self.assertEqual(self.client.get('/export').get_json()['courses'],[])
+        self.seed_existing_xp(60)
+        self.assertEqual(self.client.get(path).status_code,200)
+        self.assertIn('href="'+path+'"',self.client.get('/courses').get_data(as_text=True))
+        self.seed_existing_xp(750)
+        self.assertNotIn('class="content-lock"',self.client.get('/').get_data(as_text=True))
+        self.assertNotIn('class="content-lock"',self.client.get('/courses').get_data(as_text=True))
+
+    def test_previously_completed_course_stays_accessible(self):
+        from data.courses import COURSES
+        course=next(item for item in COURSES if item['category']=='Les prépositions')
+        with self.client.session_transaction() as session:
+            user=session['user_id']
+        with sqlite3.connect(self.app.config['DATABASE']) as db:
+            db.execute('INSERT INTO course_progress(user_id,slug,completed) VALUES(?,?,?)',(user,course['slug'],'2026-01-01'))
+        self.assertEqual(self.client.get('/courses/'+course['slug']).status_code,200)
+        self.assertIn('href="/courses/'+course['slug']+'"',self.client.get('/courses').get_data(as_text=True))
+        filtered = self.client.get('/courses?access=available').get_data(as_text=True)
+        self.assertIn('href="/courses/'+course['slug']+'"', filtered)
+
+    def test_access_filters_follow_calendar_unlocks(self):
+        for xp, available, locked in [
+            (0, (), (DAYS_CATEGORY, MONTHS_CATEGORY)),
+            (60, (DAYS_CATEGORY,), (MONTHS_CATEGORY,)),
+            (150, (DAYS_CATEGORY, MONTHS_CATEGORY), ()),
+        ]:
+            self.seed_existing_xp(xp)
+            for page, prefix in [('/courses', 'courses'), ('/', 'training')]:
+                with self.subTest(xp=xp, page=page):
+                    everything = self.client.get(page).get_data(as_text=True)
+                    self.assertLess(everything.index(f'id="{prefix}-available"'),
+                                    everything.index(f'id="{prefix}-locked"'))
+                    for status, present, absent in [('available', available, locked), ('locked', locked, available)]:
+                        response = self.client.get(page, query_string={'access': status})
+                        self.assertEqual(response.status_code, 200)
+                        body = response.get_data(as_text=True)
+                        other_status = 'locked' if status == 'available' else 'available'
+                        self.assertIn(f'id="{prefix}-{status}"', body)
+                        self.assertNotIn(f'id="{prefix}-{other_status}"', body)
+                        for category in present:
+                            self.assertIn(category, body)
+                        for category in absent:
+                            self.assertNotIn(category, body)
+        self.seed_existing_xp(750)
+        self.assertIn('Tous les cours sont déverrouillés.',
+                      self.client.get('/courses?access=locked').get_data(as_text=True))
+        self.assertIn('Tous les entraînements sont déverrouillés.',
+                      self.client.get('/?access=locked').get_data(as_text=True))
+
+    def test_calendar_course_shows_only_unlocked_training_modes(self):
+        self.seed_existing_xp(60)
+        days = self.client.get('/courses/jours-semaine').get_data(as_text=True)
+        self.assertIn('value="'+DAYS_CATEGORY+'"', days)
+        for mode in ('quiz', 'copy', 'listen_quiz'):
+            self.assertIn(f'name="mode" value="{mode}"', days)
+        for mode in ('type', 'mixed', 'dictation'):
+            self.assertNotIn(f'name="mode" value="{mode}"', days)
+        self.assertEqual(self.client.get('/courses/mois-annee').status_code, 302)
+        self.seed_existing_xp(150)
+        months = self.client.get('/courses/mois-annee').get_data(as_text=True)
+        self.assertIn('value="'+MONTHS_CATEGORY+'"', months)
+        self.assertIn('name="mode" value="type"', months)
+        self.post('/start', mode='type', category=MONTHS_CATEGORY)
+        run = self.fixture.run_record()
+        self.assertTrue(all(BY_ID[q['word_id']]['category'] == MONTHS_CATEGORY and q['kind'] == 'type'
+                            for q in json.loads(run['questions'])))
 
 
 if __name__ == '__main__':
