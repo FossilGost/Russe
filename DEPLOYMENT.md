@@ -33,12 +33,9 @@ Prérequis : Docker et Compose installés, un domaine pointant vers le serveur (
 
 1. Copier le code sur le serveur, sans `.venv`, `.git`, `.env`, `instance` ni sauvegardes personnelles.
 2. Copier `.env.example` vers `.env`. Renseigner `SLOVO_DOMAIN` avec le domaine seul, puis une `SECRET_KEY` aléatoire privée et stable. Pour générer la clé : `python -c 'import secrets; print(secrets.token_hex(32))'`. La saisir dans `.env`, sans la publier.
-3. Préparer le répertoire des sauvegardes pour l’utilisateur du conteneur :
+3. Construire les images :
 
 ```sh
-mkdir -p backups
-sudo chown 10001:10001 backups
-chmod 700 backups
 docker compose build
 ```
 
@@ -64,9 +61,15 @@ La configuration de production refuse de démarrer sans clé privée d’au moin
 
 Contrôle après déploiement : ouvrir `https://ton-domaine/health`, créer deux comptes de test, vérifier leur séparation, enregistrer des préférences, faire un exercice, se reconnecter et tester l’audio. Cette vérification sur le serveur réel reste nécessaire : Docker et le certificat public ne sont pas exécutés par les tests Python.
 
+## Déployer le dépôt Git dans Portainer
+
+Sur l’environnement **Docker Standalone** du VPS, crée un stack depuis **Git repository**. Indique le dépôt, la référence `refs/heads/main` si tu déploies `main`, et `compose.yaml` comme chemin du fichier Compose. Les images sont construites depuis le dépôt et les données utilisent des volumes Docker nommés. Le stack ne nécessite pas l’option de montage des chemins relatifs.
+
+Dans **Environment variables**, renseigne `SLOVO_DOMAIN` avec le nom DNS seul et `SECRET_KEY` avec une valeur aléatoire privée et stable, générée comme ci-dessus. Tu peux définir `ALLOW_REGISTRATION=0` pour fermer les nouvelles inscriptions une fois les comptes créés. Le DNS doit pointer vers le VPS et aucun autre service du VPS ne doit déjà occuper les ports publics 80 ou 443.
+
 ## Sauvegardes et récupération
 
-Le service `backup` crée une sauvegarde vérifiée au démarrage puis toutes les 24 heures, dans `backups/`. Il réessaie après cinq minutes en cas d’échec et journalise l’erreur. Vérifier les journaux, l’espace disque et copier régulièrement ces fichiers **hors du serveur**, dans un stockage privé. Les sauvegardes contiennent les données de tous les comptes et leurs mots de passe hachés : elles ne doivent pas être publiques. Aucun nettoyage automatique n’est effectué.
+Le service `backup` crée une sauvegarde vérifiée au démarrage puis toutes les 24 heures, dans le volume `slovo_backups`, monté sur `/backups` dans ce service. Les sauvegardes précédemment écrites dans le dossier hôte `backups/` restent consultables dans ce dossier. Le service réessaie après cinq minutes en cas d’échec et journalise l’erreur. Vérifier les journaux, l’espace disque et copier régulièrement ces fichiers **hors du serveur**, dans un stockage privé. Les sauvegardes contiennent les données de tous les comptes et leurs mots de passe hachés : elles ne doivent pas être publiques. Aucun nettoyage automatique n’est effectué.
 
 Sauvegarde supplémentaire à la demande :
 
