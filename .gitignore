@@ -8,3 +8,5 @@ instance/
 .env.*
 !.env.example
 backups/
+/coolify_key
+/coolify_key.pub
