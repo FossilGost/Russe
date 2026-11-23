@@ -5,6 +5,7 @@
   const browserSelect = document.getElementById('browser-voice');
   const rateSelect = document.getElementById('speech-rate');
   const status = document.getElementById('speech-status');
+  let activeStatus = status;
   const volume = () => window.slovoVolume?.get() ?? 1;
   let activeAudio = null, requestNumber = 0, utterance = null, browserVoice = null;
   const prepared = new Map();
@@ -13,7 +14,7 @@
   let preparing = 0;
   const MAX_RECORDINGS = 12, MAX_PENDING = 6;
   const selectedVoice = () => voiceSelect?.value || document.body.dataset.voice || 'svetlana';
-  const sayStatus = text => { if (status) status.textContent = text; };
+  const sayStatus = text => { if (activeStatus) activeStatus.textContent = text; };
   const russianVoices = () => (synthesis?.getVoices() || []).filter(v => /^ru(?:[-_]|$)/i.test(v.lang));
   const rankVoice = v => (/natural|neural|online/i.test(v.name) ? 100 : 0) + (/google|microsoft/i.test(v.name) ? 10 : 0) + (v.default ? 1 : 0);
   const rankedVoices = () => russianVoices().sort((a, b) => rankVoice(b) - rankVoice(a) || a.name.localeCompare(b.name));
@@ -24,6 +25,7 @@
     const url = new URL(button.dataset.audioUrl, location.origin);
     // One recording for both buttons: slow playback preserves its pitch/voice.
     url.searchParams.set('voice', voice); url.searchParams.set('rate', 'normal');
+    if (button.dataset.speechFallback === 'offline') url.searchParams.set('fallback', 'offline');
     return url.href;
   }
   function releaseEntry(key, entry) {
@@ -46,10 +48,11 @@
       return entry;
     }
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
+    const timeout = setTimeout(() => controller.abort(), button.dataset.speechFallback === 'offline' ? 25000 : 8000);
     const entry = { controller, promise: null, audio: null, url: null };
     entry.promise = fetch(key, { signal: controller.signal }).then(response => {
       if (!response.ok) throw new Error('Speech unavailable');
+      entry.offline = response.headers?.get('X-Slovo-Audio-Voice') === 'offline';
       return response.blob();
     }).then(blob => {
       if (entry.disposed) throw new Error('Recording released');
@@ -132,9 +135,9 @@
       try { sessionStorage.setItem('slovo:last-spoken-answer', button.dataset.autoSpeak); } catch (_) { /* Storage can be disabled. */ }
     }
   }
-  function finished(button, id) {
+  function finished(button, id, offline = false) {
     if (id !== requestNumber) return;
-    sayStatus('Lecture terminée.');
+    sayStatus(offline ? 'Lecture terminée · voix russe de secours.' : 'Lecture terminée.');
     const next = document.querySelector('.next-form[data-auto-next]');
     if (button.dataset.autoSpeak && next && !next.dataset.advancing) {
       next.dataset.advancing = '1';
@@ -170,6 +173,8 @@
   }
   async function speak(button) {
       stop();
+      sayStatus('');
+      activeStatus = button.closest('.speech-actions')?.querySelector?.('[data-speech-status]') || status;
       const id = requestNumber;
       const selected = selectedVoice();
       const rate = button.dataset.speechRate || rateSelect?.value || document.body.dataset.speechRate || 'normal';
@@ -200,11 +205,12 @@
         activeAudio.preservesPitch = true;
         activeAudio.volume = volume();
         activeAudio.playbackRate = { slow: 0.72, normal: 1, fast: 1 / 0.9 }[rate] || 1;
-        activeAudio.onended = () => finished(button, id);
+        activeAudio.onended = () => finished(button, id, entry.offline);
         await activeAudio.play();
         if (id === requestNumber) {
           markPlayed(button);
-          sayStatus('Lecture : ' + (selected === 'dmitry' ? 'Dmitry' : 'Svetlana'));
+          sayStatus(entry.offline ? 'Lecture avec la voix russe de secours.' :
+            'Lecture : ' + (selected === 'dmitry' ? 'Dmitry' : 'Svetlana'));
         }
       } catch (error) {
         if (id === requestNumber) {

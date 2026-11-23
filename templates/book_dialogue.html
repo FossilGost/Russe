@@ -1,0 +1,16 @@
+{% from 'pronunciation.html' import pronunciation %}
+{% macro bilingual_dialogue(slug, lines) %}
+<div class="book-screen-lines">
+  <div class="book-language-labels" aria-hidden="true"><span>Russe</span><span>Français</span></div>
+  {% for index, ru, romanization, fr in lines %}
+  <div class="book-screen-line">
+    <div>
+      <p class="book-russian-line" lang="ru">{{ ru }}</p>
+      <em lang="ru-Latn">{{ romanization }}</em>
+      {{ pronunciation(ru, url_for('book_lesson_audio', slug=slug, example=index), 'Lent') }}
+    </div>
+    <p class="book-translation-line" lang="fr">{{ fr }}</p>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}

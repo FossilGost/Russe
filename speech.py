@@ -2,6 +2,7 @@
 import asyncio
 import hashlib
 import os
+import subprocess  # nosec B404
 import tempfile
 from pathlib import Path
 from threading import BoundedSemaphore
@@ -14,6 +15,22 @@ class AudioBusy(RuntimeError):
 
 VOICES = {"svetlana": "ru-RU-SvetlanaNeural", "dmitry": "ru-RU-DmitryNeural"}
 RATES = {"slow": "-25%", "normal": "-10%", "fast": "+0%"}
+
+
+def generate_offline_audio(text: str) -> bytes:
+    """Render a catalog phrase in Russian without using an online service."""
+    with tempfile.TemporaryDirectory() as folder:
+        output = Path(folder) / "speech.wav"
+        # Fixed executable and options. The catalog text is passed through stdin.
+        subprocess.run(  # nosec B603 B607
+            ["espeak-ng", "-v", "ru", "-b", "1", "-s", "145", "-w", str(output), "--stdin"],
+            input=text.replace("\u0301", "").encode("utf-8"),
+            capture_output=True, check=True, timeout=5,
+        )
+        data = output.read_bytes()
+        if len(data) <= 44 or data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+            raise RuntimeError("Invalid offline speech recording")
+        return data
 
 
 def generate_audio(text: str, voice: str, rate: str, cache: Path) -> Path:

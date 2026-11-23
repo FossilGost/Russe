@@ -1,0 +1,38 @@
+.sidebar{overflow-y:auto}
+.sidebar>nav{margin-top:24px}
+.sidebar>nav .nav-link{white-space:normal}
+.section-tabs{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.section-tabs a{display:inline-flex;align-items:center;min-height:42px;padding:6px 12px;border:1px solid var(--border);border-radius:9px;background:var(--paper);font-weight:600}
+.section-tabs a[aria-current]{color:var(--accent);border-color:var(--accent);background:var(--blue-soft)}
+.home-overview{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:18px}
+.home-next-lesson{background:var(--blue-soft);border-color:var(--accent)}
+.home-section-label{font-weight:650;color:var(--accent);margin:0 0 6px}
+.home-next-lesson h2{font-size:clamp(1.45rem,3vw,2.2rem);margin:0 0 6px}
+.home-next-lesson .text-button{margin:6px 0 0 8px}
+.home-daily{display:grid;align-content:center;gap:10px}
+.home-daily h2,.home-daily p{margin:0}
+.home-daily strong{font-size:1.4rem}
+.home-daily progress{width:100%;accent-color:var(--accent)}
+.home-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.home-shortcut{display:flex;flex-direction:column;align-items:flex-start}
+.home-shortcut h2{font-size:1.25rem;margin:0 0 7px}
+.home-shortcut p{flex:1;margin:0 0 12px}
+.home-shortcut>span{color:var(--accent);font-weight:650}
+a.home-shortcut:hover,a.home-shortcut:focus-visible{border-color:var(--accent);background:var(--surface)}
+.training-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.learning-details{margin-top:20px}
+.learning-details>summary{font-weight:650;cursor:pointer;padding:8px 0}
+.learning-details>.learning-path{margin:12px 0 0}
+.vocabulary-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end}
+.vocabulary-filters>*{min-width:0}
+@media(max-width:780px){
+  .sidebar>nav[aria-label="Navigation principale"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:12px;padding:0 0 6px}
+  .sidebar>nav .nav-link{justify-content:center;min-height:40px;padding:6px 4px;text-align:center;border-radius:7px;font-size:clamp(.68rem,2.7vw,.87rem)}
+  .sidebar>nav .nav-icon{flex:0 0 auto}
+  .home-overview,.home-shortcuts{grid-template-columns:1fr;gap:12px}
+  .home-shortcuts{margin-top:12px}
+}
+@media(max-width:540px){
+  .vocabulary-filters{grid-template-columns:minmax(0,1fr)}
+  .home-next-lesson .text-button{display:flex;width:max-content;max-width:100%;margin-left:0}
+}

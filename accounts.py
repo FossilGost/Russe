@@ -3,6 +3,7 @@ import re
 import secrets
 import sqlite3
 import time
+from datetime import datetime, timezone
 
 import click
 from flask import abort, flash, g, redirect, render_template, request, session, url_for
@@ -16,7 +17,12 @@ def valid_credentials(username, password):
     return bool(USERNAME.fullmatch(username)) and MIN_PASSWORD_LENGTH <= len(password) <= 128
 
 
-def install_accounts(app, db):
+def install_accounts(app, db, use_postgres=False):
+    integrity_error = sqlite3.IntegrityError
+    if use_postgres:
+        from psycopg.errors import UniqueViolation
+
+        integrity_error = UniqueViolation
     dummy_hash = generate_password_hash(secrets.token_urlsafe(32), method=PASSWORD_METHOD)
 
     def sign_in(user):
@@ -98,15 +104,15 @@ def install_accounts(app, db):
                     throttle("password-global", "all", 120, 60)
                     with password_slot():
                         hashed = generate_password_hash(password, method=PASSWORD_METHOD)
-                    cursor = db().execute("INSERT INTO users(username,password_hash,created) VALUES(?,?,datetime('now'))",
-                                          (username, hashed))
-                    db().execute("INSERT INTO settings(id,name) VALUES(?,?)", (cursor.lastrowid, username))
+                    new_id = db().execute("INSERT INTO users(username,password_hash,created) VALUES(?,?,?) RETURNING id",
+                                          (username, hashed, datetime.now(timezone.utc).isoformat())).fetchone()[0]
+                    db().execute("INSERT INTO settings(id,name) VALUES(?,?)", (new_id, username))
                     db().commit()
-                except sqlite3.IntegrityError:
+                except integrity_error:
                     db().rollback()
                     error = "Cet identifiant n’est pas disponible."
                 else:
-                    sign_in(db().execute("SELECT * FROM users WHERE id=?", (cursor.lastrowid,)).fetchone())
+                    sign_in(db().execute("SELECT * FROM users WHERE id=?", (new_id,)).fetchone())
                     flash("Ton compte est créé. Tes progrès seront enregistrés automatiquement.")
                     return redirect(url_for("home"))
         return render_template("auth.html", registering=True, error=error)
@@ -159,7 +165,7 @@ def install_accounts(app, db):
             if not cursor.rowcount:
                 raise click.ClickException("Le profil local est déjà rattaché à un compte.")
             db().commit()
-        except sqlite3.IntegrityError:
+        except integrity_error:
             db().rollback()
             raise click.ClickException("Cet identifiant est déjà utilisé.")
         click.echo("Profil local rattaché. Connecte-toi avec cet identifiant : tes progrès sont conservés.")

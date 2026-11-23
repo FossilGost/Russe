@@ -3,25 +3,76 @@
   "goal": "Présenter un lieu, dire où il se trouve et poser une première question.",
   "source": "Dossier « lession livre », leçon 1, pages 10 à 13 (IMG_4081 et IMG_4082).",
   "sections": [
-    ["Дом", "Le russe n’a pas d’article. Selon le contexte, дом se traduit par « maison », « une maison » ou « la maison ». On distingue trois genres. Dans les exemples du livre, дом, сад et мост sont masculins. Ко́мната, Москва́, мука́, вода́ et доска́ sont féminins. Окно́, кино́ et вино́ sont neutres. Les terminaisons donnent des indices fréquents."],
-    ["Дом тут", "Dans ces phrases au présent, le verbe « être » reste implicite. Дом тут signifie « La maison est ici » et сад там signifie « Le jardin est là-bas »."],
-    ["Э́то", "Э́то дом signifie « C’est une maison ». Э́то Ива́н и А́нна signifie « Ce sont Jean et Anne ». Le démonstratif э́то garde sa forme."],
-    ["Э́то дом? — Да, э́то дом.", "L’ordre des mots peut rester celui de l’affirmation. À l’oral, la question se reconnaît à son intonation."],
-    ["Ко́мната тут, а окно́ там?", "Le mot а après une virgule met en contraste la chambre ici et la fenêtre là-bas. И relie simplement deux éléments, comme dans дом и сад."]
+    [
+      "Дом",
+      "Le russe n’a pas d’article. Selon le contexte, дом se traduit par « maison », « une maison » ou « la maison ». On distingue trois genres. Дом, сад et мост sont masculins. Ко́мната, Москва́, мука́, вода́ et доска́ sont féminins. Окно́, кино́ et вино́ sont neutres. Les terminaisons donnent des indices fréquents."
+    ],
+    [
+      "Дом тут",
+      "Dans ces phrases au présent, le verbe « être » reste implicite. Дом тут signifie « La maison est ici » et сад там signifie « Le jardin est là-bas »."
+    ],
+    [
+      "Э́то",
+      "Э́то дом signifie « C’est une maison ». Э́то Ива́н и А́нна signifie « Ce sont Jean et Anne ». Le démonstratif э́то garde sa forme."
+    ],
+    [
+      "Э́то дом? — Да, э́то дом.",
+      "L’ordre des mots peut rester celui de l’affirmation. À l’oral, la question se reconnaît à son intonation."
+    ],
+    [
+      "Ко́мната тут, а окно́ там?",
+      "Le mot а après une virgule met en contraste la chambre ici et la fenêtre là-bas. И relie simplement deux éléments, comme dans дом и сад."
+    ]
   ],
   "examples": [
-    ["— Ива́н, вот дом.", "— Jean, voici la maison."],
-    ["— Э́то дом?", "— Est-ce une maison ?"],
-    ["— Да, э́то дом.", "— Oui, c’est une maison."],
-    ["— Дом тут?", "— La maison est-elle ici ?"],
-    ["— Да, дом тут.", "— Oui, la maison est ici."],
-    ["— Э́то ко́мната?", "— Est-ce une chambre ?"],
-    ["— Да, вот ко́мната.", "— Oui, voici une chambre."],
-    ["— Э́то окно́?", "— Est-ce une fenêtre ?"],
-    ["— Да, окно́ там.", "— Oui, la fenêtre est là-bas."],
-    ["— Э́то дом и сад. Вот ко́мната и окно́.", "— C’est une maison et un jardin. Voici une chambre et une fenêtre."],
-    ["— Ко́мната тут, а окно́ там?", "— La chambre est-elle ici et la fenêtre là ?"],
-    ["— Да, тут ко́мната, а там окно́.", "— Oui, ici est la chambre et là-bas la fenêtre."]
+    [
+      "— Ива́н, вот дом.",
+      "— Jean, voici la maison."
+    ],
+    [
+      "— Э́то дом?",
+      "— Est-ce une maison ?"
+    ],
+    [
+      "— Да, э́то дом.",
+      "— Oui, c’est une maison."
+    ],
+    [
+      "— Дом тут?",
+      "— La maison est-elle ici ?"
+    ],
+    [
+      "— Да, дом тут.",
+      "— Oui, la maison est ici."
+    ],
+    [
+      "— Э́то ко́мната?",
+      "— Est-ce une chambre ?"
+    ],
+    [
+      "— Да, вот ко́мната.",
+      "— Oui, voici une chambre."
+    ],
+    [
+      "— Э́то окно́?",
+      "— Est-ce une fenêtre ?"
+    ],
+    [
+      "— Да, окно́ там.",
+      "— Oui, la fenêtre est là-bas."
+    ],
+    [
+      "— Э́то дом и сад. Вот ко́мната и окно́.",
+      "— C’est une maison et un jardin. Voici une chambre et une fenêtre."
+    ],
+    [
+      "— Ко́мната тут, а окно́ там?",
+      "— La chambre est-elle ici et la fenêtre là ?"
+    ],
+    [
+      "— Да, тут ко́мната, а там окно́.",
+      "— Oui, ici est la chambre et là-bas la fenêtre."
+    ]
   ],
   "quiz": [
     {
@@ -61,72 +112,161 @@
     4,
     3
   ],
-  "photos": [
-    {
-      "file": "IMG_4081.jpg",
-      "pages": "10–11"
-    },
-    {
-      "file": "IMG_4082.jpg",
-      "pages": "12–13"
-    }
-  ],
   "pronunciation": [
-    "En fin de mot, articule la consonne de дом et de там. Les approximations françaises « domme » et « tamme » du livre signalent le m audible.",
+    "En fin de mot, articule la consonne de дом et de там. Les approximations françaises « domme » et « tamme » indiquent que le m s’entend.",
     "Le д sonore s’assourdit en т en fin de mot ou devant une consonne sourde. Écoute сад : son д final se prononce [t].",
     "Les voyelles sont nettes sous l’accent. Hors de la syllabe accentuée, leur son peut s’affaiblir ou changer.",
     "Le а accentué se rapproche du a français de « pas ». Après l’accent, il s’affaiblit, comme dans ко́мната.",
     "Le э accentué de э́то se rapproche du è français de « être ».",
     "Le о de вот est net. Le premier о de окно́ est réduit, de même que le о final de э́то. Leur son varie selon leur position par rapport à l’accent."
   ],
-  "writing": [
-    "Дом. Ко́мната. Окно́ тут. Сад. Вот Ива́н."
+  "proverb": [
+    "Он тут как до́ма.",
+    "Il est ici comme chez lui (littéralement « comme à la maison »)."
   ],
-  "proverb": ["Он тут как до́ма.", "Il est ici comme chez lui (littéralement « comme à la maison »)."],
   "exercises": [
     {
-      "title": "A · Transcris en cursive russe",
-      "items": [
-        ["Дива́н", "Modèle manuscrit dans le corrigé de la page 13 · Дива́н"],
-        ["Дон", "Modèle manuscrit dans le corrigé de la page 13 · Дон"],
-        ["Во́дка", "Modèle manuscrit dans le corrigé de la page 13 · Во́дка"],
-        ["Квас", "Modèle manuscrit dans le corrigé de la page 13 · Квас"],
-        ["Дина́мо", "Modèle manuscrit dans le corrigé de la page 13 · Дина́мо"],
-        ["Тут", "Modèle manuscrit dans le corrigé de la page 13 · Тут"],
-        ["И", "Modèle manuscrit dans le corrigé de la page 13 · И"],
-        ["А", "Modèle manuscrit dans le corrigé de la page 13 · А"],
-        ["Сад", "Modèle manuscrit dans le corrigé de la page 13 · Сад"],
-        ["Э́то", "Modèle manuscrit dans le corrigé de la page 13 · Э́то"]
-      ]
-    },
-    {
       "title": "B · Traduis en français",
+      "first": 11,
+      "language": "fr",
       "items": [
-        ["Э́то мост.", "C’est un pont."],
-        ["Тут доска́.", "Ici est la planche."],
-        ["Вот Москва́.", "Voici Moscou."],
-        ["Мука́ там?", "La farine est-elle là-bas ?"],
-        ["Вот мука́ и вода́.", "Voici la farine et l’eau."]
+        {
+          "prompt": "Э́то мост.",
+          "answers": [
+            "C’est un pont.",
+            "C’est le pont."
+          ]
+        },
+        {
+          "prompt": "Тут доска́.",
+          "answers": [
+            "Ici est la planche.",
+            "La planche est ici.",
+            "La planche est là."
+          ]
+        },
+        {
+          "prompt": "Вот Москва́.",
+          "answers": [
+            "Voici Moscou.",
+            "Voilà Moscou."
+          ]
+        },
+        {
+          "prompt": "Мука́ там?",
+          "answers": [
+            "La farine est-elle là-bas ?",
+            "Est-ce que la farine est là-bas ?",
+            "La farine est là-bas ?"
+          ]
+        },
+        {
+          "prompt": "Вот мука́ и вода́.",
+          "answers": [
+            "Voici la farine et l’eau.",
+            "Voilà la farine et l’eau."
+          ]
+        }
       ]
     },
     {
       "title": "C · Traduis en russe",
+      "first": 16,
+      "language": "ru",
       "items": [
-        ["La planche est là-bas.", "Доска́ там."],
-        ["Voici un jardin.", "Вот сад."],
-        ["La maison est-elle là-bas ?", "Дом там?"],
-        ["Le pont est ici et Moscou là-bas.", "Мост тут, а Москва́ там."],
-        ["Est-ce une chambre et une fenêtre ?", "Э́то ко́мната и окно́?"]
+        {
+          "prompt": "La planche est là-bas.",
+          "answers": [
+            "Доска́ там.",
+            "Там доска́."
+          ]
+        },
+        {
+          "prompt": "Voici un jardin.",
+          "answers": [
+            "Вот сад."
+          ]
+        },
+        {
+          "prompt": "La maison est-elle là-bas ?",
+          "answers": [
+            "Дом там?"
+          ]
+        },
+        {
+          "prompt": "Le pont est ici et Moscou là-bas.",
+          "answers": [
+            "Мост тут, а Москва́ там."
+          ]
+        },
+        {
+          "prompt": "Est-ce une chambre et une fenêtre ?",
+          "answers": [
+            "Э́то ко́мната и окно́?"
+          ]
+        }
       ]
     },
     {
       "title": "D · Choisis le mot qui convient",
+      "first": 21,
+      "language": "ru",
       "items": [
-        ["Вот … (и, мост, э́то).", "мост"],
-        ["… тут (окно́, да, там).", "Окно́"],
-        ["Вот … и сад (дом, э́то, тут).", "дом"],
-        ["Да, окно́ … (ко́мната, там, вино́).", "там"],
-        ["Сад там, … дом тут (вода́, а, кино́).", "а"]
+        {
+          "prompt": "Вот ….",
+          "choices": [
+            "и",
+            "мост",
+            "э́то"
+          ],
+          "correct": [
+            1
+          ]
+        },
+        {
+          "prompt": "… тут.",
+          "choices": [
+            "окно́",
+            "да",
+            "там"
+          ],
+          "correct": [
+            0
+          ]
+        },
+        {
+          "prompt": "Вот … и сад.",
+          "choices": [
+            "дом",
+            "э́то",
+            "тут"
+          ],
+          "correct": [
+            0
+          ]
+        },
+        {
+          "prompt": "Да, окно́ ….",
+          "choices": [
+            "ко́мната",
+            "там",
+            "вино́"
+          ],
+          "correct": [
+            1
+          ]
+        },
+        {
+          "prompt": "Сад там, … дом тут.",
+          "choices": [
+            "вода́",
+            "а",
+            "кино́"
+          ],
+          "correct": [
+            1
+          ]
+        }
       ]
     }
   ]

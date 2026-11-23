@@ -38,11 +38,26 @@ class SlovoTests(unittest.TestCase):
             return dict(db.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone())
 
     def test_pages_and_search(self):
-        for route in ["/", "/vocabulary", "/alphabet", "/progress", "/settings", "/export"]:
+        for route in ["/", "/vocabulary", "/alphabet", "/progress", "/settings", "/export", "/courses/reperes", "/entrainements"]:
             self.assertEqual(self.client.get(route).status_code, 200, route)
         response = self.client.get("/vocabulary?q=pluie")
         self.assertIn("дождь", response.get_data(as_text=True))
         self.assertNotIn("футбо́л", response.get_data(as_text=True))
+
+    def test_navigation_keeps_lessons_courses_vocabulary_and_training_separate(self):
+        home = self.client.get("/").get_data(as_text=True)
+        for link in ("/courses/livre", "/courses", "/vocabulary", "/entrainements", "/progress"):
+            self.assertIn(f'href="{link}"', home)
+        self.assertNotIn('id="training-available"', home)
+        lesson = self.client.get("/courses/livre/la-maison").get_data(as_text=True)
+        self.assertIn('/static/speech.js', lesson)
+        self.assertRegex(lesson, r'href="/courses/livre" class="nav-link active"\s+aria-current="location"')
+        alphabet = self.client.get("/alphabet").get_data(as_text=True)
+        self.assertIn('href="/courses/reperes"', alphabet)
+        self.assertRegex(alphabet, r'href="/courses" class="nav-link active"\s+aria-current="location"')
+        vocabulary = self.client.get("/vocabulary?q=pluie&status=favorites").get_data(as_text=True)
+        self.assertIn('<input type="hidden" name="status" value="favorites">', vocabulary)
+        self.assertNotIn('id="course-notes"', vocabulary)
 
     def test_book_lessons_require_correct_answers_in_order_per_account(self):
         path = "/courses/livre"
@@ -53,14 +68,12 @@ class SlovoTests(unittest.TestCase):
         self.assertIn(f'href="{first}"', self.client.get(path).get_data(as_text=True))
         self.assertEqual(self.client.get(second).location, path)
         audio_url = f"/audio/book/{lessons[1]['slug']}/0"
-        photo_url = f"{second}/page/0"
         self.assertEqual(self.client.get(audio_url).status_code, 404)
-        self.assertEqual(self.client.get(photo_url).status_code, 404)
-        self.assertIn("Valide d’abord", self.post(second, answer_0=0, answer_1=1, answer_2=2).get_data(as_text=True))
-        response = self.post(first, answer_0=1, answer_1=0, answer_2=0).get_data(as_text=True)
-        self.assertIn("Réponse à revoir.", response)
-        self.assertIn('value="1"\n               checked required', response)
+        self.assertIn("Valide d’abord", self.post(second, answer=0).get_data(as_text=True))
+        response = self.post(f"{first}?section=validation", answer_1=0).get_data(as_text=True)
+        self.assertIn("✕ Réponse incorrecte", response)
         self.assertEqual(self.client.get(second).status_code, 302)
+        self.assertEqual(self.client.get(f"{first}?section=resultats").location, f"{first}?section=validation")
         self.assertEqual(self.client.get("/export").get_json()["courses"], [])
 
         for lesson in lessons:
@@ -69,23 +82,31 @@ class SlovoTests(unittest.TestCase):
             self.assertEqual(page.status_code, 200)
             body = page.get_data(as_text=True)
             last_example = len(lesson["examples"]) - 1
+            self.assertEqual(body.count('lang="ru-Latn"'), len(lesson["examples"]))
+            self.assertIn(lesson["examples"][0][1], body)
+            self.assertNotIn("Pages photographiées", body)
+            self.assertNotIn("du livre", body)
             self.assertIn(f'data-audio-url="/audio/book/{lesson["slug"]}/{last_example}"', body)
-            if lesson.get("exercises"):
-                self.assertIn("Exercices du livre", body)
-            response = self.post(lesson_url, **{f"answer_{i}": question["correct"]
-                                                for i, question in enumerate(lesson["quiz"])})
-            self.assertIn("✓ Étape validée", response.get_data(as_text=True))
-        with self.client.get(photo_url) as photo:
-            self.assertEqual(photo.mimetype, "image/jpeg")
-            self.assertTrue(photo.data.startswith(b"\xff\xd8"))
-        self.assertEqual(self.client.get(f"{second}/page/999").status_code, 404)
+            notes = self.client.get(f"{lesson_url}?section=cours").get_data(as_text=True)
+            self.assertIn("Prononciation", notes)
+            self.assertIn("Grammaire", notes)
+            self.assertEqual(notes.count('<dt lang="ru">'), len(lesson["sections"]))
+            validation = {f"answer_{i}": question["correct"] for i, question in enumerate(lesson["quiz"], 1)}
+            response = self.post(f"{lesson_url}?section=validation", **validation).get_data(as_text=True)
+            self.assertIn("Résultats de la leçon", response)
+            self.assertIn("✓ Leçon validée.", response)
+            self.assertEqual(self.client.get(f"{lesson_url}/revision").location, f"{lesson_url}?section=resultats")
+            for group in lesson["exercises"]:
+                body = self.client.get(f"{lesson_url}?section=exercices-{group['first']}").get_data(as_text=True)
+                self.assertEqual(body.count("<summary>Corrigé</summary>"), len(group["items"]))
+        self.assertEqual(self.client.get(f"{second}/page/0").status_code, 404)
         audio_file = Path(self.tmp.name) / "example.mp3"
         audio_file.write_bytes(b"audio")
         with patch("app.generate_audio", return_value=audio_file) as generate:
             with self.client.get(f"{audio_url}?voice=svetlana&rate=slow") as response:
                 self.assertEqual(response.status_code, 200)
             self.assertEqual(generate.call_args.args[:3], (lessons[1]["examples"][0][0], "svetlana", "slow"))
-        self.assertIn(f"{len(lessons)} / {len(lessons)} étapes validées", self.client.get(path).get_data(as_text=True))
+        self.assertIn(f"{len(lessons)} / {len(lessons)} leçons validées", self.client.get(path).get_data(as_text=True))
         self.assertIn(f"0 / {len(COURSES)} COURS TERMINÉS", self.client.get("/courses").get_data(as_text=True))
         self.assertEqual(len(self.client.get("/export").get_json()["courses"]), len(lessons))
 
@@ -94,8 +115,48 @@ class SlovoTests(unittest.TestCase):
             self.csrf = session["csrf"]
         self.post("/register", username="autre-compte", password="Encore une phrase 456",
                   confirmation="Encore une phrase 456")
-        self.assertIn(f"0 / {len(lessons)} étapes validées", self.client.get(path).get_data(as_text=True))
+        self.assertIn(f"0 / {len(lessons)} leçons validées", self.client.get(path).get_data(as_text=True))
         self.assertEqual(self.client.get(second).location, path)
+        self.assertEqual(self.client.get(f"{first}?section=resultats").location, f"{first}?section=validation")
+
+    def test_book_exercises_use_the_target_language_and_hide_answers_until_submission(self):
+        lesson = load_book_lessons(Path(__file__).resolve().parents[1] / "data" / "book_lessons")[0]
+        path = f"/courses/livre/{lesson['slug']}"
+        for language in ("fr", "ru"):
+            group = next(group for group in lesson["exercises"]
+                         if group["language"] == language and "answers" in group["items"][0])
+            exercise = f"{path}?section=exercices-{group['first']}"
+            body = self.client.get(exercise).get_data(as_text=True)
+            self.assertEqual(body.count(f'type="text" lang="{language}"'), len(group["items"]))
+            self.assertNotIn(group["items"][0]["answers"][0], body)
+            replies = {f"answer_{i}": item["answers"][0] for i, item in enumerate(group["items"], group["first"])}
+            response = self.post(exercise, **replies).get_data(as_text=True)
+            self.assertEqual(response.count("✓ Bonne réponse"), len(group["items"]))
+        group = next(group for group in lesson["exercises"] if "choices" in group["items"][0])
+        choice = group["items"][0]
+        exercise = f"{path}?section=exercices-{group['first']}"
+        self.assertEqual(self.client.get(exercise).get_data(as_text=True).count('class="book-choice-set"'), len(group["items"]))
+        field = f"answer_{group['first']}"
+        self.assertIn("✓ Bonne réponse", self.post(exercise, **{field: choice["correct"][0]}).get_data(as_text=True))
+        correction = self.post(exercise, **{field: (choice["correct"][0] + 1) % len(choice["choices"])}).get_data(as_text=True)
+        for marker in ("Résultat · 0 / 5", "✕ Réponse incorrecte", "Ta réponse", "Réponse attendue", "○ Sans réponse"):
+            self.assertIn(marker, correction)
+        quiz_url = f"{path}?section=validation"
+        quiz = {f"answer_{i}": item["correct"] for i, item in enumerate(lesson["quiz"], 1)}
+        self.post(quiz_url, **quiz)
+        results = self.client.get(f"{path}?section=resultats").get_data(as_text=True)
+        self.assertIn("11 / 15", results)
+        self.assertIn("10 / 11", results)
+        self.assertIn("+25 XP pour cette leçon", results)
+        progress = self.client.get("/progress").get_data(as_text=True)
+        for marker in ("Leçons progressives", "1 / 4 validées", "11 / 15", "10 / 11", "+25 XP"):
+            self.assertIn(marker, progress)
+        self.assertEqual(self.post(quiz_url, **quiz).status_code, 405)
+        exported = self.client.get("/export").get_json()
+        self.assertEqual(len(exported["book_exercises"]), 11)
+        self.assertEqual(exported["stats"]["xp"], 25)
+        self.assertEqual(exported["stats"]["today"], 25)
+        self.assertEqual(exported["stats"]["streak"], 1)
 
     def test_courses_cover_existing_themes_and_link_to_practice(self):
         from app import CATEGORIES
@@ -196,7 +257,8 @@ class SlovoTests(unittest.TestCase):
                         <= {w["source"] for w in WORDS[164:]})
 
     def test_new_course_content_can_be_studied_in_every_mode(self):
-        body = self.client.get("/vocabulary").get_data(as_text=True)
+        self.assertNotIn('id="course-notes"', self.client.get("/vocabulary").get_data(as_text=True))
+        body = self.client.get("/courses/reperes").get_data(as_text=True)
         self.assertIn('id="course-notes"', body)
         self.assertIn("Ты готов?", body)
         self.assertNotIn("Ты готовит?", body)
@@ -596,6 +658,20 @@ class SlovoTests(unittest.TestCase):
             self.assertEqual(one.read_bytes(), b"ID3-generated")
             communicate.assert_called_once_with("кофе", "ru-RU-SvetlanaNeural", rate="-10%")
         self.assertEqual(len(list(cache.iterdir())), 1)
+
+    def test_book_lesson_audio_uses_labelled_offline_voice_on_request(self):
+        path = "/audio/book/la-maison/0"
+        with patch("app.generate_audio", side_effect=RuntimeError("offline")), \
+             patch("app.generate_offline_audio", return_value=b"RIFF-offline-recording") as offline:
+            with self.client.get(path) as response:
+                self.assertEqual(response.status_code, 503)
+                offline.assert_not_called()
+            with self.client.get(f"{path}?fallback=offline") as response:
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.mimetype, "audio/wav")
+                self.assertEqual(response.headers["X-Slovo-Audio-Voice"], "offline")
+                self.assertEqual(response.data, b"RIFF-offline-recording")
+            offline.assert_called_once_with("— Ива́н, вот дом.")
 
     def test_speech_preserves_stress_for_isolated_o(self):
         cache = Path(self.tmp.name) / "audio"

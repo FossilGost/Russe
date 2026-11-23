@@ -1,17 +1,13 @@
 {% extends 'base.html' %}
 {% from 'locked_content.html' import lock %}
 {% from 'access_filter.html' import access_filter %}
-{% block title %}Cours{% endblock %}
+{% block title %}Cours par thème{% endblock %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">УРОКИ · APPRENDRE PAS À PAS</p><h1>Les bases, simplement.</h1><p>Un thème à la fois : comprends, écoute, puis entraîne-toi.</p></div><span class="count-tag">{{ courses|length }} cours faciles</span></div>
-{% if has_book_lessons %}
-<section class="panel course-welcome">
-  <div><h2>Leçons du livre</h2><p>Avance dans l’ordre du livre. Chaque quiz réussi débloque la leçon suivante.</p></div>
-  <a class="button primary" href="{{ url_for('book_path') }}">Ouvrir le parcours du livre →</a>
-</section>
-{% endif %}
-<section class="panel course-welcome"><div><h2>Un petit cours, un vrai repère.</h2><p>Commence par les cours disponibles, puis débloque les suivants en gagnant des XP. Chaque cours contient des explications courtes, des exemples à écouter et une question pour vérifier que tu as compris.</p></div><a class="button primary" href="{{ url_for('course',slug=courses[0].slug) }}">Commencer par les bases →</a></section>
-<div class="section-title"><h2>Choisis ton thème</h2><span>{{ completed|length }} / {{ courses|length }} COURS TERMINÉS</span></div>
+<div class="page-heading">
+  <div><h1>Cours par thème</h1><p>Consulte les explications et écoute les exemples du thème qui t’intéresse.</p></div>
+  <span class="count-tag">{{ completed|length }} / {{ courses|length }} COURS TERMINÉS</span>
+</div>
+{% include 'course_navigation.html' %}
 {% set selected = request.args.get('access') %}
 {% set selected = selected if selected in course_groups else none %}
 {{ access_filter('courses', selected, 'Filtrer les cours') }}
@@ -21,9 +17,9 @@
 <section class="access-section" id="courses-{{ status }}">
   <h3>{{ title }}</h3>
   <div class="course-grid">
-    {% for number, course in course_groups[status] %}
+    {% for course in course_groups[status] %}
     {% if locked %}<article class="panel course-card quiz-locked course-locked" aria-label="{{ course.title }} · cours verrouillé">{% else %}<a class="panel course-card" href="{{ url_for('course',slug=course.slug) }}">{% endif %}
-      <span class="course-number">{{ '%02d'|format(number) }}</span><span class="tiny">{{ 'Fondations' if not course.category else course.category }}</span><h4>{{ course.title }}</h4>
+      <span class="tiny">{{ 'Fondations' if not course.category else course.category }}</span><h4>{{ course.title }}</h4>
       {% if locked %}{{ lock(learning.topics[course.category], 'Cours') }}{% endif %}<p>{{ course.goal }}</p>
       {% if course.slug in completed %}<span class="completed-course">✓ Terminé</span>{% endif %}
       {% if not locked %}<span class="course-open">Lire le cours <span aria-hidden="true">→</span></span>{% endif %}
@@ -35,5 +31,4 @@
 <p>Tous les cours sont déverrouillés.</p>
 {% endif %}
 {% endfor %}
-<p class="course-provenance">La source de chaque cours est indiquée en bas de sa page. <a href="{{ url_for('preferences') }}#sources">Voir les sources du vocabulaire →</a></p>
 {% endblock %}

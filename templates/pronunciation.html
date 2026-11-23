@@ -1,8 +1,9 @@
-{% macro pronunciation(text, audio_url) %}
+{% macro pronunciation(text, audio_url, slow_label='Écouter lentement') %}
 <div class="speech-actions">
-  {% for rate, label in [('normal', 'Écouter'), ('slow', 'Écouter lentement')] %}
-  <button class="sound-icon" type="button" data-speak="{{ text }}" data-audio-url="{{ audio_url }}"
+  {% for rate, label in [('normal', 'Écouter'), ('slow', slow_label)] %}
+  <button class="sound-icon" type="button" data-speak="{{ text }}" data-audio-url="{{ audio_url }}" data-speech-fallback="offline"
           {% if rate == 'slow' %}data-speech-rate="slow"{% endif %} aria-label="{{ label }} : {{ text }}">{{ label }}</button>
   {% endfor %}
+  <span class="lesson-speech-status" data-speech-status role="status"></span>
 </div>
 {% endmacro %}

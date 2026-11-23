@@ -34,8 +34,8 @@ def rate_limit(db, secret, scope, identity, limit, seconds):
     db.execute("DELETE FROM auth_limits WHERE started<?", (now - 86400,))
     db.execute("""INSERT INTO auth_limits(key,started,attempts) VALUES(?,?,1)
         ON CONFLICT(key) DO UPDATE SET
-        attempts=CASE WHEN started<? THEN 1 ELSE attempts+1 END,
-        started=CASE WHEN started<? THEN excluded.started ELSE started END""",
+        attempts=CASE WHEN auth_limits.started<? THEN 1 ELSE auth_limits.attempts+1 END,
+        started=CASE WHEN auth_limits.started<? THEN excluded.started ELSE auth_limits.started END""",
                (key, now, now-seconds, now-seconds))
     row = db.execute("SELECT started,attempts FROM auth_limits WHERE key=?", (key,)).fetchone()
     db.commit()

@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="{{ url_for('static',filename='motion.css') }}">
   <link rel="stylesheet" href="{{ url_for('static',filename='volume.css') }}">
   <link rel="stylesheet" href="{{ url_for('static',filename='colors.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='navigation.css') }}">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <script src="{{ url_for('static',filename='session.js') }}" defer></script>
   {% if account %}
@@ -27,7 +28,7 @@
   <script src="{{ url_for('static',filename='feedback.js') }}" defer></script>
   <script src="{{ url_for('static',filename='writing.js') }}" defer></script>
   {% endif %}
-  {% if request.endpoint in ('practice','answer','next_question','vocabulary','alphabet','course','preferences') %}
+  {% if request.endpoint in ('practice','answer','next_question','vocabulary','alphabet','course','book_lesson','preferences') %}
   <script src="{{ url_for('static',filename='speech.js') }}" defer></script>
   {% endif %}
 </head>
@@ -35,16 +36,23 @@
 <a href="#main" class="skip">Aller au contenu</a>
 <aside class="sidebar">
   <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">с</span> slovo<span class="brand-dot">.</span></a>
-  <p class="brand-caption">UN PETIT MOT, UN GRAND PAS.</p>
   <nav aria-label="Navigation principale">
     {% if account %}
-    {% for endpoint, icon, label in [('home','◈','Mon parcours'),('courses','▥','Cours'),('vocabulary','▤','Mes mots'),('alphabet','А','L’alphabet'),('progress','↗','Ma progression')] %}
-    <a href="{{ url_for(endpoint) }}" class="nav-link {{ 'active' if request.endpoint==endpoint or (endpoint=='courses' and request.endpoint=='course') else '' }}" {% if request.endpoint==endpoint or (endpoint=='courses' and request.endpoint=='course') %}aria-current="page"{% endif %}><span class="nav-icon">{{ icon }}</span>{{ label }}{% if endpoint=='vocabulary' %}<small>{{ total_words }}</small>{% endif %}</a>
+    {% for endpoint, icon, label, related in [
+      ('home', '◈', 'Accueil', ()),
+      ('book_path', '▥', 'Leçons', ('book_lesson', 'book_review')),
+      ('courses', '▤', 'Cours', ('course', 'course_reference', 'alphabet')),
+      ('vocabulary', 'А', 'Vocabulaire', ()),
+      ('training', '▦', 'Entraînements', ('practice', 'answer', 'next_question')),
+      ('progress', '↗', 'Ma progression', ())
+    ] %}
+    {% set active = request.endpoint == endpoint or request.endpoint in related %}
+    <a href="{{ url_for(endpoint) }}" class="nav-link {{ 'active' if active else '' }}"
+       {% if active %}aria-current="{{ 'page' if request.endpoint == endpoint else 'location' }}"{% endif %}><span class="nav-icon" aria-hidden="true">{{ icon }}</span>{{ label }}</a>
     {% endfor %}
     {% else %}<a class="nav-link" href="{{ url_for('login') }}">Me connecter</a>{% if allow_registration %}<a class="nav-link" href="{{ url_for('register') }}">Créer mon compte</a>{% endif %}{% endif %}
   </nav>
   <div class="sidebar-bottom">
-    <div class="sidebar-tip"><span class="tip-star">✦</span><strong>La régularité fait la différence.</strong><p>Quelques mots chaque jour, et le russe devient familier.</p><span class="tiny">Ты можешь! · Tu peux le faire !</span></div>
     {% if account %}<a class="nav-link {{ 'active' if request.endpoint=='preferences' else '' }}" href="{{ url_for('preferences') }}"><span class="nav-icon">⚙</span>Préférences</a>
     <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="button logout-button">Se déconnecter</button></form>{% endif %}
     <div class="profile"><span class="avatar">{{ profile.name[0]|upper }}</span><div><strong>{{ profile.name }}</strong><small>Apprenti · Niveau {{ stats.level }}</small></div><span class="online-dot"></span></div>

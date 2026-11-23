@@ -1,6 +1,6 @@
 # Mettre Slovo sur Internet
 
-Slovo dispose de comptes avec identifiant et mot de passe, de données séparées par utilisateur et d’une configuration pour **un serveur unique avec disque persistant**. Aucune publication n’est effectuée automatiquement. Le domaine, le serveur et leurs accès restent à fournir.
+Slovo dispose de comptes avec identifiant et mot de passe, de données séparées par utilisateur et d’une configuration pour **Portainer avec PostgreSQL et stockage persistant**. Aucune publication n’est effectuée automatiquement. Le domaine, le serveur et leurs accès restent à fournir.
 
 ## Ce qui est enregistré
 
@@ -10,7 +10,7 @@ Slovo dispose de comptes avec identifiant et mot de passe, de données séparée
 
 Les bonnes réponses et les préférences du formulaire sont sauvegardées à leur validation. Volume et clavier sont synchronisés après une courte pause ; une alerte apparaît si la connexion échoue. Les changements ne sont pas synchronisés instantanément entre deux onglets déjà ouverts : recharger la page pour retrouver les derniers réglages du compte.
 
-Les mots de passe sont hachés avec scrypt. L’accès nécessite une connexion, les formulaires utilisent un jeton CSRF et les essais de connexion sont limités dans SQLite, y compris après un redémarrage. Une session dure au maximum sept jours. Changer le mot de passe ou se déconnecter invalide les autres sessions du compte également.
+Les mots de passe sont hachés avec scrypt. L’accès nécessite une connexion, les formulaires utilisent un jeton CSRF et les essais de connexion sont limités dans la base de données, y compris après un redémarrage. Une session dure au maximum sept jours. Changer le mot de passe ou se déconnecter invalide les autres sessions du compte également.
 
 ## Garder ton ancien profil local
 
@@ -27,73 +27,75 @@ La commande demande un nouveau mot de passe (15 caractères minimum), puis sa co
 
 Pour utiliser le site localement : `demarrer.bat`, puis connexion ou inscription. Pour tester le serveur WSGI local : `python serve.py`, adresse `http://127.0.0.1:8080`.
 
-## Déployer sur un serveur Linux avec Docker Compose
+## Déployer ou mettre à jour dans Portainer
 
-Prérequis : Docker et Compose installés, un domaine pointant vers le serveur (A et éventuellement AAAA corrects), ports 80 et 443 accessibles. Garder le port 8080 privé : seul Caddy doit joindre l’application. Cette configuration ne nécessite pas de rendre la base accessible sur le réseau.
+Utilise le stack Git existant sur **Docker Standalone** pour conserver les volumes de Slovo. Pour une première installation, crée un stack **Git repository**, choisis ta branche et indique `compose.yaml`. Le DNS de `SLOVO_DOMAIN` doit pointer vers le serveur et Caddy doit pouvoir ouvrir les ports 80 et 443.
 
-1. Copier le code sur le serveur, sans `.venv`, `.git`, `.env`, `instance` ni sauvegardes personnelles.
-2. Copier `.env.example` vers `.env`. Renseigner `SLOVO_DOMAIN` avec le domaine seul, puis une `SECRET_KEY` aléatoire privée et stable. Pour générer la clé : `python -c 'import secrets; print(secrets.token_hex(32))'`. La saisir dans `.env`, sans la publier.
-3. Construire les images :
+Dans **Environment variables**, renseigne ces valeurs :
+
+| Variable | Valeur |
+| --- | --- |
+| `SLOVO_DOMAIN` | Le domaine seul, sans `https://`. |
+| `SECRET_KEY` | La clé du stack existant ou une nouvelle clé aléatoire d’au moins 32 caractères. |
+| `POSTGRES_ADMIN_PASSWORD` | Mot de passe du compte PostgreSQL `postgres`. |
+| `SLOVO_POSTGRES_PASSWORD` | Mot de passe distinct de l’utilisateur `slovo`, propriétaire de la base de l’application. |
+| `ADMINER_PORT` | Port local du serveur pour Adminer, `8081` par défaut. |
+| `ALLOW_REGISTRATION` | `0` pour fermer les nouvelles inscriptions. |
+
+Génère chaque secret avec `python -c 'import secrets; print(secrets.token_hex(32))'`. Garde les mots de passe PostgreSQL stables entre redéploiements. Sur un volume existant, changer une variable seule ne modifie pas le mot de passe dans PostgreSQL. Hors Portainer, place les mêmes variables dans `.env` et lance `docker compose up -d --build`.
+
+### Reprendre les données SQLite
+
+1. Avant le premier redéploiement, arrête l’ancien conteneur `app` et garde une copie privée de sa base SQLite ou une sauvegarde cohérente du service `backup`.
+2. Redéploie **le même stack**, avec son volume `slovo_data`. Il doit contenir `/data/slovo.sqlite3` au démarrage initial de la nouvelle application. Pour transférer une base d’une autre machine, copie sa sauvegarde dans ce volume **avant** le premier démarrage de `app`. Le fichier doit être lisible par l’UID `10001`.
+3. Au démarrage, Slovo copie SQLite et transfère les comptes, les préférences, les parties, les réponses et les résultats des leçons dans une transaction PostgreSQL. Les identifiants et les mots de passe hachés sont conservés. Le fichier SQLite d’origine reste disponible. Si PostgreSQL contient déjà des données et découvre une SQLite jamais importée, Slovo stoppe l’import pour éviter un écrasement.
+4. Ouvre `https://ton-domaine/health`, reconnecte-toi et vérifie l’XP, les favoris et les résultats des leçons. Dans Adminer, la ligne `sqlite-import-v1` de `slovo_migrations` confirme le transfert. Si l’ancien profil était encore sans compte, exécute `docker compose exec app python -m flask --app wsgi:app claim-local monidentifiant`.
+
+Le volume `postgres_data` conserve les comptes et le catalogue lors des redéploiements. `slovo_data` conserve le cache audio. Garde le nom du stack et ses volumes pour les mises à jour suivantes. [Image PostgreSQL](https://hub.docker.com/_/postgres) · [Volumes Docker](https://docs.docker.com/reference/compose-file/volumes/)
+
+### Ouvrir Adminer
+
+Depuis ton ordinateur, ouvre un tunnel SSH vers le serveur :
 
 ```sh
-docker compose build
+ssh -N -L 8081:127.0.0.1:8081 utilisateur@ton-serveur
 ```
 
-4. Si tu souhaites transférer le profil local : arrêter Slovo localement, copier sa base par un canal privé sur le serveur, puis, **avant le premier démarrage de l’application**, l’importer dans le volume :
+Ouvre `http://127.0.0.1:8081`. Choisis **PostgreSQL**, serveur **db**, utilisateur **slovo**, mot de passe **SLOVO_POSTGRES_PASSWORD** et base **slovo**. Adapte le deuxième `8081` dans la commande si tu changes `ADMINER_PORT`. Le port Adminer est lié à l’interface locale du serveur. PostgreSQL communique avec l’application sur le réseau interne du stack. [Image Adminer](https://hub.docker.com/_/adminer)
 
-```sh
-docker compose run --rm --no-deps --user root --cap-add CHOWN -v /chemin/prive/slovo.sqlite3:/import/slovo.sqlite3:ro app python -c 'import os,shutil; from pathlib import Path; p=Path("/data/slovo.sqlite3"); assert not p.exists(), "Une base existe deja : import refuse"; shutil.copyfile("/import/slovo.sqlite3",p); os.chown(p,10001,10001)'
+## Ajouter du contenu par SQL
+
+Slovo charge son catalogue initial une fois, puis lit les tables ci-dessous à chaque nouvelle requête qui en a besoin. Dans Adminer, utilise **Commande SQL** ou **Importer** avec un fichier SQL UTF-8, puis recharge la page Slovo.
+
+| Table | Champs à renseigner |
+| --- | --- |
+| `vocabulary` | `id` entier positif inédit, `ru`, `fr`, `category` et `source` avec le code de la référence. Les nouvelles catégories sont accessibles dès 0 XP. |
+| `vocabulary_sources` | `code` inédit et `label` affiché aux élèves. |
+| `courses` | `slug` inédit, `position` entière positive inédite, `content` JSONB. Prends une ligne existante pour modèle. Dans `examples`, référence des mots présents dans le vocabulaire. Pour un cours sans catégorie, utilise `"category": null`. |
+| `book_lessons` | `slug` inédit, `position` entière positive inédite, `content` JSONB. Le contenu suit le [format des leçons](README.md#ajouter-une-leçon-progressive), avec dialogues, exercices et quiz. |
+
+Garde les identifiants de vocabulaire, les slugs et les numéros d’exercices déjà publiés. Ils rattachent le contenu aux progrès et aux sessions en cours. Pour corriger une traduction, mets à jour la ligne existante. Regroupe les ajouts qui dépendent les uns des autres entre `BEGIN;` et `COMMIT;`.
+
+```sql
+-- Choisir un identifiant inédit dans la base.
+BEGIN;
+INSERT INTO vocabulary_sources (code, label)
+VALUES ('phonetique', 'Complément pédagogique de phonétique')
+ON CONFLICT (code) DO NOTHING;
+INSERT INTO vocabulary (id, ru, fr, category, source)
+VALUES (10000, 'фоне́тик', 'phonéticien', 'Les personnes', 'phonetique');
+COMMIT;
 ```
-
-Utiliser un chemin absolu et privé à la place de `/chemin/prive/slovo.sqlite3`. Cette commande refuse de remplacer une base existante. Si la base importée est encore au format historique, rattacher ensuite le profil avec `docker compose run --rm --no-deps app python -m flask --app wsgi:app claim-local monidentifiant`.
-
-5. Démarrer :
-
-```sh
-docker compose up -d
-docker compose ps
-docker compose logs --tail 100 app backup caddy
-```
-
-Le serveur Waitress exécute Flask. Caddy obtient et renouvelle les certificats HTTPS et redirige HTTP vers HTTPS. SQLite et les fichiers audio sont dans le volume `slovo_data`, les certificats dans `caddy_data`. Ces volumes persistent lors des mises à jour. Ne pas utiliser `docker compose down -v`, qui supprimerait les volumes.
-
-La configuration de production refuse de démarrer sans clé privée d’au moins 32 caractères et sans domaine autorisé. Les cookies de session exigent HTTPS. `SLOVO_PROXY=1` ne doit être activé que derrière **un** proxy de confiance, sans exposition directe du port de l’application. `.env` est lu par Compose ; le lancement Python direct utilise les variables d’environnement du système.
-
-Contrôle après déploiement : ouvrir `https://ton-domaine/health`, créer deux comptes de test, vérifier leur séparation, enregistrer des préférences, faire un exercice, se reconnecter et tester l’audio. Cette vérification sur le serveur réel reste nécessaire : Docker et le certificat public ne sont pas exécutés par les tests Python.
-
-## Déployer le dépôt Git dans Portainer
-
-Sur l’environnement **Docker Standalone** du VPS, crée un stack depuis **Git repository**. Indique le dépôt, la référence `refs/heads/main` si tu déploies `main`, et `compose.yaml` comme chemin du fichier Compose. Les images sont construites depuis le dépôt et les données utilisent des volumes Docker nommés. Le stack ne nécessite pas l’option de montage des chemins relatifs.
-
-Dans **Environment variables**, renseigne `SLOVO_DOMAIN` avec le nom DNS seul et `SECRET_KEY` avec une valeur aléatoire privée et stable, générée comme ci-dessus. Tu peux définir `ALLOW_REGISTRATION=0` pour fermer les nouvelles inscriptions une fois les comptes créés. Le DNS doit pointer vers le VPS et aucun autre service du VPS ne doit déjà occuper les ports publics 80 ou 443.
 
 ## Sauvegardes et récupération
 
-Le service `backup` crée une sauvegarde vérifiée au démarrage puis toutes les 24 heures, dans le volume `slovo_backups`, monté sur `/backups` dans ce service. Les sauvegardes précédemment écrites dans le dossier hôte `backups/` restent consultables dans ce dossier. Le service réessaie après cinq minutes en cas d’échec et journalise l’erreur. Vérifier les journaux, l’espace disque et copier régulièrement ces fichiers **hors du serveur**, dans un stockage privé. Les sauvegardes contiennent les données de tous les comptes et leurs mots de passe hachés : elles ne doivent pas être publiques. Aucun nettoyage automatique n’est effectué.
-
-Sauvegarde supplémentaire à la demande :
+Le service `backup` crée une archive `pg_dump` au démarrage puis toutes les 24 heures dans `slovo_backups`. Il vérifie que le catalogue de l’archive est lisible et réessaie après cinq minutes en cas d’échec. Copie régulièrement les archives vers un stockage privé hors du serveur. Elles contiennent les données de tous les comptes et le catalogue.
 
 ```sh
-docker compose exec backup python scripts/backup.py /backups
+docker compose exec backup sh /usr/local/bin/postgres-backup --once
 ```
 
-Ou en local :
-
-```powershell
-.\.venv\Scripts\python.exe scripts/backup.py backups
-```
-
-L’API de sauvegarde SQLite assure une copie cohérente même pendant l’utilisation. Un contrôle d’intégrité est exécuté. Une commande refuse d’écraser un fichier de sauvegarde déjà présent. L’export JSON des préférences est personnel et lisible ; la récupération complète du serveur utilise la sauvegarde SQLite.
-
-Pour restaurer : arrêter `app` et `backup`, conserver une copie de la base actuelle, puis restaurer le fichier choisi dans `/data/slovo.sqlite3` avec le propriétaire `10001:10001`. Utiliser le script ci-dessous dans un conteneur arrêté pour la circulation des utilisateurs :
-
-```sh
-docker compose stop app backup
-docker compose run --rm --no-deps --user root --cap-add CHOWN -v /chemin/prive/sauvegarde.sqlite3:/restore.sqlite3:ro app python scripts/restore.py /restore.sqlite3
-docker compose up -d app backup
-```
-
-Le script vérifie l’intégrité et conserve une copie de la base remplacée. Faire un essai de restauration sur une instance séparée avant une migration importante.
+Pour vérifier une restauration, charge une archive dans une **base de test vide** avec `pg_restore --exit-on-error --no-owner --no-acl --dbname=slovo_test sauvegarde.dump`, avec les droits de son propriétaire. En cas de restauration en production, arrête l’application et conserve une sauvegarde de l’état actuel avant de pointer Slovo vers la base restaurée. Pour une installation locale en SQLite, `python scripts/backup.py backups` reste disponible.
 
 Mot de passe oublié : pas d’envoi d’e-mail configuré. Le responsable vérifie l’identité de la personne, puis exécute :
 
@@ -107,6 +109,6 @@ Le nouveau mot de passe est demandé dans le terminal et les anciennes sessions 
 
 L’audit du code, ses corrections, ses résultats et les points restant à vérifier sur le serveur sont consignés dans [SECURITY_AUDIT.md](SECURITY_AUDIT.md). Depuis ce renforcement, une reconnexion est nécessaire ; les données d’apprentissage restent conservées. Les nouveaux mots de passe exigent 15 caractères et les anciennes empreintes sont renforcées après une connexion réussie. Les versions d’exécution sont verrouillées par `requirements.lock`.
 
-Cette configuration vise une petite instance sur un serveur unique. Ne pas multiplier les répliques ni mettre SQLite sur un partage réseau. Pour une forte fréquentation, migrer vers PostgreSQL et prévoir un stockage partagé et une limitation du débit des demandes audio. La génération vocale dépend d’un service externe ; le navigateur reste une alternative à choisir dans les préférences. Le nom de domaine, le serveur, les sauvegardes hors site, la supervision et l’éventuel service de récupération par e-mail restent à configurer par l’exploitant.
+Cette configuration vise une petite instance sur un serveur unique. Pour une forte fréquentation, prévoir un stockage audio partagé et dimensionner les connexions PostgreSQL et la limitation du débit des demandes audio. La génération vocale dépend d’un service externe ; le navigateur reste une alternative à choisir dans les préférences. Le nom de domaine, le serveur, les sauvegardes hors site, la supervision et l’éventuel service de récupération par e-mail restent à configurer par l’exploitant.
 
 Références : [déploiement Flask](https://flask.palletsprojects.com/en/stable/deploying/), [sécurité Flask](https://flask.palletsprojects.com/en/stable/web-security/), [Waitress](https://docs.pylonsproject.org/projects/waitress/en/stable/arguments.html), [HTTPS Caddy](https://caddyserver.com/docs/automatic-https), [volumes Docker](https://docs.docker.com/reference/compose-file/volumes/).

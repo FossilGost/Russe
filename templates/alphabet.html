@@ -2,7 +2,8 @@
 {% from 'illustration.html' import illustrate with context %}
 {% block title %}L’alphabet{% endblock %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">АЗБУКА · LES FONDATIONS</p><h1>33 lettres. Un nouveau monde.</h1><p>Apprivoise le cyrillique, une lettre à la fois.</p></div><span class="count-tag">А → Я</span></div>
+<div class="page-heading"><div><h1>Alphabet russe</h1><p>Écoute les 33 lettres cyrilliques, seules et dans un mot.</p></div></div>
+{% include 'course_navigation.html' %}
 <section class="alphabet-intro"><span>Аа</span><div><h2>Écoute la lettre, puis retrouve-la dans un mot.</h2><p>« Nom de la lettre » fait entendre son nom dans l’alphabet russe (par exemple бэ pour Б). Dans un mot, sa prononciation peut changer selon sa place et l’accent. Les indications françaises sont approximatives. Les signes ь et ъ n’ont pas de son seuls : le bouton prononce leur nom.</p></div></section>
 <p id="speech-status" class="alphabet-speech-status tiny" role="status" aria-live="polite"></p>
 <div class="alphabet-grid alphabet-audio-grid">

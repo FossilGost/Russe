@@ -5,6 +5,37 @@ x-slovo: &slovo
   pull_policy: build
 
 services:
+  db:
+    build:
+      context: .
+      target: database
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: slovo
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Définir POSTGRES_ADMIN_PASSWORD}
+      SLOVO_POSTGRES_PASSWORD: ${SLOVO_POSTGRES_PASSWORD:?Définir SLOVO_POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "slovo", "-d", "slovo"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  adminer:
+    image: adminer:6
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8081}:8080"
+    networks:
+      - backend
+    depends_on:
+      db:
+        condition: service_healthy
   app:
     <<: *slovo
     restart: unless-stopped
@@ -22,17 +53,25 @@ services:
       SLOVO_HOSTS: ${SLOVO_DOMAIN:?Définir SLOVO_DOMAIN dans l’environnement du stack}
       SLOVO_PROXY: "1"
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-1}
+      SLOVO_POSTGRES_HOST: db
+      SLOVO_POSTGRES_PASSWORD: ${SLOVO_POSTGRES_PASSWORD:?Définir SLOVO_POSTGRES_PASSWORD}
     volumes:
       - slovo_data:/data
     networks:
       - backend
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import os, urllib.request; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8080/health', headers={'Host': os.environ['SLOVO_HOSTS']}), timeout=5)"]
       interval: 30s
       timeout: 10s
       retries: 3
   backup:
-    <<: *slovo
+    build:
+      context: .
+      target: backup
+    pull_policy: build
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -41,12 +80,16 @@ services:
     security_opt: [no-new-privileges:true]
     mem_limit: 256m
     pids_limit: 50
-    command: ["python", "scripts/backup_loop.py"]
+    command: ["sh", "/usr/local/bin/postgres-backup"]
     environment:
-      SLOVO_DATA_DIR: /data
+      PGHOST: db
+      PGDATABASE: slovo
+      PGUSER: slovo
+      PGPASSWORD: ${SLOVO_POSTGRES_PASSWORD:?Définir SLOVO_POSTGRES_PASSWORD}
     volumes:
-      - slovo_data:/data:ro
       - slovo_backups:/backups
+    networks:
+      - backend
     depends_on:
       app:
         condition: service_healthy
@@ -72,6 +115,7 @@ services:
 networks:
   backend:
 volumes:
+  postgres_data:
   slovo_data:
   slovo_backups:
   caddy_data:

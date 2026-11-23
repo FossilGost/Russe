@@ -10,8 +10,7 @@
   ('mixed', '↝', 'Alterne les questions de traduction et d’écriture.', '+10 à 15 XP / réponse'),
   ('dictation', '♫', 'Écoute sans voir le mot, puis écris-le en russe.', '+15 XP / réponse')
 ] %}
-<div class="section-title" id="entrainements"><h2>Entraînements</h2><a href="{{ url_for('vocabulary') }}">Tous mes mots →</a></div>
-{{ access_filter('home', selected, 'Filtrer les entraînements', 'entrainements') }}
+<div id="entrainements">{{ access_filter('training', selected, 'Filtrer les entraînements', 'entrainements') }}</div>
 {% for status, title in [('available', 'Entraînements déverrouillés'), ('locked', 'Entraînements verrouillés')] if not selected or selected == status %}
 {% set unlocked = status == 'available' %}
 {% set topics = groups|selectattr('access.unlocked', 'equalto', unlocked)|list %}

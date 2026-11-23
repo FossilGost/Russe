@@ -30,10 +30,10 @@ class LearningTests(unittest.TestCase):
     def test_basics_and_server_side_locks(self):
         self.assertEqual(set(TOPIC_XP), set(CATEGORIES))
         self.assertEqual(set(MODE_XP), set(MODES))
-        home = self.client.get('/').get_data(as_text=True)
-        self.assertIn('Palier 1', home)
-        self.assertIn('Encore <strong>60 XP</strong>', home)
-        self.assertIn('quiz-locked', home)
+        progress = self.client.get('/progress').get_data(as_text=True)
+        self.assertIn('Palier 1', progress)
+        self.assertIn('Encore <strong>60 XP</strong>', progress)
+        self.assertIn('quiz-locked', self.client.get('/entrainements').get_data(as_text=True))
         for mode,category in [('dictation',''),('type',''),('quiz','Les prépositions'),('copy','Les pronoms'),('mixed','Au quotidien')]:
             self.assertIn('Ce quiz se débloque', self.post('/start', mode=mode, category=category).get_data(as_text=True))
             self.assertEqual(self.client.get('/export').get_json()['runs'], [])
@@ -85,21 +85,21 @@ class LearningTests(unittest.TestCase):
         with restarted.session_transaction() as state:
             token = state['csrf']
         restarted.post('/login',data={'csrf':token,'username':'testeur','password':'Une phrase de test 123'})
-        self.assertIn('Tous les quiz sont débloqués',restarted.get('/').get_data(as_text=True))
+        self.assertIn('Tous les quiz sont débloqués',restarted.get('/progress').get_data(as_text=True))
         self.post('/logout')
         with self.client.session_transaction() as state:
             self.fixture.csrf = state['csrf']
         self.post('/register',username='debutant',password='Une phrase de test 123',confirmation='Une phrase de test 123')
-        self.assertIn('Palier 1',self.client.get('/').get_data(as_text=True))
+        self.assertIn('Palier 1',self.client.get('/progress').get_data(as_text=True))
         self.assertEqual(self.client.get('/export').get_json()['stats']['xp'],0)
 
     def test_large_locks_and_course_access_follow_the_same_xp_unlocks(self):
         from data.courses import COURSES
         course=next(item for item in COURSES if item['category']=='Les pronoms')
         path='/courses/'+course['slug']
-        home=self.client.get('/').get_data(as_text=True)
-        self.assertIn('class="content-lock-icon"',home)
-        self.assertIn('width="72" height="72"',home)
+        training=self.client.get('/entrainements').get_data(as_text=True)
+        self.assertIn('class="content-lock-icon"',training)
+        self.assertIn('width="72" height="72"',training)
         index=self.client.get('/courses').get_data(as_text=True)
         self.assertIn('course-locked',index)
         self.assertNotIn('href="'+path+'"',index)
@@ -110,7 +110,7 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(self.client.get(path).status_code,200)
         self.assertIn('href="'+path+'"',self.client.get('/courses').get_data(as_text=True))
         self.seed_existing_xp(750)
-        self.assertNotIn('class="content-lock"',self.client.get('/').get_data(as_text=True))
+        self.assertNotIn('class="content-lock"',self.client.get('/entrainements').get_data(as_text=True))
         self.assertNotIn('class="content-lock"',self.client.get('/courses').get_data(as_text=True))
 
     def test_previously_completed_course_stays_accessible(self):
@@ -132,7 +132,7 @@ class LearningTests(unittest.TestCase):
             (150, (DAYS_CATEGORY, MONTHS_CATEGORY), ()),
         ]:
             self.seed_existing_xp(xp)
-            for page, prefix in [('/courses', 'courses'), ('/', 'training')]:
+            for page, prefix in [('/courses', 'courses'), ('/entrainements', 'training')]:
                 with self.subTest(xp=xp, page=page):
                     everything = self.client.get(page).get_data(as_text=True)
                     self.assertLess(everything.index(f'id="{prefix}-available"'),
@@ -152,7 +152,7 @@ class LearningTests(unittest.TestCase):
         self.assertIn('Tous les cours sont déverrouillés.',
                       self.client.get('/courses?access=locked').get_data(as_text=True))
         self.assertIn('Tous les entraînements sont déverrouillés.',
-                      self.client.get('/?access=locked').get_data(as_text=True))
+                      self.client.get('/?access=locked', follow_redirects=True).get_data(as_text=True))
 
     def test_calendar_course_shows_only_unlocked_training_modes(self):
         self.seed_existing_xp(60)

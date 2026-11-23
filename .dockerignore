@@ -11,5 +11,6 @@ __pycache__
 *.pyc
 tests
 Sources.txt
+data/book_pages/
 coolify_key
 coolify_key.pub

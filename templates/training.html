@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Entraînements{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Entraînements</h1><p>Choisis une activité ou travaille les mots d’un thème.</p></div>
+  {% if active_run %}<a class="button primary" href="{{ url_for('practice') }}">Reprendre ma session →</a>{% endif %}
+</div>
+<div class="training-actions">
+  <form action="{{ url_for('start') }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <input type="hidden" name="mode" value="{{ practice_mode }}">
+    <button class="button {{ 'outline' if active_run else 'primary' }}">Lancer une session</button>
+  </form>
+  <form action="{{ url_for('start') }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <input type="hidden" name="mode" value="review">
+    <button class="button outline">Réviser mes mots{% if stats.due %} · {{ stats.due }}{% endif %}</button>
+  </form>
+</div>
+{% include 'training_catalog.html' %}
+{% endblock %}

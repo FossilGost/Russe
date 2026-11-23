@@ -3,34 +3,112 @@
   "goal": "Identifier une personne ou un animal, puis répondre avec oui ou non.",
   "source": "Dossier « lession livre », leçon 2, pages 14 à 17 (IMG_4083 et IMG_4084).",
   "sections": [
-    ["Кто", "Ce pronom interrogatif sert pour les êtres animés, humains et animaux. Кто э́то? — Э́то соба́ка. La traduction du livre est « Qu’est-ce que c’est ? — C’est un chien. »"],
-    ["Ка́тя — де́вушка", "Au présent, le verbe « être » est implicite entre deux noms. Le livre indique la pause par un tiret, que l’on retrouve aussi dans sa question Де́душка и ба́бушка — де́ти?"],
-    ["Са́ша, Ва́ня, де́душка, дя́дя", "La plupart des noms en -а et -я sont féminins. Ces terminaisons se retrouvent dans des diminutifs masculins comme Са́ша, Ва́ня, Ми́ша et То́ня, ou dans des noms masculins comme де́душка et дя́дя."],
-    ["Э́то не де́ти", "Не se place immédiatement avant l’élément nié. То́ня не студе́нт signifie « Antoine n’est pas étudiant »."],
-    ["Нет, Ми́ша студе́нт", "Dans ce dialogue, Нет rejette la négation de la question. La phrase affirmative qui suit indique que Micha est bien étudiant. En français, on répond alors « Si, Micha est étudiant. »"]
+    [
+      "Кто",
+      "Ce pronom interrogatif sert pour les êtres animés, humains et animaux. Кто э́то? — Э́то соба́ка. On peut traduire cet échange par « Qu’est-ce que c’est ? — C’est un chien. »"
+    ],
+    [
+      "Ка́тя — де́вушка",
+      "Au présent, le verbe « être » est implicite entre deux noms. Le tiret marque une pause, comme dans la question Де́душка и ба́бушка — де́ти?"
+    ],
+    [
+      "Са́ша, Ва́ня, де́душка, дя́дя",
+      "La plupart des noms en -а et -я sont féminins. Ces terminaisons se retrouvent dans des diminutifs masculins comme Са́ша, Ва́ня, Ми́ша et То́ня, ou dans des noms masculins comme де́душка et дя́дя."
+    ],
+    [
+      "Э́то не де́ти",
+      "Не se place immédiatement avant l’élément nié. То́ня не студе́нт signifie « Antoine n’est pas étudiant »."
+    ],
+    [
+      "Нет, Ми́ша студе́нт",
+      "Dans ce dialogue, Нет rejette la négation de la question. La phrase affirmative qui suit indique que Micha est bien étudiant. En français, on répond alors « Si, Micha est étudiant. »"
+    ]
   ],
   "examples": [
-    ["— Кто э́то?", "— Qui est-ce ?"],
-    ["— Э́то Ка́тя и Са́ша.", "— C’est Katia et Sacha."],
-    ["— Кто Ка́тя?", "— Qui est Katia ?"],
-    ["— Ка́тя — де́вушка.", "— Katia est une jeune fille."],
-    ["— Кто Са́ша?", "— Qui est Sacha ?"],
-    ["— Са́ша — мясни́к.", "— Sacha est boucher."],
-    ["— Кто Ва́ня и Со́ня?", "— Qui sont Vania et Sonia ?"],
-    ["— Э́то де́ти.", "— Ce sont des enfants."],
-    ["— Кто э́то? Э́то ко́шка?", "— Qu’est-ce que c’est ? Est-ce un chat ?"],
-    ["— Нет, э́то соба́ка.", "— Non, c’est un chien."],
-    ["— Ко́шка и соба́ка — де́ти?", "— Le chat et le chien sont-ils des enfants ?"],
-    ["— Нет.", "— Non."],
-    ["— Са́ша — студе́нт?", "— Sacha est-il étudiant ?"],
-    ["— Нет, Са́ша — мясни́к.", "— Non, Sacha est boucher."],
-    ["— Кто э́то? Э́то де́ти?", "— Qui est-ce ? Est-ce que ce sont des enfants ?"],
-    ["— Нет, э́то не де́ти. Э́то ма́ма и дя́дя.", "— Non, ce ne sont pas des enfants. C’est maman et l’oncle."],
-    ["— Де́душка и ба́бушка не де́ти. Ва́ня и Со́ня — де́ти.", "— Grand-père et grand-mère ne sont pas des enfants. Vania et Sonia sont des enfants."],
-    ["— Та́ня — студе́нтка?", "— Tania est-elle étudiante ?"],
-    ["— Нет, Та́ня не студе́нтка.", "— Non, Tania n’est pas étudiante."],
-    ["— Ми́ша не студе́нт?", "— Micha n’est pas étudiant ?"],
-    ["— Нет, Ми́ша студе́нт.", "— Si, Micha est étudiant."]
+    [
+      "— Кто э́то?",
+      "— Qui est-ce ?"
+    ],
+    [
+      "— Э́то Ка́тя и Са́ша.",
+      "— C’est Katia et Sacha."
+    ],
+    [
+      "— Кто Ка́тя?",
+      "— Qui est Katia ?"
+    ],
+    [
+      "— Ка́тя — де́вушка.",
+      "— Katia est une jeune fille."
+    ],
+    [
+      "— Кто Са́ша?",
+      "— Qui est Sacha ?"
+    ],
+    [
+      "— Са́ша — мясни́к.",
+      "— Sacha est boucher."
+    ],
+    [
+      "— Кто Ва́ня и Со́ня?",
+      "— Qui sont Vania et Sonia ?"
+    ],
+    [
+      "— Э́то де́ти.",
+      "— Ce sont des enfants."
+    ],
+    [
+      "— Кто э́то? Э́то ко́шка?",
+      "— Qu’est-ce que c’est ? Est-ce un chat ?"
+    ],
+    [
+      "— Нет, э́то соба́ка.",
+      "— Non, c’est un chien."
+    ],
+    [
+      "— Ко́шка и соба́ка — де́ти?",
+      "— Le chat et le chien sont-ils des enfants ?"
+    ],
+    [
+      "— Нет.",
+      "— Non."
+    ],
+    [
+      "— Са́ша — студе́нт?",
+      "— Sacha est-il étudiant ?"
+    ],
+    [
+      "— Нет, Са́ша — мясни́к.",
+      "— Non, Sacha est boucher."
+    ],
+    [
+      "— Кто э́то? Э́то де́ти?",
+      "— Qui est-ce ? Est-ce que ce sont des enfants ?"
+    ],
+    [
+      "— Нет, э́то не де́ти. Э́то ма́ма и дя́дя.",
+      "— Non, ce ne sont pas des enfants. C’est maman et l’oncle."
+    ],
+    [
+      "— Де́душка и ба́бушка не де́ти. Ва́ня и Со́ня — де́ти.",
+      "— Grand-père et grand-mère ne sont pas des enfants. Vania et Sonia sont des enfants."
+    ],
+    [
+      "— Та́ня — студе́нтка?",
+      "— Tania est-elle étudiante ?"
+    ],
+    [
+      "— Нет, Та́ня не студе́нтка.",
+      "— Non, Tania n’est pas étudiante."
+    ],
+    [
+      "— Ми́ша не студе́нт?",
+      "— Micha n’est pas étudiant ?"
+    ],
+    [
+      "— Нет, Ми́ша студе́нт.",
+      "— Si, Micha est étudiant."
+    ]
   ],
   "quiz": [
     {
@@ -70,81 +148,276 @@
     6,
     7
   ],
-  "photos": [
-    {
-      "file": "IMG_4083.jpg",
-      "pages": "14–15"
-    },
-    {
-      "file": "IMG_4084.jpg",
-      "pages": "16–17"
-    }
-  ],
   "pronunciation": [
-    "Е, я et и indiquent généralement que la consonne qui les précède est mouillée. Le livre rapproche не du français « nier », дя de « dialogue », де de « diète » et ня de « bagnard ». Une apostrophe signale la mouillure dans sa transcription.",
+    "Е, я et и indiquent généralement que la consonne qui les précède est mouillée. Pour te repérer, rapproche не du français « nier », дя de « dialogue », де de « diète » et ня de « bagnard ».",
     "Le я accentué de дя́дя correspond à un a après une consonne mouillée. Hors accent, il se réduit. Compare le я final de Ка́тя à celui qui précède la syllabe accentuée dans мясни́к.",
-    "Compare le е de де́ти à celui de нет. Dans де́ти, la consonne suivante est mouillée, alors que le т de нет est dur. Le manuel rapproche aussi le е final de не du é français quand le mot est prononcé isolément."
+    "Compare le е de де́ти à celui de нет. Dans де́ти, la consonne suivante est mouillée, alors que le т de нет est dur. Dans не prononcé seul, le е final se rapproche du é français."
   ],
-  "writing": [
-    "Ка́тя. Са́ша. Ва́ня. Мясни́к. Ма́ма. Ко́шка."
+  "proverb": [
+    "На нет и суда́ нет.",
+    "À l’impossible nul n’est tenu."
   ],
-  "proverb": ["На нет и суда́ нет.", "À l’impossible nul n’est tenu."],
   "exercises": [
     {
       "title": "A · Traduis en français",
+      "first": 1,
+      "language": "fr",
       "items": [
-        ["Кто там? Э́то Ива́н и А́нна?", "Qui est là-bas ? C’est Jean et Anne ?"],
-        ["Э́то не Ва́ня.", "Ce n’est pas Vania."],
-        ["Ми́ша — мясни́к, а Ма́ша — студе́нтка.", "Micha est boucher et Macha est étudiante."],
-        ["Дя́дя — мясни́к?", "L’oncle est boucher ?"],
-        ["Нет, Са́ша — студе́нт.", "Non, Sacha est étudiant."],
-        ["Ка́тя не де́вушка.", "Katia n’est pas une jeune fille."],
-        ["Са́ша и Та́ня — де́ти?", "Sacha et Tania sont des enfants ?"],
-        ["Нет, Са́ша и Та́ня не де́ти.", "Non, Sacha et Tania ne sont pas des enfants."]
+        {
+          "prompt": "Кто там? Э́то Ива́н и А́нна?",
+          "answers": [
+            "Qui est là-bas ? C’est Jean et Anne ?"
+          ]
+        },
+        {
+          "prompt": "Э́то не Ва́ня.",
+          "answers": [
+            "Ce n’est pas Vania."
+          ]
+        },
+        {
+          "prompt": "Ми́ша — мясни́к, а Ма́ша — студе́нтка.",
+          "answers": [
+            "Micha est boucher et Macha est étudiante."
+          ]
+        },
+        {
+          "prompt": "Дя́дя — мясни́к?",
+          "answers": [
+            "L’oncle est boucher ?"
+          ]
+        },
+        {
+          "prompt": "Нет, Са́ша — студе́нт.",
+          "answers": [
+            "Non, Sacha est étudiant."
+          ]
+        },
+        {
+          "prompt": "Ка́тя не де́вушка.",
+          "answers": [
+            "Katia n’est pas une jeune fille."
+          ]
+        },
+        {
+          "prompt": "Са́ша и Та́ня — де́ти?",
+          "answers": [
+            "Sacha et Tania sont des enfants ?"
+          ]
+        },
+        {
+          "prompt": "Нет, Са́ша и Та́ня не де́ти.",
+          "answers": [
+            "Non, Sacha et Tania ne sont pas des enfants."
+          ]
+        }
       ]
     },
     {
       "title": "B · Traduis en russe",
+      "first": 9,
+      "language": "ru",
       "items": [
-        ["Micha est étudiant ?", "Ми́ша — студе́нт?"],
-        ["Non, Micha est boucher.", "Нет, Ми́ша — мясни́к."],
-        ["Ce n’est pas Jean.", "Э́то не Ива́н."],
-        ["Qui est Vania ?", "Кто Ва́ня?"],
-        ["C’est un chien ?", "Э́то соба́ка?"],
-        ["Ce n’est pas un chat.", "Э́то не ко́шка."],
-        ["Non, Macha n’est pas une jeune fille.", "Нет, Ма́ша не де́вушка."],
-        ["Ce ne sont pas des enfants ? Si, ce sont des enfants.", "Э́то не де́ти? Нет, э́то де́ти."]
+        {
+          "prompt": "Micha est étudiant ?",
+          "answers": [
+            "Ми́ша — студе́нт?"
+          ]
+        },
+        {
+          "prompt": "Non, Micha est boucher.",
+          "answers": [
+            "Нет, Ми́ша — мясни́к."
+          ]
+        },
+        {
+          "prompt": "Ce n’est pas Jean.",
+          "answers": [
+            "Э́то не Ива́н."
+          ]
+        },
+        {
+          "prompt": "Qui est Vania ?",
+          "answers": [
+            "Кто Ва́ня?"
+          ]
+        },
+        {
+          "prompt": "C’est un chien ?",
+          "answers": [
+            "Э́то соба́ка?"
+          ]
+        },
+        {
+          "prompt": "Ce n’est pas un chat.",
+          "answers": [
+            "Э́то не ко́шка."
+          ]
+        },
+        {
+          "prompt": "Non, Macha n’est pas une jeune fille.",
+          "answers": [
+            "Нет, Ма́ша не де́вушка."
+          ]
+        },
+        {
+          "prompt": "Ce ne sont pas des enfants ? Si, ce sont des enfants.",
+          "answers": [
+            "Э́то не де́ти? Нет, э́то де́ти."
+          ]
+        }
       ]
     },
     {
       "title": "C · Choisis le mot qui convient",
+      "first": 17,
+      "language": "ru",
       "items": [
-        ["Ма́ша … студе́нтка (кто, не, Ка́тя).", "не"],
-        ["Да, … ко́шка (—, э́то, кто).", "э́то"],
-        ["…, Со́ня не де́вушка (не, э́то, нет).", "Нет"],
-        ["Кто …? (окно́, Та́ня, не)", "Та́ня"],
-        ["Кто э́то? … мясни́к (Со́ня, и, э́то).", "Э́то"],
-        ["Ива́н … студе́нт (э́то, —, нет).", "—"],
-        ["А́нна не ба́бушка? …, А́нна — ба́бушка (да, не, нет).", "Нет"]
+        {
+          "prompt": "Ма́ша … студе́нтка.",
+          "choices": [
+            "кто",
+            "не",
+            "Ка́тя"
+          ],
+          "correct": [
+            1
+          ]
+        },
+        {
+          "prompt": "Да, … ко́шка.",
+          "choices": [
+            "—",
+            "э́то",
+            "кто"
+          ],
+          "correct": [
+            1
+          ]
+        },
+        {
+          "prompt": "…, Со́ня не де́вушка.",
+          "choices": [
+            "не",
+            "э́то",
+            "нет"
+          ],
+          "correct": [
+            2
+          ]
+        },
+        {
+          "prompt": "Кто …?",
+          "choices": [
+            "окно́",
+            "Та́ня",
+            "не"
+          ],
+          "correct": [
+            1
+          ]
+        },
+        {
+          "prompt": "Кто э́то? … мясни́к.",
+          "choices": [
+            "Со́ня",
+            "и",
+            "э́то"
+          ],
+          "correct": [
+            2
+          ]
+        },
+        {
+          "prompt": "Ива́н … студе́нт.",
+          "choices": [
+            "э́то",
+            "—",
+            "нет"
+          ],
+          "correct": [
+            1
+          ]
+        },
+        {
+          "prompt": "А́нна не ба́бушка? …, А́нна — ба́бушка.",
+          "choices": [
+            "да",
+            "не",
+            "нет"
+          ],
+          "correct": [
+            2
+          ]
+        }
       ]
     },
     {
       "title": "D · Mets à la forme négative",
+      "first": 24,
+      "language": "ru",
       "items": [
-        ["Э́то соба́ка.", "Э́то не соба́ка."],
-        ["Ма́ма — студе́нтка.", "Ма́ма не студе́нтка."],
-        ["Со́ня там.", "Со́ня не там."],
-        ["Да, Ми́ша — студе́нт.", "Нет, Ми́ша не студе́нт."],
-        ["Ива́н и А́нна — де́ти.", "Ива́н и А́нна не де́ти."]
+        {
+          "prompt": "Э́то соба́ка.",
+          "answers": [
+            "Э́то не соба́ка."
+          ]
+        },
+        {
+          "prompt": "Ма́ма — студе́нтка.",
+          "answers": [
+            "Ма́ма не студе́нтка."
+          ]
+        },
+        {
+          "prompt": "Со́ня там.",
+          "answers": [
+            "Со́ня не там."
+          ]
+        },
+        {
+          "prompt": "Да, Ми́ша — студе́нт.",
+          "answers": [
+            "Нет, Ми́ша не студе́нт."
+          ]
+        },
+        {
+          "prompt": "Ива́н и А́нна — де́ти.",
+          "answers": [
+            "Ива́н и А́нна не де́ти."
+          ]
+        }
       ]
     },
     {
       "title": "E · Réponds en russe d’après le texte",
+      "first": 29,
+      "language": "ru",
       "items": [
-        ["Са́ша — соба́ка?", "Нет, Са́ша не соба́ка, а мясни́к."],
-        ["Кто Ка́тя?", "Ка́тя — де́вушка."],
-        ["Кто де́ти?", "Ва́ня и Со́ня — де́ти."],
-        ["Ва́ня и Со́ня не де́ти?", "Нет, Ва́ня и Со́ня — де́ти."]
+        {
+          "prompt": "Са́ша — соба́ка?",
+          "answers": [
+            "Нет, Са́ша не соба́ка, а мясни́к."
+          ]
+        },
+        {
+          "prompt": "Кто Ка́тя?",
+          "answers": [
+            "Ка́тя — де́вушка."
+          ]
+        },
+        {
+          "prompt": "Кто де́ти?",
+          "answers": [
+            "Ва́ня и Со́ня — де́ти."
+          ]
+        },
+        {
+          "prompt": "Ва́ня и Со́ня не де́ти?",
+          "answers": [
+            "Нет, Ва́ня и Со́ня — де́ти."
+          ]
+        }
       ]
     }
   ]

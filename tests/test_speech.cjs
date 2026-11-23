@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../static/speech.js'), 'utf8');
 
-function setup({ voice = 'svetlana', failure = false, delayed = false, volume = 1, listening = false, text = 'ко́фе' } = {}) {
+function setup({ voice = 'svetlana', failure = false, delayed = false, volume = 1, listening = false, text = 'ко́фе', offline = false } = {}) {
   const events = {}, fetches = [], players = [], spoken = [], revoked = [], status = { textContent: '' };
   let release;
   const gate = delayed ? new Promise(resolve => { release = resolve; }) : Promise.resolve();
@@ -14,6 +14,13 @@ function setup({ voice = 'svetlana', failure = false, delayed = false, volume = 
     setAttribute() {}, removeAttribute() {}, closest() { return true; },
   }));
   const voices = [{ lang: 'ru-RU', name: 'Russian voice A', voiceURI: 'A' }];
+  const lessonStatus = { textContent: '' };
+  if (offline) {
+    buttons.forEach(button => {
+      button.dataset.speechFallback = 'offline';
+      button.closest = selector => selector === '.speech-actions' ? { querySelector: () => lessonStatus } : true;
+    });
+  }
   if (listening) {
     buttons.forEach(button => { button.dataset.speak = ''; button.dataset.listeningTextUrl = '/listening/run/0/text'; });
     buttons[0].dataset.autoListen = '1';
@@ -40,9 +47,11 @@ function setup({ voice = 'svetlana', failure = false, delayed = false, volume = 
     URL: TestURL, location: { origin: 'http://localhost' }, Audio, AbortController,
     SpeechSynthesisUtterance: function(text) { this.text = text; },
     setTimeout: () => 1, clearTimeout() {},
-    fetch: async url => { fetches.push(url); await gate; return { ok: !failure, blob: async () => ({}), json: async () => ({text:'ко́фе'}) }; },
+    fetch: async url => { fetches.push(url); await gate; return { ok: !failure,
+      headers: { get: () => offline ? 'offline' : null },
+      blob: async () => ({}), json: async () => ({text:'ко́фе'}) }; },
   });
-  return { buttons, fetches, players, spoken, status, voices, release, revoked,
+  return { buttons, fetches, players, spoken, status, lessonStatus, voices, release, revoked,
     visit: index => { buttons.forEach(button => { button.dataset.audioUrl='/audio/'+index; }); events['slovo:question'](); },
     setVolume: value => { volume = value; events['slovo:volume'](); },
     click: index => events.click({ target: { closest: () => buttons[index] } }) };
@@ -74,6 +83,16 @@ module.exports = async function run() {
   await flush(); offline.click(1); await flush();
   assert.equal(offline.spoken.length, 0, 'failure does not silently change the selected voice');
   assert.match(offline.status.textContent, /indisponible/);
+  const fallback = setup({ offline: true });
+  await flush();
+  fallback.click(0); await flush();
+  assert.equal(new URL(fallback.fetches[0]).searchParams.get('fallback'), 'offline');
+  assert.match(fallback.lessonStatus.textContent, /voix russe de secours/);
+  fallback.click(1); await flush();
+  assert.equal(fallback.fetches.length, 1, 'offline replay reuses the recording at both speeds');
+  assert.equal(fallback.players[0].plays[1].rate, 0.72);
+  fallback.players[0].onended();
+  assert.match(fallback.lessonStatus.textContent, /voix russe de secours/);
 
   const browser = setup({ voice: 'browser' });
   browser.click(0); await flush();

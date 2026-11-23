@@ -28,10 +28,19 @@
   window.addEventListener('pagehide', remember);
   restore();
 })();
+let activeRussianField;
+document.addEventListener('focusin', event => {
+  if (event.target.matches('[data-russian-field]')) activeRussianField = event.target;
+});
 document.addEventListener('click', event => {
     const button = event.target.closest('[data-key]');
     if (!button || button.disabled) return;
-    const input = document.getElementById('russian-input');
+    const form = button.form;
+    const focused = document.activeElement;
+    const lastField = focused?.matches('[data-russian-field]') ? focused : activeRussianField;
+    const input = form?.matches('[data-book-answer]')
+      ? (lastField?.form === form ? lastField : form.querySelector('[data-russian-field]'))
+      : document.getElementById('russian-input');
     if (!input || input.readOnly) return;
     const start = input.selectionStart ?? input.value.length;
     const end = input.selectionEnd ?? start;
@@ -55,9 +64,14 @@ function updateBrowserColor() {
 }
 updateBrowserColor();
 document.addEventListener('keydown', event => {
-  if ((/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && document.activeElement.type !== 'radio') || event.ctrlKey || event.altKey || event.metaKey) return;
+  const active = document.activeElement;
+  if ((/INPUT|TEXTAREA|SELECT/.test(active.tagName) && active.type !== 'radio') || event.ctrlKey || event.altKey || event.metaKey) return;
   if (/^[1-4]$/.test(event.key)) {
-    const options = document.querySelectorAll('.choice input');
+    const grouped = document.querySelector('[data-book-answer]');
+    const options = grouped
+      ? active.closest('.book-choice-set')?.querySelectorAll('.choice input')
+      : document.querySelectorAll('.choice input');
+    if (!options) return;
     const option = options[Number(event.key) - 1];
     if (option) { option.checked = true; option.focus(); }
   }

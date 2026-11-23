@@ -1,10 +1,9 @@
 {% extends 'base.html' %}
-{% block title %}Leçons du livre{% endblock %}
+{% block title %}Leçons progressives{% endblock %}
 {% block content %}
-<a class="text-button" href="{{ url_for('courses') }}">← Tous les cours</a>
 <div class="page-heading">
-  <div><h1>Leçons du livre</h1><p>Réussis le quiz de chaque leçon pour accéder à la suivante.</p></div>
-  <span class="count-tag">{{ next_index }} / {{ lessons|length }} étapes validées</span>
+  <div><h1>Leçons progressives</h1><p>Suis les leçons dans l’ordre. Le quiz de chaque leçon débloque la suivante.</p></div>
+  <span class="count-tag">{{ next_index }} / {{ lessons|length }} leçons validées</span>
 </div>
 {% if lessons %}
 <ol class="course-grid book-path">
@@ -14,15 +13,15 @@
     {% if locked %}
     <article class="panel course-card quiz-locked course-locked">
     {% else %}
-    <a class="panel course-card" href="{{ url_for('book_lesson', slug=lesson.slug) }}">
+    <a class="panel course-card" href="{{ url_for('book_lesson', slug=lesson.slug, section='resultats' if loop.index0 < next_index else none) }}">
     {% endif %}
-      <span class="course-number">Étape {{ loop.index }}</span>
+      <span class="course-number">Leçon {{ loop.index }}</span>
       <h2>{{ lesson.title }}</h2>
       <p>{{ lesson.goal }}</p>
       {% if locked %}
-      <span class="book-lock"><span aria-hidden="true">🔒</span> Valide l’étape {{ loop.index - 1 }}</span>
+      <span class="book-lock"><span aria-hidden="true">🔒</span> Valide la leçon {{ loop.index - 1 }}</span>
       {% elif loop.index0 < next_index %}
-      <span class="completed-course">✓ Validée · Relire la leçon</span>
+      <span class="completed-course">✓ Validée · Résultats et révision</span>
       {% else %}
       <span class="course-open">Ouvrir la leçon →</span>
       {% endif %}
@@ -31,6 +30,6 @@
   {% endfor %}
 </ol>
 {% else %}
-<p>Aucune leçon du livre n’est disponible.</p>
+<p>Aucune leçon n’est disponible.</p>
 {% endif %}
 {% endblock %}

@@ -63,21 +63,21 @@ Le manuel Tome 1, les images non transcrites et les exercices personnels du doss
 
 Le contenu est transcrit et contrôlé dans `data/build_vocabulary.py`, avec un identifiant stable et une référence à la fiche pour chaque entrée. Les traductions ont été précisées lorsque nécessaire (genre des possessifs, café boisson/lieu, lieu/direction). Le brouillon Word comportant des erreurs n’est pas utilisé comme corrigé.
 
-Pour ajouter du vocabulaire : ajouter une ligne `russe|français|thème|clé_source` **en fin** de `ROWS` et, si nécessaire, la source dans `SOURCES`, puis :
+En mode local avec SQLite, ajoute une ligne `russe|français|thème|clé_source` **en fin** de `ROWS` et, si nécessaire, la source dans `SOURCES`, puis lance :
 
 ```powershell
 .\.venv\Scripts\python data/build_vocabulary.py
 ```
 
-Redémarrer le serveur ensuite. Conserver l’ordre des entrées existantes : leurs identifiants sont associés aux progrès. Le serveur lit seulement `data/vocabulary.json` ; les documents originaux et `pypdf` ne sont pas nécessaires pour le lancement. Changer `Sources.txt` ne déclenche pas d’import automatique.
+Redémarre le serveur ensuite. Conserve l’ordre des entrées existantes, car leurs identifiants sont associés aux progrès. En mode local, Slovo lit `data/vocabulary.json`. Dans Portainer, importe le vocabulaire dans PostgreSQL avec [Adminer](DEPLOYMENT.md#ajouter-du-contenu-par-sql).
 
-## Ajouter une leçon au parcours du livre
+## Ajouter une leçon progressive
 
 Dans `data/book_lessons/`, ajoute un fichier UTF-8 nommé comme `005-nouvelle-lecon.json` en prenant une leçon existante pour modèle. Le numéro détermine l’ordre de lecture. Garde la partie textuelle du nom stable après publication, car elle identifie la progression des comptes.
 
-Renseigne `title`, `goal` et `source`, puis `sections` (paires titre et explication), `examples` (paires russe et français à écouter) et `quiz`. Chaque question contient `prompt`, `choices`, `correct` (indice du bon choix, à partir de 0) et `explanation`. Au redémarrage de Slovo, le nouveau fichier est chargé automatiquement. Pour un déploiement Docker, reconstruis l’image pour inclure le fichier.
+Renseigne `title`, `goal` et `source`, puis `sections` (paires titre et explication), `examples` (paires russe et français à écouter) et `quiz`. Chaque question contient `prompt`, `choices`, `correct` (indice du bon choix, à partir de 0) et `explanation`. En local, Slovo charge le fichier au redémarrage. Dans Portainer, importe la leçon directement dans PostgreSQL avec [Adminer](DEPLOYMENT.md#ajouter-du-contenu-par-sql).
 
-Champs facultatifs pour suivre le livre : `title_ru` pour le titre russe, `dialogue_groups` pour le nombre de répliques par passage, `pronunciation` et `writing` pour les notes et modèles à recopier, `vocabulary` pour une note de vocabulaire et `proverb` pour une paire russe et français. Chaque série de `exercises` contient un `title` et des `items` (paires consigne et corrigé). Pour apporter les pages originales, place les JPEG dans `data/book_pages/` puis indique `file` et `pages` dans chaque entrée de `photos`. Les photos suivent les mêmes règles d’accès que la leçon.
+Champs facultatifs pour suivre le livre : `dialogue_groups` pour le nombre de répliques par passage, `pronunciation` pour les notes, `vocabulary` pour une note de vocabulaire et `proverb` pour une paire russe et français. La romanisation est calculée à partir du texte russe. Chaque série de `exercises` contient un `title`, le numéro du premier exercice `first`, la langue de réponse `language` (`fr` ou `ru`) et des `items`. Un exercice associe `prompt` à une liste `answers` de formulations acceptées, ou à `choices` et à une liste `correct` d’indices acceptés, à partir de 0.
 
 ## Données et périmètre
 
@@ -86,9 +86,9 @@ La lecture normale conserve la vitesse de prononciation habituelle. Les boutons 
 Pour conserver la même voix, Slovo ne bascule plus automatiquement vers une autre voix en cas de lenteur ou d’erreur du service naturel. Un message permet de réessayer ou de sélectionner explicitement la voix du navigateur dans les préférences. En mode navigateur, la voix retenue reste la même entre les lectures normale et lente.
 
 - Comptes distincts : préférences, réponses, favoris, progression, cours et sessions isolés par utilisateur.
-- Base SQLite : `instance/slovo.sqlite3`. La date du système détermine les jours d’activité et de révision.
+- Base SQLite locale dans `instance/slovo.sqlite3`. Dans Portainer, PostgreSQL conserve les comptes, la progression et le catalogue.
 - Clé de session créée dans `instance/secret.key` ; une variable `SECRET_KEY` peut la remplacer.
-- Sauvegarde cohérente : `python scripts/backup.py backups`. En production, le service Compose `backup` en crée une toutes les 24 heures. L’export JSON reste consultable ; la restauration complète utilise une sauvegarde SQLite, voir `DEPLOYMENT.md`.
+- Sauvegarde SQLite locale avec `python scripts/backup.py backups`. Dans Portainer, le service `backup` sauvegarde PostgreSQL toutes les 24 heures. Voir [les sauvegardes](DEPLOYMENT.md#sauvegardes-et-récupération).
 - Les formulaires sont protégés contre les requêtes intersites ; les réponses et scores sont vérifiés côté serveur. Les doubles soumissions et formulaires périmés ne rapportent pas de points supplémentaires.
 - Lancement local lié à `127.0.0.1`, debug désactivé. Pour Internet : Waitress, Caddy avec HTTPS, disque persistant et sauvegardes quotidiennes via Docker Compose ; voir [le guide de déploiement](DEPLOYMENT.md).
 

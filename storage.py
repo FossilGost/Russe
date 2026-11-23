@@ -32,6 +32,10 @@ CREATE TABLE IF NOT EXISTS answers (
 CREATE TABLE IF NOT EXISTS course_progress (
  user_id INTEGER NOT NULL REFERENCES users(id), slug TEXT NOT NULL,
  completed TEXT NOT NULL, PRIMARY KEY(user_id, slug));
+CREATE TABLE IF NOT EXISTS book_exercise_results (
+ user_id INTEGER NOT NULL REFERENCES users(id), slug TEXT NOT NULL, exercise_number INTEGER NOT NULL,
+ reply TEXT NOT NULL, correct INTEGER NOT NULL,
+ PRIMARY KEY(user_id, slug, exercise_number));
 CREATE TABLE IF NOT EXISTS auth_limits (
  key TEXT PRIMARY KEY, started REAL NOT NULL, attempts INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS answers_user_day ON answers(user_id, day);

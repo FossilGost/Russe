@@ -1,129 +1,162 @@
 {% extends 'base.html' %}
-{% from 'pronunciation.html' import pronunciation %}
-{% block title %}{{ lesson.title }} · Leçons du livre{% endblock %}
-{% block content %}
-<a class="text-button" href="{{ url_for('book_path') }}">← Leçons du livre</a>
-<div class="page-heading">
-  <div>
-    <p class="eyebrow">ÉTAPE {{ step }} / {{ count }}</p>
-    <h1>{{ lesson.title }}</h1>
-    {% if lesson.title_ru %}<p class="book-russian-title" lang="ru">{{ lesson.title_ru }}</p>{% endif %}
-    <p>{{ lesson.goal }}</p>
-  </div>
-  {% if completed %}<span class="completed-course">✓ Étape validée</span>{% else %}<a class="button outline" href="#validation">Aller au quiz ↓</a>{% endif %}
+{% from 'book_dialogue.html' import bilingual_dialogue %}
+{% block title %}{{ lesson.title }} · Leçons progressives{% endblock %}
+{% macro choices(question, field, current, use_indices=false) %}
+<div class="choices">
+  {% for option in question.choices %}
+  <label class="choice">
+    <input type="radio" name="{{ field }}" value="{{ loop.index0 }}"
+           {% if (loop.index0 if use_indices else option) == current %}checked{% endif %}>
+    <span class="choice-number">{{ loop.index }}</span><span lang="ru">{{ option }}</span>
+    <span class="choice-check" aria-hidden="true">✓</span>
+  </label>
+  {% endfor %}
 </div>
-<article class="panel lesson-reading book-reading">
-  <section aria-labelledby="book-dialogue">
-    <h2 id="book-dialogue">{{ 'Texte et traduction' if lesson.dialogue_groups else 'Écoute et répète' }}</h2>
-    {% set offset = namespace(line=0) %}
-    {% for size in lesson.dialogue_groups or [lesson.examples|length] %}
-      {% if lesson.dialogue_groups %}<h3 class="book-passage">Passage {{ loop.index }}</h3>{% endif %}
-      <div class="book-dialogue">
-      {% for ru, fr in lesson.examples[offset.line:offset.line + size] %}
-        <div lang="ru" class="book-dialogue-russian">{{ ru }}</div>
-        <div>{{ fr }}</div>
-        {{ pronunciation(ru, url_for('book_lesson_audio', slug=lesson.slug, example=offset.line)) }}
-        {% set offset.line = offset.line + 1 %}
-      {% endfor %}
-      </div>
+{% endmacro %}
+{% macro correction_score(correct, answered, total) %}
+<section id="bilan-correction" class="book-score" aria-label="Bilan de la correction">
+  <h3>Résultat · {{ correct }} / {{ total }}</h3>
+  <dl class="book-score-grid">
+    <div class="correct"><dt>Bonnes réponses</dt><dd>{{ correct }}</dd></div>
+    <div class="incorrect"><dt>À corriger</dt><dd>{{ answered - correct }}</dd></div>
+    <div><dt>Sans réponse</dt><dd>{{ total - answered }}</dd></div>
+  </dl>
+</section>
+{% endmacro %}
+{% block content %}
+<div class="book-review">
+  <header class="book-screen-header">
+    <a class="text-button" href="{{ url_for('book_path') }}">← Leçons progressives</a>
+    <span>Leçon {{ number }} / {{ count }}{% if completed %} · ✓ Validée{% endif %}</span>
+  </header>
+  <h1>{{ lesson.title }}</h1>
+  <nav class="book-screen-sections book-lesson-tabs" aria-label="Onglets de la leçon">
+    {% for id, label in tabs.items() %}
+    <a href="{{ url_for('book_lesson', slug=lesson.slug, section=id) }}"
+       {% if section == id %}aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
-    <p id="speech-status" class="tiny" role="status"></p>
-  </section>
-  {% if lesson.pronunciation %}
-  <section>
-    <h2>Prononciation</h2>
-    <ol class="book-notes">{% for note in lesson.pronunciation %}<li>{{ note }}</li>{% endfor %}</ol>
-  </section>
-  {% endif %}
-  {% if lesson.writing %}
-  <section>
-    <h2>Écriture</h2>
-    <p>Recopie ces mots ou phrases en cursive.{% if lesson.photos %} Les modèles manuscrits figurent dans les <a href="#pages-livre">pages photographiées</a>.{% endif %}</p>
-    <ul class="book-notes" lang="ru">{% for line in lesson.writing %}<li>{{ line }}</li>{% endfor %}</ul>
-  </section>
-  {% endif %}
-  {% if lesson.vocabulary %}
-  <section><h2>Vocabulaire</h2><p>{{ lesson.vocabulary }}</p></section>
-  {% endif %}
-  {% if lesson.proverb %}
-  <section><h2>Expression du livre</h2><p><strong lang="ru">{{ lesson.proverb[0] }}</strong><br>{{ lesson.proverb[1] }}</p></section>
-  {% endif %}
-  <section>
-    <h2>Grammaire</h2>
-    {% for title, text in lesson.sections %}
-    <h3>{{ title }}</h3><p>{{ text }}</p>
+  </nav>
+
+  {% if section == 'texte' %}
+  <section class="panel book-screen-card">
+    <h2>Texte et traduction</h2>
+    {% for lines in lesson.passages %}
+    <h3>Passage {{ loop.index }}</h3>
+    {{ bilingual_dialogue(lesson.slug, lines) }}
     {% endfor %}
   </section>
-</article>
-{% if lesson.exercises %}
-<section class="panel book-validation">
-  <h2>Exercices du livre</h2>
-  {% set exercise_number = namespace(next=1) %}
-  {% for exercise in lesson.exercises %}
-  <details class="book-exercise">
-    <summary>{{ exercise.title }}</summary>
-    <ol start="{{ exercise_number.next }}">
-      {% for prompt, answer in exercise['items'] %}
-      <li>
-        {{ prompt }}
-        <details><summary>Voir le corrigé</summary><p>{{ answer }}</p></details>
-      </li>
-      {% endfor %}
-    </ol>
-  </details>
-  {% set exercise_number.next = exercise_number.next + exercise['items']|length %}
-  {% endfor %}
-</section>
-{% endif %}
-{% if lesson.photos %}
-<section id="pages-livre" class="panel book-validation">
-  <h2>Pages photographiées</h2>
-  {% for photo in lesson.photos %}
-  {% set page_url = url_for('book_lesson_page', slug=lesson.slug, page=loop.index0) %}
-  <details class="book-exercise">
-    <summary>Pages {{ photo.pages }}</summary>
-    <a href="{{ page_url }}">
-      <img class="book-page-photo" loading="lazy" src="{{ page_url }}" alt="Photographie des pages {{ photo.pages }} du livre">
-    </a>
-  </details>
-  {% endfor %}
-</section>
-{% endif %}
-<section id="validation" class="panel book-validation">
-  <h2>{{ 'Correction du quiz Slovo' if completed else 'Quiz Slovo · Valide cette étape' }}</h2>
-  {% if completed %}
-  {% for question in lesson.quiz %}
-  <h3>{{ question.prompt }}</h3>
-  <p><strong>{{ question.choices[question.correct] }}</strong> · {{ question.explanation }}</p>
-  {% endfor %}
-  {% else %}
-  <p>Toutes les réponses doivent être justes pour valider la leçon.</p>
-  {% if correct %}<p class="book-quiz-feedback" role="alert">Tu as {{ correct|select|list|length }} bonne(s) réponse(s) sur {{ correct|length }}. Corrige les réponses signalées puis réessaie.</p>{% endif %}
-  <form method="post" action="{{ url_for('book_lesson', slug=lesson.slug) }}#validation">
-    <input type="hidden" name="csrf" value="{{ csrf_token }}">
-    {% for question in lesson.quiz %}
-    {% set question_index = loop.index0 %}
-    <fieldset class="book-question">
-      <legend>{{ loop.index }}. {{ question.prompt }}</legend>
-      {% for choice in question.choices %}
-      <label>
-        <input type="radio" name="answer_{{ question_index }}" value="{{ loop.index0 }}"
-               {% if selections and selections[question_index] == loop.index0|string %}checked{% endif %} required>
-        {{ choice }}
-      </label>
-      {% endfor %}
-      {% if correct and not correct[question_index] %}<p class="book-quiz-feedback">Réponse à revoir.</p>{% endif %}
-    </fieldset>
-    {% endfor %}
-    <button class="button primary" type="submit">Vérifier mes réponses</button>
-  </form>
+  {% elif section == 'cours' %}
+  <section class="panel book-screen-card">
+    <h2>Leçon</h2>
+    {% if lesson.pronunciation %}
+    <h3>Prononciation</h3>
+    <ol class="book-review-list">{% for note in lesson.pronunciation %}<li>{{ note }}</li>{% endfor %}</ol>
+    {% endif %}
+    <h3>Grammaire</h3>
+    <dl class="book-review-grammar">
+      {% for heading, text in lesson.sections %}<dt lang="ru">{{ heading }}</dt><dd>{{ text }}</dd>{% endfor %}
+    </dl>
+    {% if lesson.vocabulary %}<h3>Vocabulaire</h3><p>{{ lesson.vocabulary }}</p>{% endif %}
+    {% if lesson.proverb %}
+    <h3>Expression</h3>
+    <p><strong lang="ru">{{ lesson.proverb[0] }}</strong><br>{{ lesson.proverb[1] }}</p>
+    {% endif %}
+  </section>
+  {% elif group %}
+  <section class="panel book-screen-card">
+    <h2>{{ tabs[section] }}</h2>
+    {% if group_answered %}{{ correction_score(group_correct, group_answered, group['items']|length) }}{% endif %}
+    <form method="post" data-book-answer>
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      {% if group.language == 'ru' and group['items']|selectattr('answers', 'defined')|list %}{% include 'russian_keyboard.html' %}{% endif %}
+      <ol class="book-review-exercises">
+        {% for question in group['items'] %}
+        {% set item_number = group.first + loop.index0 %}
+        {% set field = 'answer_' ~ item_number %}
+        {% set result = results.get(item_number) %}
+        <li{% if result %} data-outcome="{{ 'correct' if result.correct else 'incorrect' }}"{% endif %}>
+          {% if question.choices %}
+          <fieldset class="book-choice-set">
+            <legend class="book-exercise-prompt">{{ question.prompt }}</legend>
+            {{ choices(question, field, result.reply if result else none) }}
+          </fieldset>
+          {% else %}
+          <div class="book-answer-row">
+            <label for="{{ field }}" class="book-exercise-prompt">{{ question.prompt }}</label>
+            <input id="{{ field }}" name="{{ field }}" class="russian-input" type="text" lang="{{ group.language }}"
+                   aria-label="Question {{ loop.index }} · Réponse en {{ 'russe' if group.language == 'ru' else 'français' }} · {{ question.prompt }}"
+                   value="{{ result.reply if result else '' }}" placeholder="Réponse en {{ 'russe' if group.language == 'ru' else 'français' }}"
+                   {% if group.language == 'ru' %}data-russian-field{% endif %}
+                   autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500">
+          </div>
+          {% endif %}
+          {% if result and result.correct %}
+          <p class="book-answer-result correct">✓ Bonne réponse</p>
+          {% elif result %}
+          <div class="book-answer-result incorrect">
+            <strong>✕ Réponse incorrecte</strong>
+            <dl class="book-answer-comparison">
+              <div><dt>Ta réponse</dt><dd lang="{{ group.language }}">{{ result.reply }}</dd></div>
+              <div><dt>Réponse attendue</dt><dd lang="{{ group.language }}">{{ answers_for(question)|join(' / ') }}</dd></div>
+            </dl>
+          </div>
+          {% elif group_answered %}
+          <p class="book-answer-result unanswered">○ Sans réponse</p>
+          {% endif %}
+          {% if completed and not result %}
+          <details class="book-correction">
+            <summary>Corrigé</summary>
+            <p lang="{{ group.language }}">{{ answers_for(question)|join(' / ') }}</p>
+          </details>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      <div class="book-answer-actions"><button class="button primary" type="submit">Corriger l’exercice</button></div>
+    </form>
+  </section>
+  {% elif section == 'validation' %}
+  <section class="panel book-screen-card">
+    <h2>Quiz de validation</h2>
+    {% if completed %}
+    <p class="completed-course">✓ Leçon validée.</p>
+    <a class="button outline" href="{{ url_for('book_lesson', slug=lesson.slug, section='resultats') }}">Voir les résultats</a>
+    {% else %}
+    {% if quiz_answers %}{{ correction_score(quiz_correct, quiz_answers|length, lesson.quiz|length) }}{% endif %}
+    <form method="post" data-book-answer>
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <ol class="book-review-exercises">
+        {% for question in lesson.quiz %}
+        {% set selection = quiz_answers.get(loop.index|string) %}
+        <li{% if selection is not none %} data-outcome="{{ 'correct' if selection == question.correct else 'incorrect' }}"{% endif %}>
+          <fieldset class="book-choice-set">
+            <legend class="book-exercise-prompt">{{ question.prompt }}</legend>
+            {{ choices(question, 'answer_' ~ loop.index, selection, true) }}
+          </fieldset>
+          {% if selection is not none %}
+          <p class="book-answer-result {{ 'correct' if selection == question.correct else 'incorrect' }}">{{ '✓ Bonne réponse' if selection == question.correct else '✕ Réponse incorrecte' }}</p>
+          {% elif quiz_answers %}
+          <p class="book-answer-result unanswered">○ Sans réponse</p>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      <div class="book-answer-actions"><button class="button primary" type="submit">Valider le quiz</button></div>
+    </form>
+    {% endif %}
+  </section>
+  {% elif section == 'resultats' %}
+  <section class="panel book-screen-card">
+    <h2>Résultats de la leçon</h2>
+    <p class="completed-course">✓ Leçon validée.</p>
+    <p class="book-lesson-xp">+{{ lesson_xp }} XP pour cette leçon</p>
+    <dl class="book-results">
+      <div><dt>Quiz de validation</dt><dd>{{ lesson.quiz|length }} / {{ lesson.quiz|length }}</dd></div>
+      <div><dt>Questions faites</dt><dd>{{ results|length }} / {{ total }}</dd></div>
+      <div><dt>Bonnes réponses</dt><dd>{{ (correct_count ~ ' / ' ~ results|length) if results else '—' }}</dd></div>
+    </dl>
+    {% if following %}<div class="book-answer-actions"><a class="button primary" href="{{ url_for('book_lesson', slug=following.slug) }}">Leçon suivante →</a></div>{% endif %}
+  </section>
   {% endif %}
-</section>
-<nav class="lesson-pagination" aria-label="Parcourir les leçons du livre">
-  <a class="button outline" href="{{ url_for('book_path') }}">← Toutes les étapes</a>
-  {% if completed and following %}
-  <a class="button primary" href="{{ url_for('book_lesson', slug=following.slug) }}">Étape suivante →</a>
-  {% endif %}
-</nav>
-<p class="course-provenance">{{ lesson.source }}</p>
+</div>
 {% endblock %}

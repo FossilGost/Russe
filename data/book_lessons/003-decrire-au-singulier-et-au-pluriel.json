@@ -3,25 +3,76 @@
   "goal": "Accorder un adjectif et demander de quel genre de chose il s’agit.",
   "source": "Dossier « lession livre », leçon 3, pages 18 à 21 (IMG_4085 et IMG_4086).",
   "sections": [
-    ["Мосты́, газе́ты, о́кна", "Le livre présente notamment le pluriel en -ы des masculins à consonne (студе́нт → студе́нты) et de féminins en -а (изба́ → и́збы). Les neutres en -о ont souvent un pluriel en -а (вино́ → ви́на, окно́ → о́кна)."],
-    ["Я́сный, но́вый, си́ний", "Au masculin, compare я́сный, но́вый, како́й et си́ний. Au féminin : я́сная, но́вая, си́няя. Au neutre : я́сное, но́вое, си́нее. Au pluriel, les adjectifs de type dur prennent -ые (я́сные, но́вые) et le type mou illustré par си́ний prend -ие (си́ние). Après г, к et ш, entre autres, on écrit и à la place de ы : кни́ги, мо́стики, ду́ши, каки́е."],
-    ["Како́й", "Како́й demande « quel ? » ou « de quelle sorte ? ». Il peut aussi introduire une exclamation. Compare « Како́й э́то дом? » et « Кака́я си́няя вода́! ». Les formes sont како́й, кака́я, како́е et каки́е."]
+    [
+      "Мосты́, газе́ты, о́кна",
+      "Des noms masculins terminés par une consonne (студе́нт → студе́нты) et des féminins en -а (изба́ → и́збы) prennent -ы au pluriel. Les neutres en -о ont souvent un pluriel en -а (вино́ → ви́на, окно́ → о́кна)."
+    ],
+    [
+      "Я́сный, но́вый, си́ний",
+      "Au masculin, compare я́сный, но́вый, како́й et си́ний. Au féminin : я́сная, но́вая, си́няя. Au neutre : я́сное, но́вое, си́нее. Au pluriel, les adjectifs de type dur prennent -ые (я́сные, но́вые) et le type mou illustré par си́ний prend -ие (си́ние). Après г, к et ш, entre autres, on écrit и à la place de ы : кни́ги, мо́стики, ду́ши, каки́е."
+    ],
+    [
+      "Како́й",
+      "Како́й demande « quel ? » ou « de quelle sorte ? ». Il peut aussi introduire une exclamation. Compare « Како́й э́то дом? » et « Кака́я си́няя вода́! ». Les formes sont како́й, кака́я, како́е et каки́е."
+    ]
   ],
   "examples": [
-    ["— Како́й э́то дом?", "— Quelle sorte de maison est-ce ?"],
-    ["— Э́то изба́.", "— C’est une isba."],
-    ["— Э́то но́вый дом?", "— C’est une maison neuve ?"],
-    ["— Нет, э́то но́вая изба́.", "— Non, c’est une isba neuve."],
-    ["Вот стена́ и о́кна.", "Voici le mur et les fenêtres."],
-    ["Там, э́то мосты́.", "Là-bas, ce sont des ponts."],
-    ["— Каки́е э́то мосты́?", "— Quel genre de ponts est-ce ?"],
-    ["— Э́то мо́стики.", "— Ce sont des passerelles."],
-    ["— Кака́я э́то кни́га?", "— Quelle sorte de livre est-ce ?"],
-    ["— Э́то си́няя кни́га.", "— C’est un livre bleu."],
-    ["Вот но́вые кни́ги и газе́ты.", "Voici de nouveaux livres et journaux."],
-    ["Сего́дня океа́н си́ний.", "Aujourd’hui, l’océan est bleu sombre."],
-    ["Дон и Нева́ не си́ние.", "Le Don et la Néva ne sont pas bleus."],
-    ["Како́е сего́дня я́сное не́бо!", "Quel ciel clair, aujourd’hui !"]
+    [
+      "— Како́й э́то дом?",
+      "— Quelle sorte de maison est-ce ?"
+    ],
+    [
+      "— Э́то изба́.",
+      "— C’est une isba."
+    ],
+    [
+      "— Э́то но́вый дом?",
+      "— C’est une maison neuve ?"
+    ],
+    [
+      "— Нет, э́то но́вая изба́.",
+      "— Non, c’est une isba neuve."
+    ],
+    [
+      "Вот стена́ и о́кна.",
+      "Voici le mur et les fenêtres."
+    ],
+    [
+      "Там, э́то мосты́.",
+      "Là-bas, ce sont des ponts."
+    ],
+    [
+      "— Каки́е э́то мосты́?",
+      "— Quel genre de ponts est-ce ?"
+    ],
+    [
+      "— Э́то мо́стики.",
+      "— Ce sont des passerelles."
+    ],
+    [
+      "— Кака́я э́то кни́га?",
+      "— Quelle sorte de livre est-ce ?"
+    ],
+    [
+      "— Э́то си́няя кни́га.",
+      "— C’est un livre bleu."
+    ],
+    [
+      "Вот но́вые кни́ги и газе́ты.",
+      "Voici de nouveaux livres et journaux."
+    ],
+    [
+      "Сего́дня океа́н си́ний.",
+      "Aujourd’hui, l’océan est bleu sombre."
+    ],
+    [
+      "Дон и Нева́ не си́ние.",
+      "Le Don et la Néva ne sont pas bleus."
+    ],
+    [
+      "Како́е сего́дня я́сное не́бо!",
+      "Quel ciel clair, aujourd’hui !"
+    ]
   ],
   "quiz": [
     {
@@ -61,80 +112,177 @@
     3,
     3
   ],
-  "photos": [
-    {
-      "file": "IMG_4085.jpg",
-      "pages": "18–19"
-    },
-    {
-      "file": "IMG_4086.jpg",
-      "pages": "20–21"
-    }
-  ],
   "pronunciation": [
     "Le г de кни́га ressemble au g français de « garçon ». Dans la forme его́ et dans сего́дня, il se prononce [v].",
     "Au début d’un mot ou après une voyelle, les lettres я et е introduisent un son [j], comme au début de « yaourt ». Écoute я́сное.",
     "Le е atone final de си́ние s’affaiblit. Avant l’accent, comme dans стена́, il est proche de [i] après la consonne mouillée.",
-    "Le ы de газе́ты n’a pas d’équivalent exact en français. Le livre propose de reculer la langue comme pour « ou » tout en cherchant à prononcer « i » sans arrondir les lèvres.",
+    "Le ы de газе́ты n’a pas d’équivalent exact en français. Recule la langue comme pour « ou » tout en cherchant à prononcer « i » sans arrondir les lèvres.",
     "Й représente un son bref [j], comme la fin d’« aïe ». Dans le texte, écoute си́ний, но́вый et како́й.",
     "L’accent peut changer de syllabe au pluriel, ce qui change le son du о. Compare мост et мосты́, puis окно́ et о́кна."
   ],
-  "writing": [
-    "Газе́та. Э́то но́вые кни́ги. Океа́н си́ний."
+  "proverb": [
+    "Нет ды́ма без огня́.",
+    "Pas de fumée sans feu."
   ],
-  "proverb": ["Нет ды́ма без огня́.", "Pas de fumée sans feu."],
   "exercises": [
     {
       "title": "A · Complète avec la bonne forme de како́й",
+      "first": 1,
+      "language": "ru",
       "items": [
-        ["… э́то вода́?", "Кака́я"],
-        ["… сад тут?", "Како́й"],
-        ["… э́то ко́мнаты?", "Каки́е"],
-        ["… вид!", "Како́й"],
-        ["… э́то окно́?", "Како́е"],
-        ["… э́то соба́ка?", "Кака́я"],
-        ["… снег!", "Како́й"]
+        {
+          "prompt": "… э́то вода́?",
+          "answers": [
+            "Кака́я"
+          ]
+        },
+        {
+          "prompt": "… сад тут?",
+          "answers": [
+            "Како́й"
+          ]
+        },
+        {
+          "prompt": "… э́то ко́мнаты?",
+          "answers": [
+            "Каки́е"
+          ]
+        },
+        {
+          "prompt": "… вид!",
+          "answers": [
+            "Како́й"
+          ]
+        },
+        {
+          "prompt": "… э́то окно́?",
+          "answers": [
+            "Како́е"
+          ]
+        },
+        {
+          "prompt": "… э́то соба́ка?",
+          "answers": [
+            "Кака́я"
+          ]
+        },
+        {
+          "prompt": "… снег!",
+          "answers": [
+            "Како́й"
+          ]
+        }
       ]
     },
     {
       "title": "B · Accorde les adjectifs entre parenthèses",
+      "first": 8,
+      "language": "ru",
       "items": [
-        ["Э́то (но́вый) кни́ги.", "но́вые"],
-        ["Э́то не (си́ний) окно́.", "си́нее"],
-        ["Нева́ не (си́ний).", "си́няя"],
-        ["Э́то (но́вый) о́кна.", "но́вые"],
-        ["Э́то не (си́ний) и́збы.", "си́ние"],
-        ["Вот (но́вый) доска́.", "но́вая"],
-        ["(Како́й си́ний) вода́!", "Кака́я си́няя"]
+        {
+          "prompt": "Э́то (но́вый) кни́ги.",
+          "answers": [
+            "но́вые"
+          ]
+        },
+        {
+          "prompt": "Э́то не (си́ний) окно́.",
+          "answers": [
+            "си́нее"
+          ]
+        },
+        {
+          "prompt": "Нева́ не (си́ний).",
+          "answers": [
+            "си́няя"
+          ]
+        },
+        {
+          "prompt": "Э́то (но́вый) о́кна.",
+          "answers": [
+            "но́вые"
+          ]
+        },
+        {
+          "prompt": "Э́то не (си́ний) и́збы.",
+          "answers": [
+            "си́ние"
+          ]
+        },
+        {
+          "prompt": "Вот (но́вый) доска́.",
+          "answers": [
+            "но́вая"
+          ]
+        },
+        {
+          "prompt": "(Како́й си́ний) вода́!",
+          "answers": [
+            "Кака́я си́няя"
+          ]
+        }
       ]
     },
     {
       "title": "C · Traduis en français",
+      "first": 15,
+      "language": "fr",
       "items": [
-        ["И́збы не си́ние? Нет, э́то си́ние и́збы.", "Les isbas ne sont pas bleues ? Si, ce sont des isbas bleues."],
-        ["Како́й э́то дом? Э́то изба́.", "Quel genre de maison est-ce ? C’est une isba."],
-        ["Каки́е э́то кни́ги? Но́вые кни́ги.", "Quelle sorte de livres est-ce ? Des livres neufs."],
-        ["Кака́я кни́га си́няя?", "Quel livre est bleu ?"]
+        {
+          "prompt": "И́збы не си́ние? Нет, э́то си́ние и́збы.",
+          "answers": [
+            "Les isbas ne sont pas bleues ? Si, ce sont des isbas bleues."
+          ]
+        },
+        {
+          "prompt": "Како́й э́то дом? Э́то изба́.",
+          "answers": [
+            "Quel genre de maison est-ce ? C’est une isba."
+          ]
+        },
+        {
+          "prompt": "Каки́е э́то кни́ги? Но́вые кни́ги.",
+          "answers": [
+            "Quelle sorte de livres est-ce ? Des livres neufs."
+          ]
+        },
+        {
+          "prompt": "Кака́я кни́га си́няя?",
+          "answers": [
+            "Quel livre est bleu ?"
+          ]
+        }
       ]
     },
     {
       "title": "D · Traduis en russe",
+      "first": 19,
+      "language": "ru",
       "items": [
-        ["Quel genre de pont est-ce ? C’est un pont neuf.", "Како́й э́то мост? Э́то но́вый мост."],
-        ["C’est un nouveau livre ? Non, ce n’est pas un nouveau livre.", "Э́то но́вая кни́га? Нет, э́то не но́вая кни́га."],
-        ["Les livres ne sont pas bleus ? Si, ce sont des livres bleus.", "Кни́ги не си́ние? Нет, э́то си́ние кни́ги."],
-        ["Le ciel n’est pas bleu sombre.", "Не́бо не си́нее."]
-      ]
-    },
-    {
-      "title": "E · Prononce et transcris en cursive",
-      "items": [
-        ["Май", "Modèle manuscrit dans le corrigé de la page 21 · Май"],
-        ["Се́мя", "Modèle manuscrit dans le corrigé de la page 21 · Се́мя"],
-        ["Отве́т", "Modèle manuscrit dans le corrigé de la page 21 · Отве́т"],
-        ["Та́йна", "Modèle manuscrit dans le corrigé de la page 21 · Та́йна"],
-        ["Мя́со", "Modèle manuscrit dans le corrigé de la page 21 · Мя́со"],
-        ["Бой", "Modèle manuscrit dans le corrigé de la page 21 · Бой"]
+        {
+          "prompt": "Quel genre de pont est-ce ? C’est un pont neuf.",
+          "answers": [
+            "Како́й э́то мост? Э́то но́вый мост."
+          ]
+        },
+        {
+          "prompt": "C’est un nouveau livre ? Non, ce n’est pas un nouveau livre.",
+          "answers": [
+            "Э́то но́вая кни́га? Нет, э́то не но́вая кни́га."
+          ]
+        },
+        {
+          "prompt": "Les livres ne sont pas bleus ? Si, ce sont des livres bleus.",
+          "answers": [
+            "Кни́ги не си́ние? Нет, э́то си́ние кни́ги."
+          ]
+        },
+        {
+          "prompt": "Le ciel n’est pas bleu sombre.",
+          "answers": [
+            "Не́бо не си́нее."
+          ]
+        }
       ]
     }
   ]

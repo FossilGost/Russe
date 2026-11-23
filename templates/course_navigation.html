@@ -1,0 +1,5 @@
+<nav class="section-tabs" aria-label="Ressources des cours">
+  {% for endpoint, label in [('courses', 'Cours par thème'), ('course_reference', 'Grammaire'), ('alphabet', 'Alphabet')] %}
+  <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
