@@ -194,17 +194,19 @@ class SlovoTests(unittest.TestCase):
         fixture.write_bytes(b"ID3-consonants-fixture")
         with patch("app.generate_audio", return_value=fixture) as generate:
             for pair, words in enumerate([("бра́т", "бра́ть"), ("отве́т", "отве́ть"),
-                                         ("ве́с", "ве́сь"), ("гото́в", "гото́вь")]):
+                                         ("ве́с", "ве́сь"), ("гото́в", "гото́вь"),
+                                         ("лук", "люк"), ("у́гол", "у́голь"),
+                                         ("рука́", "ру́ки"), ("Де́ти до́ма.", "Пя́ть пи́сем.")]):
                 for side, word in enumerate(words):
                     url = f"/audio/course/{slug}/{pair}/{side}"
                     self.assertEqual(body.count(f'data-audio-url="{url}"'), 2)
                     with self.client.get(url, query_string={"voice": "dmitry", "rate": "normal"}) as response:
                         self.assertEqual(response.mimetype, "audio/mpeg")
                         self.assertEqual(generate.call_args.args[:3], (word, "dmitry", "normal"))
-            self.assertEqual(self.client.get(f"/audio/course/{slug}/4/0").status_code, 404)
+            self.assertEqual(self.client.get(f"/audio/course/{slug}/8/0").status_code, 404)
             self.assertEqual(self.client.get(f"/audio/course/{slug}/0/2").status_code, 404)
             self.assertEqual(self.client.get(f"/audio/course/{slug}/0/0?voice=inconnue").status_code, 400)
-            self.assertEqual(generate.call_count, 8)
+            self.assertEqual(generate.call_count, 16)
         completed = self.post(lesson_url + "/complete").get_data(as_text=True)
         self.assertIn("Tu as terminé ce cours", completed)
 
@@ -231,10 +233,24 @@ class SlovoTests(unittest.TestCase):
 
     def test_calendar_number_courses_and_all_exercises(self):
         from data.calendar_numbers import DAYS_CATEGORY, MONTHS_CATEGORY, NUMBERS_CATEGORY
+        sample_forms = {DAYS_CATEGORY: "во вто́рник", MONTHS_CATEGORY: "в январе́"}
+        fixture = Path(self.tmp.name) / "calendar-phrase.mp3"
+        fixture.write_bytes(b"ID3-calendar-phrase")
         for slug,category,count in [('nombres',NUMBERS_CATEGORY,101),('jours-semaine',DAYS_CATEGORY,7),('mois-annee',MONTHS_CATEGORY,12)]:
             body=self.client.get('/courses/'+slug).get_data(as_text=True)
             self.assertIn('Toute la liste, dans l’ordre',body)
             self.assertEqual(body.count('class="reference-russian"'),count)
+            if category in sample_forms:
+                self.assertIn('<th scope="col">Pour dire quand</th>', body)
+                self.assertIn(f'<td lang="ru">{sample_forms[category]}</td>', body)
+                phrase_url = f"/audio/course/{slug}/1/0"
+                self.assertEqual(body.count(f'data-audio-url="{phrase_url}"'), 2)
+                with patch("app.generate_audio", return_value=fixture):
+                    with self.client.get(phrase_url) as response:
+                        self.assertEqual(response.status_code, 200)
+                        self.assertEqual(response.mimetype, "audio/mpeg")
+            else:
+                self.assertNotIn("Pour dire quand", body)
             for mode in ('quiz','type','copy','listen_quiz','dictation','mixed'):
                 self.post('/start',mode=mode,category=category)
                 run=self.run_record()
@@ -290,6 +306,7 @@ class SlovoTests(unittest.TestCase):
             self.assertNotIn('class="word-illustration"', body)
             self.assertNotIn('data-speak="'+word["ru"]+'"', body)
             self.assertIn('data-auto-listen="1"', body)
+            self.assertEqual(body.count('data-speech-fallback="practice"'), 2)
             self.assertIn('data-speech-rate="slow"', body)
             path = f'/listening/{run["id"]}/0/text'
             self.assertEqual(self.client.get(path).get_json(), {"text":word["ru"]})
@@ -304,6 +321,7 @@ class SlovoTests(unittest.TestCase):
             self.assertEqual(self.run_record()['correct'], 0)
             self.assertIn('class="word-illustration"', body)
             self.assertIn('data-auto-speak=', body)
+            self.assertEqual(body.count('data-speech-fallback="practice"'), 2)
             self.assertIn(word['fr'], body)
             self.post('/next', run_id=run['id'], position=0)
             self.assertEqual(self.client.get(path).status_code, 404)
@@ -645,6 +663,12 @@ class SlovoTests(unittest.TestCase):
             self.assertEqual(generate.call_args.args[:3], (BY_ID[1]["ru"], "dmitry", "slow"))
         with patch("app.generate_audio", side_effect=RuntimeError("offline")):
             self.assertEqual(self.client.get("/audio/sample").status_code, 503)
+        from speech import AudioBusy
+        with patch("app.generate_audio", side_effect=AudioBusy), patch("app.generate_offline_audio") as fallback:
+            response = self.client.get("/audio/1?fallback=offline")
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response.headers["Retry-After"], "1")
+            fallback.assert_not_called()
 
     def test_speech_cache_is_complete_and_reused(self):
         cache = Path(self.tmp.name) / "audio"
@@ -660,18 +684,39 @@ class SlovoTests(unittest.TestCase):
         self.assertEqual(len(list(cache.iterdir())), 1)
 
     def test_book_lesson_audio_uses_labelled_offline_voice_on_request(self):
-        path = "/audio/book/la-maison/0"
         with patch("app.generate_audio", side_effect=RuntimeError("offline")), \
              patch("app.generate_offline_audio", return_value=b"RIFF-offline-recording") as offline:
-            with self.client.get(path) as response:
-                self.assertEqual(response.status_code, 503)
-                offline.assert_not_called()
-            with self.client.get(f"{path}?fallback=offline") as response:
-                self.assertEqual(response.status_code, 200)
-                self.assertEqual(response.mimetype, "audio/wav")
-                self.assertEqual(response.headers["X-Slovo-Audio-Voice"], "offline")
-                self.assertEqual(response.data, b"RIFF-offline-recording")
-            offline.assert_called_once_with("— Ива́н, вот дом.")
+            for path, phrase in (("/audio/book/la-maison/0", "— Ива́н, вот дом."), ("/audio/1", BY_ID[1]["ru"])):
+                offline.reset_mock()
+                with self.client.get(path) as response:
+                    self.assertEqual(response.status_code, 503)
+                    offline.assert_not_called()
+                with self.client.get(f"{path}?fallback=offline") as response:
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.mimetype, "audio/wav")
+                    self.assertEqual(response.headers["X-Slovo-Audio-Voice"], "offline")
+                    self.assertEqual(response.data, b"RIFF-offline-recording")
+                offline.assert_called_once_with(phrase)
+
+    def test_speech_retries_a_truncated_recording_with_the_same_voice(self):
+        from edge_tts.exceptions import IncompleteAudio
+
+        cache = Path(self.tmp.name) / "audio"
+
+        with patch("edge_tts.Communicate") as communicate:
+            async def save(file):
+                if communicate.call_count == 1:
+                    Path(file).write_bytes(b"ID3-cut-off")
+                    raise IncompleteAudio("Connection closed")
+                Path(file).write_bytes(b"ID3-complete")
+
+            communicate.return_value.save.side_effect = save
+            path = generate_audio("ма́сса", "dmitry", "normal", cache)
+            self.assertEqual(path.read_bytes(), b"ID3-complete")
+            self.assertEqual(communicate.call_count, 2)
+            for call in communicate.call_args_list:
+                self.assertEqual(call.args, ("масса", "ru-RU-DmitryNeural"))
+                self.assertEqual(call.kwargs, {"rate": "-10%"})
 
     def test_speech_preserves_stress_for_isolated_o(self):
         cache = Path(self.tmp.name) / "audio"

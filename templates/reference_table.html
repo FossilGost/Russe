@@ -1,5 +1,13 @@
 {% from 'pronunciation.html' import pronunciation %}
+{% set show_calendar_forms = course.calendar_forms|length == reference_words|length %}
 <section class="lesson-reference"><h2>Toute la liste, dans l’ordre</h2><p class="tiny">Écoute à ton rythme. Les accents indiquent les syllabes à appuyer.</p>
-<div class="table-scroll"><table><thead><tr><th scope="col">Français / nombre</th><th scope="col">Russe</th><th scope="col">Prononciation</th></tr></thead><tbody>
-{% for word in reference_words %}<tr><th scope="row">{{ word.fr }}</th><td lang="ru" class="reference-russian">{{ word.ru }}</td><td>{{ pronunciation(word.ru, url_for('audio', word_id=word.id), 'Lent') }}</td></tr>{% endfor %}
+<div class="table-scroll"><table><thead><tr><th scope="col">Français / nombre</th><th scope="col">Russe</th>{% if show_calendar_forms %}<th scope="col">Pour dire quand</th>{% endif %}<th scope="col">Prononciation</th></tr></thead><tbody>
+{% for word in reference_words %}
+<tr>
+  <th scope="row">{{ word.fr }}</th>
+  <td lang="ru" class="reference-russian">{{ word.ru }}</td>
+  {% if show_calendar_forms %}<td lang="ru">{{ course.calendar_forms[loop.index0] }}</td>{% endif %}
+  <td>{{ pronunciation(word.ru, url_for('audio', word_id=word.id), 'Lent') }}</td>
+</tr>
+{% endfor %}
 </tbody></table></div></section>

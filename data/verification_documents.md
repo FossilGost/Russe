@@ -73,12 +73,13 @@ les nouvelles entrées (arrêter puis relancer `demarrer.bat`).
 - « Пя́тница » (ID 121) et « март » (ID 61) existaient : ils sont regroupés dans les nouveaux thèmes, sans changer leur identifiant, leur mot ou leur source d’origine. Les 118 autres entrées sont ajoutées à la suite du catalogue, qui atteint 414 entrées.
 - Les nombres composés s’écrivent en deux mots (21 : два́дцать оди́н). Repères particuliers : 40 со́рок, 70 се́мьдесят, 80 во́семьдесят, 90 девяно́сто. Les cours distinguent les cardinaux des ordinaux et les variantes de genre de 1 et 2.
 - Trois cours et listes complètes avec écoute normale et lente. Tous les modes d’exercice, les favoris et les révisions réutilisent ces entrées. Repères visuels locaux : calendrier et dizaines/unités.
+- Les cours des jours et des mois reprennent le vocabulaire de « Дни недели и месяцы.jpg », les activités de « Дни недели Где.jpg » et les exercices ciblés du « Рабочий лист дни, месяцы, БЫТЬ и ИМЕТЬ ». Le cours distingue les formes de base des formes employées avec в ou во. Il signale le déplacement d’accent dans в сре́ду et dans des formes comme в январе́. Les phrases sur l’anniversaire complètent ces fiches.
 
 ## Leçon 3 · Consonnes dures et molles
 
 - Le cours adapte la fiche « Fiche pédagogique - Leçon 3 _ Consonnes dures et molles.pdf ». Il reprend le geste de la langue, les repères d’orthographe, le signe mou, les quatre paires de mots de la page 3 et un exemple d’intonation interrogative.
 - Le tableau de la page 1 omet к. Cette consonne possède une forme dure et une forme molle, comme г et х. Le cours évite cette omission et précise que la règle de la lettre suivante vise les consonnes qui ont les deux formes. Certains emprunts conservent une consonne dure devant е. [Référence Gramota sur les consonnes dures et molles](https://gramota.ru/biblioteka/spravochniki/russkij-yazyk-kratkij-teoreticheskij-kurs-dlya-shkolnikov/tverdye-i-myagkie-soglasnye-zvuki)
-- Les paires audio figurent dans le cours. Le catalogue du carnet conserve ses entrées et ses identifiants.
+- Les quatre paires audio de la fiche sont complétées par лук / люк, у́гол / у́голь, рука́ / ру́ки et les deux groupes de la page 3 Де́ти до́ма et Пя́ть пи́сем. Un exemple distingue le ь de бра́ть, qui indique un т mou, du ь de мышь, qui joue un rôle grammatical. [Référence Gramota sur les fonctions de ь](https://gramota.ru/biblioteka/spravochniki/russkij-yazyk-kratkij-teoreticheskij-kurs-dlya-shkolnikov/funkcii-i-pravopisanie-myagkogo-i-tverdogo-znakov)
 
 ## Mots interrogatifs · Вопросительные слова
 

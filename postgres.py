@@ -6,7 +6,8 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 
 from storage import SCHEMA, initialize, backup_database
-from data.courses import QUESTION_WORDS_COURSE
+from data.courses import (CONSONANTS_COURSE, CONSONANTS_COURSE_V1, DAYS_COURSE,
+                          DAYS_COURSE_V1, MONTHS_COURSE, MONTHS_COURSE_V1, QUESTION_WORDS_COURSE)
 
 
 class Row(tuple):
@@ -101,6 +102,8 @@ def import_sqlite(db, path):
 
 
 def initialize_postgres(db, sqlite_path, seed_content):
+    from psycopg.types.json import Jsonb
+
     # Serialize migration and seeding across concurrent app starts.
     db.execute("SELECT pg_advisory_xact_lock(704890126)")
     schema = SCHEMA.replace(
@@ -117,13 +120,20 @@ def initialize_postgres(db, sqlite_path, seed_content):
         seed_content(db)
         mark_migration(db, "initial-content-v1")
     if not migration_done(db, "course-mots-interrogatifs-v1"):
-        from psycopg.types.json import Jsonb
-
         db.execute("""INSERT INTO courses (slug, position, content)
             SELECT ?, COALESCE(MAX(position), 0) + 1, ? FROM courses
             ON CONFLICT (slug) DO NOTHING""",
                    (QUESTION_WORDS_COURSE["slug"], Jsonb(QUESTION_WORDS_COURSE)))
         mark_migration(db, "course-mots-interrogatifs-v1")
+    if not migration_done(db, "course-consonnes-dures-et-molles-v2"):
+        db.execute("UPDATE courses SET content=? WHERE slug=? AND content=?",
+                   (Jsonb(CONSONANTS_COURSE), CONSONANTS_COURSE["slug"], Jsonb(CONSONANTS_COURSE_V1)))
+        mark_migration(db, "course-consonnes-dures-et-molles-v2")
+    if not migration_done(db, "courses-calendrier-v2"):
+        db.executemany("UPDATE courses SET content=? WHERE slug=? AND content=?",
+                       ((Jsonb(course), course["slug"], Jsonb(previous)) for course, previous in
+                        ((DAYS_COURSE, DAYS_COURSE_V1), (MONTHS_COURSE, MONTHS_COURSE_V1))))
+        mark_migration(db, "courses-calendrier-v2")
     db.execute("INSERT INTO users(id,created) VALUES(1,?) ON CONFLICT (id) DO NOTHING",
                (datetime.now(timezone.utc).isoformat(),))
     db.execute("INSERT INTO settings(id) VALUES(1) ON CONFLICT (id) DO NOTHING")

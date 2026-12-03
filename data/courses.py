@@ -11,6 +11,58 @@ def lesson(slug, title, category, goal, sections, examples, question, answer, ti
                 answer=answer, tip=tip, source=source, listening_pairs=listening_pairs)
 
 
+CONSONANTS_COURSE_V1 = lesson("consonnes-dures-et-molles", "Prononcer les consonnes dures et molles", None,
+       "Repérer ce qui adoucit une consonne et entendre la différence dans de vrais mots.",
+       [("Le geste de la langue",
+         "Pour une consonne molle (palatalisée), soulève le milieu de la langue vers le palais, comme pour amorcer un « i ». Fais ce geste pendant la consonne, sans ajouter de syllabe. Compare на et ня : c’est le н qui change."),
+        ("Lire la lettre qui suit",
+         "Pour une consonne qui a les deux formes, а, э, о, у et ы indiquent généralement la forme dure ; я, е, ё, ю et и indiquent généralement la forme molle. Entraîne-toi en alternant на / ня, до / дё et ту / тю. Dans де́ти, д et т sont tous deux mous. К aussi a les deux formes : dur dans рука́, mou dans ру́ки."),
+        ("Reconnaître le signe mou ь",
+         "Ь n’a pas de son propre. Dans бра́ть, il marque le т mou en fin de mot. Dans письмо́, il indique que с est mou avant м. Compare бра́т et бра́ть : le dernier son suffit à changer le sens."),
+        ("Reconnaître les exceptions",
+         "Ж, ш et ц représentent normalement des consonnes dures ; ч, щ et й des consonnes molles. Ainsi, ш reste dur dans маши́на malgré и. Après une consonne à deux formes, е indique souvent une consonne molle, comme dans де́ти. Dans certains emprunts comme те́ннис, le т reste dur devant е."),
+        ("Mettre le mot interrogatif en relief",
+         "La fiche travaille aussi les questions Кто́ э́то? (Qui est-ce ?) et Где де́ти? (Où sont les enfants ?). Pour imiter le modèle de la fiche, mets en relief кто ou где, puis laisse redescendre la voix.")],
+       [], "Dans бра́т et бра́ть, quel mot se termine par un т mou ?",
+       "Бра́ть (prendre). Le signe ь indique que т est mou. Dans бра́т (le frère), le т final est dur.",
+       "Écoute les deux mots d’une paire lentement, puis à vitesse normale. Répète-les en te concentrant sur la dernière consonne.",
+       source="Fiche pédagogique – Leçon 3 · Consonnes dures et consonnes molles",
+       listening_pairs=(
+           ("Т dur / т mou", (("бра́т", "le frère"), ("бра́ть", "prendre"))),
+           ("Т dur / т mou", (("отве́т", "la réponse"), ("отве́ть", "réponds !"))),
+           ("С dur / с mou", (("ве́с", "le poids"), ("ве́сь", "tout entier"))),
+           ("В final : son [f] dur / son [f] mou", (("гото́в", "prêt"), ("гото́вь", "prépare !"))),
+       ))
+
+
+CONSONANTS_COURSE = dict(
+    CONSONANTS_COURSE_V1,
+    goal="Placer la langue, repérer la consonne à l’écrit et entendre quand sa prononciation change le sens.",
+    sections=[
+        ("Faire le geste de la langue",
+         "Une consonne molle est une consonne palatalisée. Soulève le milieu de la langue vers le palais, comme pour commencer à dire « i », pendant que tu prononces la consonne. Fais un seul geste, sans ajouter de syllabe. Alterne lentement на et ня, puis ту et тю."),
+        ("Regarder la lettre suivante",
+         "Pour une consonne qui existe sous les deux formes, а, э, о, у et ы indiquent généralement la forme dure. Я, е, ё, ю et и indiquent généralement la forme molle. Dans лук (oignon) et люк (trappe), la voyelle entendue est de type « ou » dans les deux mots et la distinction porte sur л. Dans де́ти, д et т sont mous. К se prononce dur dans рука́ et mou dans ру́ки."),
+        ("Repérer le signe mou ь",
+         "Ь se lit avec la consonne qui précède. À la fin de бра́ть, il indique un т mou. Dans письмо́, il marque la douceur de с devant м. Compare aussi у́гол (coin) et у́голь (charbon), où seule la prononciation du л final distingue les mots."),
+        ("Reconnaître les cas particuliers",
+         "Dans les mots courants, ж, ш et ц sont durs, tandis que ч, щ et й sont mous. Le ш de маши́на reste dur devant и. Dans мышь, le ь marque une catégorie grammaticale et le ш reste dur. Certains emprunts s’écartent aussi du repère habituel devant е, comme те́ннис avec un т dur."),
+        ("Garder la consonne molle en parlant",
+         "Lis де́ти, puis Де́ти до́ма. Reprends le même geste sur д et т dans la phrase. Dans Пя́ть пи́сем, écoute le п mou au début des deux mots et le т mou à la fin de пя́ть. Essaie ensuite Где де́ти?, la question de la fiche."),
+    ],
+    question="1. Où entends-tu un л mou, лук ou люк ? 2. Quel son final distingue бра́т de бра́ть ? 3. Le ш de мышь est-il dur ou mou ?",
+    answer="1. Dans люк, ю indique un л mou. 2. Бра́т finit par un т dur, бра́ть par un т mou. 3. Dans мышь, ш reste dur. Le ь sert ici à l’orthographe grammaticale.",
+    tip="Écoute une paire lentement, puis répète-la à vitesse normale. Alterne les deux mots trois fois. Termine en répétant la paire sans regarder le texte.",
+    listening_pairs=CONSONANTS_COURSE_V1["listening_pairs"] + (
+        ("Л dur / л mou devant une voyelle", (("лук", "l’oignon"), ("люк", "la trappe"))),
+        ("Л dur / л mou en fin de mot", (("у́гол", "le coin"), ("у́голь", "le charbon"))),
+        ("К dur / к mou", (("рука́", "la main ou le bras"), ("ру́ки", "les mains ou les bras"))),
+        ("Les consonnes molles dans une phrase", (("Де́ти до́ма.", "Les enfants sont à la maison."),
+                                                 ("Пя́ть пи́сем.", "Cinq lettres."))),
+    ),
+)
+
+
 COURSES = [
     lesson("alphabet", "Lire l’alphabet russe", None,
            "Reconnaître les lettres avant de mémoriser les mots.",
@@ -28,28 +80,7 @@ COURSES = [
            ["вода́", "окно́", "бу́ква"], "Dans вода́, quelle voyelle faut-il appuyer ?",
            "Le а final. Écoute вода́, puis répète sans déplacer l’accent.",
            "Utilise l’écoute lente, puis l’écoute normale avec la même voix. Les accents ne sont pas nécessaires dans les réponses tapées."),
-    lesson("consonnes-dures-et-molles", "Prononcer les consonnes dures et molles", None,
-           "Repérer ce qui adoucit une consonne et entendre la différence dans de vrais mots.",
-           [("Le geste de la langue",
-             "Pour une consonne molle (palatalisée), soulève le milieu de la langue vers le palais, comme pour amorcer un « i ». Fais ce geste pendant la consonne, sans ajouter de syllabe. Compare на et ня : c’est le н qui change."),
-            ("Lire la lettre qui suit",
-             "Pour une consonne qui a les deux formes, а, э, о, у et ы indiquent généralement la forme dure ; я, е, ё, ю et и indiquent généralement la forme molle. Entraîne-toi en alternant на / ня, до / дё et ту / тю. Dans де́ти, д et т sont tous deux mous. К aussi a les deux formes : dur dans рука́, mou dans ру́ки."),
-            ("Reconnaître le signe mou ь",
-             "Ь n’a pas de son propre. Dans бра́ть, il marque le т mou en fin de mot. Dans письмо́, il indique que с est mou avant м. Compare бра́т et бра́ть : le dernier son suffit à changer le sens."),
-            ("Reconnaître les exceptions",
-             "Ж, ш et ц représentent normalement des consonnes dures ; ч, щ et й des consonnes molles. Ainsi, ш reste dur dans маши́на malgré и. Après une consonne à deux formes, е indique souvent une consonne molle, comme dans де́ти. Dans certains emprunts comme те́ннис, le т reste dur devant е."),
-            ("Mettre le mot interrogatif en relief",
-             "La fiche travaille aussi les questions Кто́ э́то? (Qui est-ce ?) et Где де́ти? (Où sont les enfants ?). Pour imiter le modèle de la fiche, mets en relief кто ou где, puis laisse redescendre la voix.")],
-           [], "Dans бра́т et бра́ть, quel mot se termine par un т mou ?",
-           "Бра́ть (prendre). Le signe ь indique que т est mou. Dans бра́т (le frère), le т final est dur.",
-           "Écoute les deux mots d’une paire lentement, puis à vitesse normale. Répète-les en te concentrant sur la dernière consonne.",
-           source="Fiche pédagogique – Leçon 3 · Consonnes dures et consonnes molles",
-           listening_pairs=(
-               ("Т dur / т mou", (("бра́т", "le frère"), ("бра́ть", "prendre"))),
-               ("Т dur / т mou", (("отве́т", "la réponse"), ("отве́ть", "réponds !"))),
-               ("С dur / с mou", (("ве́с", "le poids"), ("ве́сь", "tout entier"))),
-               ("В final : son [f] dur / son [f] mou", (("гото́в", "prêt"), ("гото́вь", "prépare !"))),
-           )),
+    CONSONANTS_COURSE,
     lesson("premiers-mots", "Tes premiers mots", "Premiers mots",
            "Mémoriser les mots utiles pour parler de l’apprentissage.",
            [("Associer un mot à une idée", "Бу́ква désigne une lettre écrite et звук un son entendu. Une lettre et un son ne sont donc pas la même chose. Relie chaque nouveau mot à une image ou à une situation."),
@@ -158,6 +189,83 @@ COURSES = [
            "Joue les deux rôles : salut, question, réponse, au revoir."),
 ]
 
+DAYS_COURSE_V1 = lesson('jours-semaine', 'Les 7 jours de la semaine', 'Les jours de la semaine',
+       'Reconnaître et prononcer les jours du lundi au dimanche.',
+       [('Les jours dans l’ordre', 'Понедельник = lundi ; вторник = mardi ; среда = mercredi ; четверг = jeudi ; пятница = vendredi ; суббота = samedi ; воскресенье = dimanche. Les jours s’écrivent avec une minuscule, sauf en début de phrase.'),
+        ('Dire quel jour on fait quelque chose', 'Pour « lundi » au sens de « pendant ce jour », on dit в понедельник. Pour mercredi et vendredi : в среду, в пятницу ; la forme change. Le carnet donne les noms des jours à leur forme de base.'),
+        ('Écouter les détails', 'Суббота prend deux б. Воскресенье contient un signe mou ь. Écoute chaque jour lentement puis normalement pour retenir sa syllabe accentuée.')],
+       ['понеде́льник', 'среда́', 'пя́тница', 'суббо́та', 'воскресе́нье'],
+       'Quel jour vient après пятница ?', 'Суббота (samedi), puis воскресенье (dimanche).',
+       'Récite les sept jours dans l’ordre, puis retrouve-les sans regarder.')
+
+
+MONTHS_COURSE_V1 = lesson('mois-annee', 'Les 12 mois de l’année', 'Les mois de l’année',
+       'Reconnaître et prononcer les mois de janvier à décembre.',
+       [('Les douze mois', 'Январь = janvier ; февраль = février ; март = mars ; апрель = avril ; май = mai ; июнь = juin ; июль = juillet ; август = août ; сентябрь = septembre ; октябрь = octobre ; ноябрь = novembre ; декабрь = décembre. Comme les jours, les mois s’écrivent avec une minuscule.'),
+        ('Ne pas confondre juin et juillet', 'Июнь désigne juin ; июль désigne juillet. Écoute surtout leur dernière consonne adoucie : нь et ль. L’accent porte sur ю dans les deux mots.'),
+        ('Dire « en » un mois', 'Pour « en janvier », on dit в январе ; pour « en mai », в мае. Ces formes diffèrent de январь et май, les noms de base appris dans ce thème. Les mois et les dates complètes ne se construisent pas exactement de la même façon.')],
+       ['янва́рь', 'март', 'ию́нь', 'ию́ль', 'а́вгуст', 'дека́брь'],
+       'Июль signifie-t-il juin ou juillet ?', 'Июль = juillet. Июнь = juin.',
+       'Apprends les mois par groupes de trois, puis dis ton mois d’anniversaire en russe.')
+
+
+DAYS_COURSE = dict(
+    DAYS_COURSE_V1,
+    goal="Nommer les sept jours et dire quand une activité a lieu.",
+    sections=[
+        ("Nommer le jour",
+         "Како́й сего́дня день неде́ли? (Quel jour de la semaine sommes-nous ?) — Сего́дня среда́. (Aujourd’hui, c’est mercredi.) Utilise la forme de base du tableau pour nommer le jour. En russe, les noms de jours prennent une minuscule sauf en début de phrase."),
+        ("Se repérer avec hier, aujourd’hui et demain",
+         "Вчера́ signifie « hier », сего́дня « aujourd’hui » et за́втра « demain ». Si aujourd’hui c’est mercredi, tu peux dire Вчера́ был вто́рник. (Hier, c’était mardi.) За́втра бу́дет четве́рг. (Demain, ce sera jeudi.)"),
+        ("Dire quand on fait quelque chose",
+         "Pour répondre à Когда́? (Quand ?), mets в ou во devant le jour à l’accusatif. Apprends во вто́рник en bloc. Trois noms changent de terminaison : среда́ → в сре́ду, пя́тница → в пя́тницу, суббо́та → в суббо́ту. L’accent se déplace aussi dans в сре́ду."),
+        ("Parler de sa semaine",
+         "Где мы бы́ли? signifie « Où étions-nous ? ». Tu peux répondre avec un jour et un lieu : Во вто́рник мы бы́ли в па́рке. (Mardi, nous étions au parc.) Pour parler de ta semaine, reprends la structure avec в сре́ду, в пя́тницу ou в воскресе́нье."),
+    ],
+    calendar_forms=("в понеде́льник", "во вто́рник", "в сре́ду", "в четве́рг",
+                    "в пя́тницу", "в суббо́ту", "в воскресе́нье"),
+    question="1. Сего́дня среда́. Quel jour était-ce hier ? Quel jour sera-ce demain ? 2. Complète « … вто́рник ». 3. Traduis « Nous étions au cinéma vendredi. »",
+    answer="1. Вчера́ был вто́рник. За́втра бу́дет четве́рг. 2. Во вто́рник. 3. В пя́тницу мы бы́ли в кино́.",
+    tip="Dis le jour d’aujourd’hui en russe. Ajoute celui d’hier et celui de demain, puis raconte une activité de ta semaine.",
+    source="fiche « Дни недели и месяцы », de la fiche « Дни недели Где » et du « Рабочий лист дни, месяцы, БЫТЬ и ИМЕТЬ »",
+    listening_pairs=(
+        ("Nommer le jour", (("Како́й сего́дня день неде́ли?", "Quel jour de la semaine sommes-nous ?"),
+                            ("Сего́дня среда́.", "Aujourd’hui, c’est mercredi."))),
+        ("В ou во dans une phrase", (("Во вто́рник мы бы́ли в па́рке.", "Mardi, nous étions au parc."),
+                                      ("В сре́ду мы бы́ли в зоопа́рке.", "Mercredi, nous étions au zoo."))),
+        ("Vendredi et samedi", (("В пя́тницу мы бы́ли в кино́.", "Vendredi, nous étions au cinéma."),
+                                 ("В суббо́ту мы бы́ли в гостя́х.", "Samedi, nous étions en visite."))),
+    ),
+)
+
+MONTHS_COURSE = dict(
+    MONTHS_COURSE_V1,
+    goal="Nommer les douze mois, dire « en » un mois et annoncer son anniversaire.",
+    sections=[
+        ("Nommer un mois",
+         "Како́й сейча́с ме́сяц? (Quel mois sommes-nous ?) — Сейча́с апре́ль. (On est en avril.) Dans cette réponse, апре́ль est à la forme de base. Utilise le tableau pour réviser les mois dans l’ordre et écris-les avec une minuscule sauf en début de phrase."),
+        ("Distinguer juin et juillet",
+         "Écoute ию́нь (juin) et ию́ль (juillet). L’accent porte sur ю dans les deux mots. Concentre-toi sur la dernière consonne : н mou pour ию́нь et л mou pour ию́ль."),
+        ("Dire dans quel mois a lieu un événement",
+         "Pour « en » suivi d’un mois, utilise в et la forme du prépositif indiquée dans le tableau. Compare янва́рь (janvier) et в январе́ (en janvier). Dans plusieurs mois, l’accent se déplace sur la dernière syllabe. Pour mai, retiens май → в ма́е."),
+        ("Dire son mois d’anniversaire et donner une date",
+         "Когда́ у тебя́ день рожде́ния? (C’est quand, ton anniversaire ?) — У меня́ день рожде́ния в ма́е. (Mon anniversaire est en mai.) Si tu précises le jour, le mois passe au génitif. Par exemple, У меня́ день рожде́ния пя́того ма́я. (Mon anniversaire est le 5 mai.)"),
+    ],
+    calendar_forms=("в январе́", "в феврале́", "в ма́рте", "в апре́ле", "в ма́е", "в ию́не",
+                    "в ию́ле", "в а́вгусте", "в сентябре́", "в октябре́", "в ноябре́", "в декабре́"),
+    question="1. Quel mois manque dans ию́нь, …, а́вгуст ? 2. Dis « en janvier ». 3. Traduis « Mon anniversaire est en mai. »",
+    answer="1. Ию́ль (juillet). 2. В январе́. 3. У меня́ день рожде́ния в ма́е.",
+    tip="Dis le mois actuel, puis ton mois préféré (Мой люби́мый ме́сяц — …) et ton mois d’anniversaire. Vérifie la forme après в.",
+    source="fiche « Дни недели и месяцы » et du « Рабочий лист дни, месяцы, БЫТЬ и ИМЕТЬ »",
+    listening_pairs=(
+        ("Le mois en cours", (("Како́й сейча́с ме́сяц?", "Quel mois sommes-nous ?"),
+                              ("Сейча́с апре́ль.", "On est en avril."))),
+        ("Juin ou juillet", (("В ию́не.", "En juin."), ("В ию́ле.", "En juillet."))),
+        ("Dire quand tombe son anniversaire", (("У меня́ день рожде́ния в ма́е.", "Mon anniversaire est en mai."),
+                                                ("У меня́ день рожде́ния пя́того ма́я.", "Mon anniversaire est le 5 mai."))),
+    ),
+)
+
 COURSES += [
     lesson('nombres', 'Compter de 0 à 100', 'Les nombres de 0 à 100',
            'Lire, écouter et écrire les 101 nombres, de zéro à cent.',
@@ -169,22 +277,8 @@ COURSES += [
            'Comment écrire 42 : сорок два ou четыре два ?',
            'Сорок два : сорок signifie 40, puis on ajoute два (2).',
            'Apprends 0–10, puis 11–19, puis les dizaines. Assemble ensuite les autres nombres.'),
-    lesson('jours-semaine', 'Les 7 jours de la semaine', 'Les jours de la semaine',
-           'Reconnaître et prononcer les jours du lundi au dimanche.',
-           [('Les jours dans l’ordre', 'Понедельник = lundi ; вторник = mardi ; среда = mercredi ; четверг = jeudi ; пятница = vendredi ; суббота = samedi ; воскресенье = dimanche. Les jours s’écrivent avec une minuscule, sauf en début de phrase.'),
-            ('Dire quel jour on fait quelque chose', 'Pour « lundi » au sens de « pendant ce jour », on dit в понедельник. Pour mercredi et vendredi : в среду, в пятницу ; la forme change. Le carnet donne les noms des jours à leur forme de base.'),
-            ('Écouter les détails', 'Суббота prend deux б. Воскресенье contient un signe mou ь. Écoute chaque jour lentement puis normalement pour retenir sa syllabe accentuée.')],
-           ['понеде́льник', 'среда́', 'пя́тница', 'суббо́та', 'воскресе́нье'],
-           'Quel jour vient après пятница ?', 'Суббота (samedi), puis воскресенье (dimanche).',
-           'Récite les sept jours dans l’ordre, puis retrouve-les sans regarder.'),
-    lesson('mois-annee', 'Les 12 mois de l’année', 'Les mois de l’année',
-           'Reconnaître et prononcer les mois de janvier à décembre.',
-           [('Les douze mois', 'Январь = janvier ; февраль = février ; март = mars ; апрель = avril ; май = mai ; июнь = juin ; июль = juillet ; август = août ; сентябрь = septembre ; октябрь = octobre ; ноябрь = novembre ; декабрь = décembre. Comme les jours, les mois s’écrivent avec une minuscule.'),
-            ('Ne pas confondre juin et juillet', 'Июнь désigne juin ; июль désigne juillet. Écoute surtout leur dernière consonne adoucie : нь et ль. L’accent porte sur ю dans les deux mots.'),
-            ('Dire « en » un mois', 'Pour « en janvier », on dit в январе ; pour « en mai », в мае. Ces formes diffèrent de январь et май, les noms de base appris dans ce thème. Les mois et les dates complètes ne se construisent pas exactement de la même façon.')],
-           ['янва́рь', 'март', 'ию́нь', 'ию́ль', 'а́вгуст', 'дека́брь'],
-           'Июль signifie-t-il juin ou juillet ?', 'Июль = juillet. Июнь = juin.',
-           'Apprends les mois par groupes de trois, puis dis ton mois d’anniversaire en russe.'),
+    DAYS_COURSE,
+    MONTHS_COURSE,
 ]
 
 QUESTION_WORDS_COURSE = lesson(

@@ -50,13 +50,20 @@ def generate_audio(text: str, voice: str, rate: str, cache: Path) -> Path:
     temporary = None
     try:
         import edge_tts
+        from edge_tts.exceptions import IncompleteAudio
+
         fd, temporary_name = tempfile.mkstemp(suffix=".mp3", dir=cache)
         os.close(fd)
         temporary = Path(temporary_name)
-        async def synthesize():
-            await asyncio.wait_for(edge_tts.Communicate(text, speaker, rate=speed).save(str(temporary)), timeout=18)
 
-        asyncio.run(synthesize())
+        async def synthesize():
+            try:
+                await edge_tts.Communicate(text, speaker, rate=speed).save(str(temporary))
+            except IncompleteAudio:
+                # The first response ended partway through. Rewrite it rather than caching a cut-off word.
+                await edge_tts.Communicate(text, speaker, rate=speed).save(str(temporary))
+
+        asyncio.run(asyncio.wait_for(synthesize(), timeout=18))
         if not temporary.stat().st_size:
             raise RuntimeError("Empty speech response")
         os.replace(temporary, destination)

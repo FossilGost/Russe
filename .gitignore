@@ -10,3 +10,10 @@ instance/
 backups/
 /coolify_key
 /coolify_key.pub
+/test/
+/tests/
+/URLS-SLOVO.txt
+/.pytest_cache/
+/.coverage
+/.coverage.*
+/htmlcov/

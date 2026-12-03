@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 from flask import Flask, Response, abort, flash, g, redirect, render_template, request, send_file, session, url_for
 
-from speech import generate_audio, generate_offline_audio
+from speech import AudioBusy, generate_audio, generate_offline_audio
 from data.book_lessons import book_answers, load_book_lessons, normalize_book_answer
 from data.catalog import read_book_lessons, read_courses, read_vocabulary, seed_catalog
 from data.courses import COURSES
@@ -834,6 +834,8 @@ def create_app(test_config=None):
             abort(400)
         try:
             path = generate_audio(text, voice, rate, Path(app.config.get("AUDIO_CACHE", instance / "audio")))
+        except AudioBusy:
+            return {"error": "La voix prépare déjà un enregistrement."}, 503, {"Retry-After": "1"}
         except Exception as error:
             app.logger.warning("Russian online speech unavailable (%s).", type(error).__name__)
             if request.args.get("fallback") == "offline":

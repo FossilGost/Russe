@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from app import BY_ID, COURSES, ROOT, create_app
 from data.book_lessons import load_book_lessons
+from data.courses import CONSONANTS_COURSE_V1
 
 PASSWORD = "Une longue phrase secrete 123"
 DSN = os.environ.get("SLOVO_TEST_POSTGRES_DSN")
@@ -126,6 +127,27 @@ class PostgresTests(unittest.TestCase):
         courses = self.db.execute("""SELECT slug, position FROM courses
             WHERE slug IN ('questions', 'mots-interrogatifs') ORDER BY position""").fetchall()
         self.assertEqual(courses, [("questions", 100), ("mots-interrogatifs", 101)])
+
+    def test_consonants_course_upgrade_keeps_custom_content(self):
+        from psycopg.types.json import Jsonb
+
+        slug = CONSONANTS_COURSE_V1["slug"]
+        migration = "course-consonnes-dures-et-molles-v2"
+        self.config["POSTGRES_DSN"] = self.dsn
+        create_app(self.config)
+
+        for customized in (False, True):
+            previous = CONSONANTS_COURSE_V1.copy()
+            if customized:
+                previous["title"] = "Mon cours personnalisé"
+            self.db.execute("UPDATE courses SET content=%s WHERE slug=%s", (Jsonb(previous), slug))
+            self.db.execute("DELETE FROM slovo_migrations WHERE name=%s", (migration,))
+            create_app(self.config)
+            current = self.db.execute("SELECT content FROM courses WHERE slug=%s", (slug,)).fetchone()[0]
+            if customized:
+                self.assertEqual(current, json.loads(json.dumps(previous)))
+            else:
+                self.assertEqual(len(current["listening_pairs"]), 8)
 
     def test_legacy_database_is_upgraded_in_a_snapshot(self):
         with closing(sqlite3.connect(self.sqlite_path)) as db:

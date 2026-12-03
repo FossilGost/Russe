@@ -5,8 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../static/speech.js'), 'utf8');
 
-function setup({ voice = 'svetlana', failure = false, delayed = false, volume = 1, listening = false, text = 'ко́фе', offline = false } = {}) {
-  const events = {}, fetches = [], players = [], spoken = [], revoked = [], status = { textContent: '' };
+function setup({ voice = 'svetlana', failure = false, delayed = false, volume = 1, listening = false, text = 'ко́фе', offline = false, practice = false, busy = false } = {}) {
+  const events = {}, fetches = [], players = [], spoken = [], revoked = [], timeouts = [], status = { textContent: '' };
   let release;
   const gate = delayed ? new Promise(resolve => { release = resolve; }) : Promise.resolve();
   const buttons = ['normal', 'slow'].map(rate => ({
@@ -15,10 +15,11 @@ function setup({ voice = 'svetlana', failure = false, delayed = false, volume = 
   }));
   const voices = [{ lang: 'ru-RU', name: 'Russian voice A', voiceURI: 'A' }];
   const lessonStatus = { textContent: '' };
-  if (offline) {
+  if (offline || practice) {
+    const actions = { querySelector: () => lessonStatus };
     buttons.forEach(button => {
-      button.dataset.speechFallback = 'offline';
-      button.closest = selector => selector === '.speech-actions' ? { querySelector: () => lessonStatus } : true;
+      button.dataset.speechFallback = practice ? 'practice' : 'offline';
+      button.closest = selector => selector === '.speech-actions' ? actions : true;
     });
   }
   if (listening) {
@@ -46,12 +47,21 @@ function setup({ voice = 'svetlana', failure = false, delayed = false, volume = 
     },
     URL: TestURL, location: { origin: 'http://localhost' }, Audio, AbortController,
     SpeechSynthesisUtterance: function(text) { this.text = text; },
-    setTimeout: () => 1, clearTimeout() {},
-    fetch: async url => { fetches.push(url); await gate; return { ok: !failure,
-      headers: { get: () => offline ? 'offline' : null },
-      blob: async () => ({}), json: async () => ({text:'ко́фе'}) }; },
+    setTimeout: (callback, delay) => { timeouts.push(delay); if (delay === 1000) Promise.resolve().then(callback); return 1; },
+    clearTimeout() {},
+    fetch: async url => {
+      fetches.push(url);
+      await gate;
+      const saturated = busy && fetches.length === 1;
+      const failed = saturated || (failure && !url.startsWith('/listening/'));
+      return {
+        ok: !failed, status: failed ? 503 : 200,
+        headers: { get: name => ({'Retry-After': saturated ? '1' : null, 'X-Slovo-Audio-Voice': offline ? 'offline' : null, 'Content-Type': 'audio/mpeg'})[name] },
+        blob: async () => ({}), json: async () => ({text:'ко́фе'}),
+      };
+    },
   });
-  return { buttons, fetches, players, spoken, status, lessonStatus, voices, release, revoked,
+  return { buttons, fetches, players, spoken, status, lessonStatus, voices, release, revoked, timeouts,
     visit: index => { buttons.forEach(button => { button.dataset.audioUrl='/audio/'+index; }); events['slovo:question'](); },
     setVolume: value => { volume = value; events['slovo:volume'](); },
     click: index => events.click({ target: { closest: () => buttons[index] } }) };
@@ -63,6 +73,7 @@ module.exports = async function run() {
   await flush();
   assert.equal(ready.fetches.length, 1, 'both speeds preload a single recording');
   assert.equal(new URL(ready.fetches[0]).searchParams.get('rate'), 'normal');
+  assert.ok(ready.timeouts[0] > 23000, 'the request survives the server generation and fallback deadlines');
   ready.click(0);
   assert.equal(ready.players[0].plays.length, 1, 'ready audio starts during the click handler');
   ready.click(1);
@@ -93,6 +104,20 @@ module.exports = async function run() {
   assert.equal(fallback.players[0].plays[1].rate, 0.72);
   fallback.players[0].onended();
   assert.match(fallback.lessonStatus.textContent, /voix russe de secours/);
+
+  const busy = setup({ busy: true });
+  busy.click(0); await flush();
+  assert.equal(busy.fetches.length, 2, 'server capacity errors are retried once');
+  assert.equal(busy.fetches[0], busy.fetches[1], 'the retry preserves the selected voice');
+  assert.equal(busy.players[0].plays.length, 1);
+
+  const practiceFallback = setup({ practice: true, failure: true, listening: true });
+  await flush();
+  assert.match(practiceFallback.lessonStatus.textContent, /navigateur en secours/);
+  assert.equal(practiceFallback.spoken[0].text, 'кофе');
+  practiceFallback.click(1); await flush();
+  assert.equal(practiceFallback.spoken[1].voice, practiceFallback.spoken[0].voice);
+  assert.equal(practiceFallback.fetches.filter(url => url.includes('/audio/')).length, 1);
 
   const browser = setup({ voice: 'browser' });
   browser.click(0); await flush();
