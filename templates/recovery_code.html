@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Code de récupération{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  {% if code %}
+  <section class="panel settings-form auth-form">
+    <h1>Ton code de récupération</h1>
+    <p>Copie ce code dans un endroit sûr. Il s’affiche une seule fois et sert à réinitialiser ton mot de passe.</p>
+    <label for="new-recovery-code">Code à conserver</label>
+    <input id="new-recovery-code" type="text" value="{{ code }}" readonly spellcheck="false" autocomplete="off">
+    <a class="text-button" href="{{ url_for('preferences', _anchor='account-password') }}">Retour aux préférences</a>
+  </section>
+  {% else %}
+  <form class="panel settings-form auth-form" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <h1>{{ 'Remplacer' if account.recovery_code_hash else 'Créer' }} mon code de récupération</h1>
+    <p>Confirme ton mot de passe pour obtenir un code à usage unique.{% if account.recovery_code_hash %} Celui-ci remplacera ton code actuel.{% endif %}</p>
+    {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+    <label for="current-password">Mot de passe actuel</label>
+    <input id="current-password" type="password" name="current_password" autocomplete="current-password" maxlength="128" required>
+    <button class="button primary">Générer le code</button>
+    <a class="text-button" href="{{ url_for('preferences', _anchor='account-password') }}">Retour aux préférences</a>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

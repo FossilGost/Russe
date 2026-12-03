@@ -1,8 +1,10 @@
 import json
+import re
 import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
+from hashlib import sha256
 from pathlib import Path
 
 from app import BY_ID, create_app
@@ -109,12 +111,15 @@ class AccountTests(unittest.TestCase):
         self.register(self.a, "alice")
         self.post(self.b, "/login", username="alice", password=PASSWORD)
         self.assertEqual(self.b.get("/export").status_code, 200)
+        self.post(self.a, "/account/recovery-code", current_password=PASSWORD)
         new_password = "Une nouvelle phrase secrete 456"
         self.post(self.a, "/account/password", current_password="wrong", password=new_password, confirmation=new_password)
         self.assertEqual(self.b.get("/export").status_code, 200)
         self.post(self.a, "/account/password", current_password=PASSWORD, password=new_password, confirmation=new_password)
         self.assertEqual(self.b.get("/export").status_code, 302)
         self.assertEqual(self.a.get("/export").status_code, 200)
+        with closing(sqlite3.connect(self.path)) as db:
+            self.assertIsNone(db.execute("SELECT recovery_code_hash FROM users WHERE username='alice'").fetchone()[0])
         cookie = self.a.get_cookie("session").value
         self.post(self.a, "/logout")
         self.a.set_cookie("session", cookie)
@@ -125,6 +130,42 @@ class AccountTests(unittest.TestCase):
         result = self.app.test_cli_runner().invoke(args=["reset-password", "alice"], input=PASSWORD + "\n" + PASSWORD + "\n")
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertEqual(self.a.get("/export").status_code, 302)
+
+    def test_password_recovery_is_single_use_and_preserves_account_data(self):
+        create = "/account/recovery-code"
+        forgot = "/forgot-password"
+        self.assertEqual(self.b.get(create).status_code, 302)
+        self.assertIn(f'href="{forgot}"', self.b.get("/login").get_data(as_text=True))
+        self.assertEqual(self.b.post(forgot).status_code, 400)
+        self.register(self.a, "alice")
+        self.post(self.a, "/favorite/1")
+        rejected = self.post(self.a, create, current_password="incorrect")
+        self.assertIn("Le mot de passe actuel est incorrect.", rejected.get_data(as_text=True))
+        issued = self.post(self.a, create, current_password=PASSWORD)
+        code = re.search(r'id="new-recovery-code" type="text" value="([a-f0-9]{32})"',
+                         issued.get_data(as_text=True))[1]
+        self.assertEqual(issued.headers["Cache-Control"], "no-store")
+        self.assertNotIn(code, self.a.get(create).get_data(as_text=True))
+        with closing(sqlite3.connect(self.path)) as db:
+            stored = db.execute("SELECT recovery_code_hash FROM users WHERE username='alice'").fetchone()[0]
+            self.assertEqual(stored, sha256(code.encode()).hexdigest())
+
+        password = "Une nouvelle phrase secrete 456"
+        fields = dict(username="alice", password=password, confirmation=password)
+        invalid = self.post(self.b, forgot, recovery_code="0" * 32, **fields)
+        unknown = self.post(self.b, forgot, recovery_code=code, **{**fields, "username": "absent"})
+        self.assertIn("Identifiant ou code de récupération incorrect.", invalid.get_data(as_text=True))
+        self.assertIn("Identifiant ou code de récupération incorrect.", unknown.get_data(as_text=True))
+
+        recovered = self.post(self.b, forgot, recovery_code=code, **fields)
+        self.assertEqual(recovered.status_code, 302)
+        self.assertTrue(recovered.location.endswith("/login"))
+        self.assertEqual(self.a.get("/export").status_code, 302)
+        reused = self.post(self.b, forgot, recovery_code=code, **fields)
+        self.assertIn("Identifiant ou code de récupération incorrect.", reused.get_data(as_text=True))
+        self.assertEqual(self.post(self.b, "/login", username="alice", password=PASSWORD).status_code, 200)
+        self.assertEqual(self.post(self.b, "/login", username="alice", password=password).status_code, 302)
+        self.assertEqual(self.export(self.b)["words"][0]["favorite"], 1)
 
     def test_csrf_rotates_and_protects_account_and_interface_actions(self):
         old_token = self.token(self.a)

@@ -79,3 +79,9 @@ les nouvelles entrées (arrêter puis relancer `demarrer.bat`).
 - Le cours adapte la fiche « Fiche pédagogique - Leçon 3 _ Consonnes dures et molles.pdf ». Il reprend le geste de la langue, les repères d’orthographe, le signe mou, les quatre paires de mots de la page 3 et un exemple d’intonation interrogative.
 - Le tableau de la page 1 omet к. Cette consonne possède une forme dure et une forme molle, comme г et х. Le cours évite cette omission et précise que la règle de la lettre suivante vise les consonnes qui ont les deux formes. Certains emprunts conservent une consonne dure devant е. [Référence Gramota sur les consonnes dures et molles](https://gramota.ru/biblioteka/spravochniki/russkij-yazyk-kratkij-teoreticheskij-kurs-dlya-shkolnikov/tverdye-i-myagkie-soglasnye-zvuki)
 - Les paires audio figurent dans le cours. Le catalogue du carnet conserve ses entrées et ses identifiants.
+
+## Mots interrogatifs · Вопросительные слова
+
+- Les images « Вопросительные слова 2.jpg » et « Вопросительные слова 3.jpg » présentent les mêmes formes principales. La troisième ajoute les traductions françaises. La fiche « Вопросительные слова 4.jpg » présente aussi что, как et зачем. « Дни недели Где.jpg » fournit l’exemple Где мы бы́ли? — В понеде́льник — в шко́ле.
+- Le cours explique la différence entre кака́я et каку́ю par la fonction de су́мка dans deux questions. Il écrit на чём avec ё pour guider la lecture et montre que во что peut se traduire par « à quoi » avec игра́ть, selon le contexte.
+- Отку́да, les phrases d’application et l’exercice de révision complètent les fiches. Les images du dossier de sources restent intactes.

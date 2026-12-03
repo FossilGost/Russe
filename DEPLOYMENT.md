@@ -97,7 +97,9 @@ docker compose exec backup sh /usr/local/bin/postgres-backup --once
 
 Pour vérifier une restauration, charge une archive dans une **base de test vide** avec `pg_restore --exit-on-error --no-owner --no-acl --dbname=slovo_test sauvegarde.dump`, avec les droits de son propriétaire. En cas de restauration en production, arrête l’application et conserve une sauvegarde de l’état actuel avant de pointer Slovo vers la base restaurée. Pour une installation locale en SQLite, `python scripts/backup.py backups` reste disponible.
 
-Mot de passe oublié : pas d’envoi d’e-mail configuré. Le responsable vérifie l’identité de la personne, puis exécute :
+Dans **Préférences → Changer mon mot de passe**, l’utilisateur peut modifier son mot de passe et créer un code de récupération. Le code s’affiche une seule fois. La page **Mot de passe oublié ?** permet de le saisir avec son identifiant et son nouveau mot de passe. Une réinitialisation consomme le code et déconnecte les sessions du compte. Un changement de mot de passe annule aussi le code existant.
+
+Si l’utilisateur a perdu son mot de passe et son code, le responsable vérifie son identité avant de réinitialiser son accès avec cette commande :
 
 ```sh
 docker compose exec app python -m flask --app wsgi:app reset-password monidentifiant

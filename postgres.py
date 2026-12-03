@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 
 from storage import SCHEMA, initialize, backup_database
+from data.courses import QUESTION_WORDS_COURSE
 
 
 class Row(tuple):
@@ -108,12 +109,21 @@ def initialize_postgres(db, sqlite_path, seed_content):
     for statement in (schema + CONTENT_SCHEMA).split(";"):
         if statement.strip():
             db.execute(statement)
+    db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS recovery_code_hash TEXT")
     if sqlite_path and sqlite_path.is_file() and not migration_done(db, "sqlite-import-v1"):
         import_sqlite(db, sqlite_path)
         mark_migration(db, "sqlite-import-v1")
     if not migration_done(db, "initial-content-v1"):
         seed_content(db)
         mark_migration(db, "initial-content-v1")
+    if not migration_done(db, "course-mots-interrogatifs-v1"):
+        from psycopg.types.json import Jsonb
+
+        db.execute("""INSERT INTO courses (slug, position, content)
+            SELECT ?, COALESCE(MAX(position), 0) + 1, ? FROM courses
+            ON CONFLICT (slug) DO NOTHING""",
+                   (QUESTION_WORDS_COURSE["slug"], Jsonb(QUESTION_WORDS_COURSE)))
+        mark_migration(db, "course-mots-interrogatifs-v1")
     db.execute("INSERT INTO users(id,created) VALUES(1,?) ON CONFLICT (id) DO NOTHING",
                (datetime.now(timezone.utc).isoformat(),))
     db.execute("INSERT INTO settings(id) VALUES(1) ON CONFLICT (id) DO NOTHING")

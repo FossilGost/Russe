@@ -12,8 +12,9 @@
     <label for="password">Mot de passe</label><input id="password" type="password" name="password" autocomplete="{{ 'new-password' if registering else 'current-password' }}" {% if registering %}minlength="15"{% endif %} maxlength="128" required>
     {% if registering %}<p class="tiny">15 caractères minimum. Une phrase de plusieurs mots est facile à retenir.</p><label for="confirmation">Confirmer le mot de passe</label><input id="confirmation" type="password" name="confirmation" autocomplete="new-password" minlength="15" maxlength="128" required>{% endif %}
     <button class="button primary">{{ 'Créer mon compte' if registering else 'Me connecter' }} →</button>
+    {% if not registering %}<a class="text-button" href="{{ url_for('forgot_password') }}">Mot de passe oublié ?</a>{% endif %}
     {% if registering %}<a class="text-button" href="{{ url_for('login') }}">J’ai déjà un compte →</a>{% elif allow_registration %}<a class="text-button" href="{{ url_for('register') }}">Créer un compte →</a>{% endif %}
   </form>
-  <p class="tiny">Tes réponses et tes réglages sont enregistrés automatiquement sur le serveur. En cas de mot de passe oublié, contacte le responsable du site pour rétablir ton accès.</p>
+  <p class="tiny">Tes réponses et tes réglages sont enregistrés automatiquement sur le serveur.</p>
 </div>
 {% endblock %}

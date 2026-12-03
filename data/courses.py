@@ -1,6 +1,6 @@
 """Short French lessons explaining the themes already available in Slovo.
 
-Lessons can use catalog vocabulary or paired listening examples from a course sheet.
+Lessons can use catalog vocabulary or paired listening examples.
 """
 
 
@@ -186,3 +186,66 @@ COURSES += [
            'Июль signifie-t-il juin ou juillet ?', 'Июль = juillet. Июнь = juin.',
            'Apprends les mois par groupes de trois, puis dis ton mois d’anniversaire en russe.'),
 ]
+
+QUESTION_WORDS_COURSE = lesson(
+    "mots-interrogatifs", "Les mots interrogatifs en russe", "Questions",
+    "Choisir le bon mot pour demander un lieu, une direction, une origine ou une autre information.",
+    [
+        ("Где, куда́, отку́да — lieu, destination, origine",
+         "Где? demande où quelqu’un se trouve ou où se déroule une action. Где ты гуля́ешь? — В па́рке. (Où te promènes-tu ? — Dans le parc.) "
+         "Куда́? demande où l’on va. Куда́ ты идёшь? — Домо́й. (Où vas-tu ? — À la maison.) "
+         "Отку́да? demande d’où l’on vient. Отку́да ты е́дешь? — Из шко́лы. (D’où viens-tu ? — De l’école.) "
+         "Pour parler d’un lieu au passé, la fiche sur les jours donne Где мы бы́ли? — В понеде́льник в шко́ле. (Où étions-nous ? — Lundi, à l’école.)"),
+        ("Кто et что — qui et quoi",
+         "Кто? sert à identifier une personne ou un animal. Кто э́то? — Э́то А́нна. (Qui est-ce ? — C’est Anna.) "
+         "Что? sert notamment à demander ce qu’est une chose ou quelle action on fait. Что ты де́лаешь? (Qu’est-ce que tu fais ?)"),
+        ("Когда́, как, ско́лько — quand, comment, combien",
+         "Когда́ уро́к? demande quand a lieu le cours. Как ты гото́вишь суп? demande comment tu prépares la soupe. "
+         "Ско́лько сто́ит биле́т? demande combien coûte le billet."),
+        ("Почему́ et заче́м — cause et but",
+         "Почему́? demande la raison. Почему́ ты до́ма? — Я боле́ю. (Pourquoi es-tu à la maison ? — Je suis malade.) "
+         "Заче́м? demande dans quel but. Заче́м ты идёшь в магази́н? — За хле́бом. (Pourquoi vas-tu au magasin ? — Pour acheter du pain.)"),
+        ("Како́й et чей — quel et à qui",
+         "Како́й чай ты хо́чешь? (Quel thé veux-tu ?) Како́й s’accorde avec le nom : како́й чай, кака́я кни́га, како́е окно́, каки́е кни́ги. "
+         "Compare Кака́я су́мка тебе́ нра́вится? (Quel sac te plaît ?) et Каку́ю су́мку ты хо́чешь? (Quel sac veux-tu ?) "
+         "Су́мка est féminin. Dans la deuxième question, le sac est le complément direct de « vouloir » : кака́я су́мка devient каку́ю су́мку à l’accusatif. "
+         "Чей э́то телефо́н? (À qui est ce téléphone ?) Чей s’accorde avec la chose possédée : чей телефо́н, чья кни́га, чьё окно́, чьи ключи́."),
+        ("О ком et о чём — de qui et de quoi",
+         "О ком ты говори́шь? — О сестре́. (De qui parles-tu ? — De ma sœur.) "
+         "О чём ты говори́шь? — О рабо́те. (De quoi parles-tu ? — Du travail.) Après о, кто devient ком pour une personne et что devient чём pour un sujet."),
+        ("Во что et на чём — la question dépend de l’expression",
+         "Во что вы игра́ете? — В футбо́л. (À quoi jouez-vous ? — Au foot.) Avec jouer à un jeu ou à un sport, retiens игра́ть в + accusatif. "
+         "На чём стои́т ча́шка? — На столе́. (Sur quoi est posée la tasse ? — Sur la table.) "
+         "На чём peut aussi demander un moyen de transport : На чём ты е́дешь? (Par quel moyen te déplaces-tu ?)"),
+    ],
+    [],
+    "Complète les questions. 1. … ты? — Я до́ма. 2. … ты идёшь? — Домо́й. 3. … ты е́дешь? — Из шко́лы. "
+    "4. … су́мку ты хо́чешь? 5. … ты говори́шь? — О сестре́.",
+    "1. Где pour le lieu. 2. Куда́ pour la destination. 3. Отку́да pour le point de départ. "
+    "4. Каку́ю accompagne су́мку, féminin à l’accusatif. 5. О ком demande de quelle personne on parle.",
+    "Écoute les phrases, puis réponds à voix haute. Pour dire « à la maison », retiens Где? — До́ма et Куда́? — Домо́й.",
+    source="fiche « Вопросительные слова 3 » (avec « Вопросительные слова 2 », « Вопросительные слова 4 » et « Дни недели Где » en complément)",
+    listening_pairs=(
+        ("Lieu et destination", (("Где ты гуля́ешь?", "Où te promènes-tu ?"),
+                                 ("Куда́ ты идёшь?", "Où vas-tu ?"))),
+        ("Origine et identité", (("Отку́да ты е́дешь?", "D’où viens-tu ?"),
+                                 ("Кто э́то?", "Qui est-ce ?"))),
+        ("Action et manière", (("Что ты де́лаешь?", "Qu’est-ce que tu fais ?"),
+                               ("Как ты гото́вишь суп?", "Comment prépares-tu la soupe ?"))),
+        ("Moment et prix", (("Когда́ уро́к?", "Quand a lieu le cours ?"),
+                            ("Ско́лько сто́ит биле́т?", "Combien coûte le billet ?"))),
+        ("Cause et but", (("Почему́ ты до́ма?", "Pourquoi es-tu à la maison ?"),
+                          ("Заче́м ты идёшь в магази́н?", "Dans quel but vas-tu au magasin ?"))),
+        ("Choix et possession", (("Како́й чай ты хо́чешь?", "Quel thé veux-tu ?"),
+                                 ("Чей э́то телефо́н?", "À qui est ce téléphone ?"))),
+        ("Кака́я ou каку́ю", (("Кака́я су́мка тебе́ нра́вится?", "Quel sac te plaît ?"),
+                             ("Каку́ю су́мку ты хо́чешь?", "Quel sac veux-tu ?"))),
+        ("De qui ou de quoi", (("О ком ты говори́шь?", "De qui parles-tu ?"),
+                               ("О чём ты говори́шь?", "De quoi parles-tu ?"))),
+        ("Jeu et position", (("Во что вы игра́ете?", "À quoi jouez-vous ?"),
+                             ("На чём стои́т ча́шка?", "Sur quoi est posée la tasse ?"))),
+        ("Dire où l’on était", (("Где мы бы́ли?", "Où étions-nous ?"),
+                               ("В понеде́льник — в шко́ле.", "Lundi, à l’école."))),
+    ),
+)
+COURSES.append(QUESTION_WORDS_COURSE)

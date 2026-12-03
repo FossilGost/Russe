@@ -9,7 +9,7 @@ from security import create_private_file
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
  id INTEGER PRIMARY KEY, username TEXT UNIQUE, password_hash TEXT,
- auth_version INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL);
+ auth_version INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL, recovery_code_hash TEXT);
 CREATE TABLE IF NOT EXISTS settings (
  id INTEGER PRIMARY KEY REFERENCES users(id), name TEXT DEFAULT 'Explorateur',
  goal INTEGER DEFAULT 50, length INTEGER DEFAULT 10, strict INTEGER DEFAULT 0,
@@ -76,6 +76,9 @@ def initialize(connection, path):
         for statement in SCHEMA.split(";"):
             if statement.strip():
                 connection.execute(statement)
+        user_columns = {row[1] for row in connection.execute("PRAGMA table_info(users)")}
+        if "recovery_code_hash" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN recovery_code_hash TEXT")
         settings_columns = {row[1] for row in connection.execute("PRAGMA table_info(settings)")}
         if "accent_color" not in settings_columns:
             connection.execute("ALTER TABLE settings ADD COLUMN accent_color TEXT NOT NULL DEFAULT 'blue'")

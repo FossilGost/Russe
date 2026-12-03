@@ -114,6 +114,19 @@ class PostgresTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT ru FROM vocabulary WHERE id=10000").fetchone()[0], "фоне́тик")
         self.assertEqual(app.test_client().get("/health").status_code, 200)
 
+    def test_question_words_course_is_added_to_existing_catalog_once(self):
+        self.config["POSTGRES_DSN"] = self.dsn
+        create_app(self.config)
+        self.db.execute("DELETE FROM courses WHERE slug='mots-interrogatifs'")
+        self.db.execute("DELETE FROM slovo_migrations WHERE name='course-mots-interrogatifs-v1'")
+        self.db.execute("UPDATE courses SET position=100 WHERE slug='questions'")
+
+        create_app(self.config)
+        create_app(self.config)
+        courses = self.db.execute("""SELECT slug, position FROM courses
+            WHERE slug IN ('questions', 'mots-interrogatifs') ORDER BY position""").fetchall()
+        self.assertEqual(courses, [("questions", 100), ("mots-interrogatifs", 101)])
+
     def test_legacy_database_is_upgraded_in_a_snapshot(self):
         with closing(sqlite3.connect(self.sqlite_path)) as db:
             db.executescript("""CREATE TABLE settings (id INTEGER PRIMARY KEY, name TEXT);

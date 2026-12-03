@@ -4,6 +4,7 @@ import secrets
 import sqlite3
 import time
 from datetime import datetime, timezone
+from hashlib import sha256
 
 import click
 from flask import abort, flash, g, redirect, render_template, request, session, url_for
@@ -11,6 +12,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from security import PASSWORD_METHOD, MIN_PASSWORD_LENGTH, password_slot, rate_limit
 
 USERNAME = re.compile(r"[a-z0-9][a-z0-9_.-]{2,39}\Z")
+RECOVERY_CODE = re.compile(r"[a-f0-9]{32}\Z")
 
 
 def valid_credentials(username, password):
@@ -34,6 +36,13 @@ def install_accounts(app, db, use_postgres=False):
     def throttle(scope, identity, limit, seconds):
         rate_limit(db(), app.secret_key, scope, identity, limit, seconds)
 
+    def current_password_matches():
+        throttle("password-user", g.user["id"], 10, 900)
+        throttle("password-global", "all", 120, 60)
+        current = request.form.get("current_password", "")
+        with password_slot():
+            return len(current) <= 128 and check_password_hash(g.user["password_hash"], current)
+
     @app.before_request
     def identify():
         g.user = None
@@ -53,7 +62,7 @@ def install_accounts(app, db, use_postgres=False):
         session.setdefault("csrf", secrets.token_hex(24))
         if request.endpoint is None:
             return
-        if request.endpoint not in ("login", "register", "static", "health") and not g.user:
+        if request.endpoint not in ("login", "register", "forgot_password", "static", "health") and not g.user:
             if request.headers.get("X-Slovo-Transition") == "1" or request.endpoint in ("check_answer", "save_interface"):
                 return {"error": "Connexion requise. Recharge la page pour te reconnecter."}, 401
             return redirect(url_for("login"))
@@ -127,29 +136,80 @@ def install_accounts(app, db, use_postgres=False):
 
     @app.post("/account/password")
     def change_password():
-        throttle("password-user", g.user["id"], 10, 900)
-        current = request.form.get("current_password", "")
         password = request.form.get("password", "")
-        throttle("password-global", "all", 120, 60)
-        with password_slot():
-            correct = len(current) <= 128 and check_password_hash(g.user["password_hash"], current)
-        if not correct:
+        if not current_password_matches():
             flash("Le mot de passe actuel est incorrect.")
         elif not MIN_PASSWORD_LENGTH <= len(password) <= 128 or password != request.form.get("confirmation"):
             flash("Choisis un mot de passe de 15 à 128 caractères et confirme-le à l’identique.")
         else:
             with password_slot():
                 hashed = generate_password_hash(password, method=PASSWORD_METHOD)
-            changed = db().execute("UPDATE users SET password_hash=?,auth_version=auth_version+1 WHERE id=? AND auth_version=?",
-                                   (hashed, g.user["id"], g.user["auth_version"]))
-            if not changed.rowcount:
+            user = db().execute("""UPDATE users
+                SET password_hash=?,auth_version=auth_version+1,recovery_code_hash=NULL
+                WHERE id=? AND auth_version=? RETURNING *""",
+                                (hashed, g.user["id"], g.user["auth_version"])).fetchone()
+            if not user:
                 db().rollback()
                 session.clear()
                 return redirect(url_for("login"))
             db().commit()
-            sign_in(db().execute("SELECT * FROM users WHERE id=?", (g.user["id"],)).fetchone())
+            sign_in(user)
             flash("Mot de passe modifié. Les autres sessions ont été déconnectées.")
         return redirect(url_for("preferences"))
+
+    @app.route("/account/recovery-code", methods=["GET", "POST"])
+    def create_recovery_code():
+        if request.method == "GET":
+            return render_template("recovery_code.html")
+        if not current_password_matches():
+            return render_template("recovery_code.html", error="Le mot de passe actuel est incorrect.")
+        code = secrets.token_hex(16)
+        updated = db().execute("UPDATE users SET recovery_code_hash=? WHERE id=? AND auth_version=?",
+                               (sha256(code.encode()).hexdigest(), g.user["id"], g.user["auth_version"]))
+        if not updated.rowcount:
+            db().rollback()
+            session.clear()
+            return redirect(url_for("login"))
+        db().commit()
+        return render_template("recovery_code.html", code=code)
+
+    @app.route("/forgot-password", methods=["GET", "POST"])
+    def forgot_password():
+        if g.user:
+            return redirect(url_for("preferences", _anchor="account-password"))
+        if request.method == "GET":
+            return render_template("forgot_password.html")
+
+        throttle("recovery-ip", request.remote_addr, 20, 900)
+        username = request.form.get("username", "").strip().lower()[:200]
+        code = request.form.get("recovery_code", "").strip().lower()
+        password = request.form.get("password", "")
+        if not MIN_PASSWORD_LENGTH <= len(password) <= 128 or password != request.form.get("confirmation"):
+            return render_template("forgot_password.html",
+                                   error="Choisis un mot de passe de 15 à 128 caractères et confirme-le à l’identique.")
+
+        error = "Identifiant ou code de récupération incorrect."
+        if not USERNAME.fullmatch(username) or not RECOVERY_CODE.fullmatch(code):
+            return render_template("forgot_password.html", error=error)
+        digest = sha256(code.encode()).hexdigest()
+        user = db().execute("SELECT id FROM users WHERE username=? AND recovery_code_hash=?",
+                            (username, digest)).fetchone()
+        if not user:
+            return render_template("forgot_password.html", error=error)
+
+        throttle("password-global", "all", 120, 60)
+        with password_slot():
+            hashed = generate_password_hash(password, method=PASSWORD_METHOD)
+        updated = db().execute("""UPDATE users
+            SET password_hash=?,auth_version=auth_version+1,recovery_code_hash=NULL
+            WHERE id=? AND recovery_code_hash=?""", (hashed, user["id"], digest))
+        if not updated.rowcount:
+            db().rollback()
+            return render_template("forgot_password.html", error=error)
+        db().commit()
+        session.clear()
+        flash("Mot de passe réinitialisé. Connecte-toi puis crée un nouveau code de récupération.")
+        return redirect(url_for("login"))
 
     @app.cli.command("claim-local")
     @click.argument("username")
@@ -177,7 +237,8 @@ def install_accounts(app, db, use_postgres=False):
         """Operator-only password recovery; never exposed as a public route."""
         if not MIN_PASSWORD_LENGTH <= len(password) <= 128:
             raise click.ClickException("Le mot de passe doit contenir 15 à 128 caractères.")
-        cursor = db().execute("UPDATE users SET password_hash=?,auth_version=auth_version+1 WHERE username=?",
+        cursor = db().execute("""UPDATE users
+            SET password_hash=?,auth_version=auth_version+1,recovery_code_hash=NULL WHERE username=?""",
                               (generate_password_hash(password, method=PASSWORD_METHOD), username.strip().lower()))
         if not cursor.rowcount:
             raise click.ClickException("Compte introuvable.")
