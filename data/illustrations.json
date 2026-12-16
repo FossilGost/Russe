@@ -1240,5 +1240,200 @@
   },
   "414": {
     "caption": "100 · 10 dizaine(s) et 0 unité(s)"
+  },
+  "415": {
+    "caption": "Repère visuel : Qui ?"
+  },
+  "416": {
+    "caption": "Repère visuel : Combien ?"
+  },
+  "417": {
+    "caption": "Repère visuel : À qui ? (masculin)"
+  },
+  "418": {
+    "caption": "Repère visuel : À qui ? (neutre)"
+  },
+  "419": {
+    "caption": "Repère visuel : Quel ? (masculin)"
+  },
+  "420": {
+    "caption": "Repère visuel : Quelle ? (féminin)"
+  },
+  "421": {
+    "caption": "Repère visuel : Quelle ? (féminin à l’accusatif)"
+  },
+  "422": {
+    "caption": "Repère visuel : Quels ? Quelles ? (pluriel)"
+  },
+  "423": {
+    "caption": "Repère visuel : En quoi ? Dans quoi ?"
+  },
+  "424": {
+    "caption": "Repère visuel : À propos de quoi ?"
+  },
+  "425": {
+    "caption": "Repère visuel : À propos de qui ?"
+  },
+  "426": {
+    "caption": "Repère visuel : Sur quoi ?"
+  },
+  "427": {
+    "caption": "Repère visuel : préparer, cuisiner"
+  },
+  "428": {
+    "caption": "Repère visuel : j’ai (possession)"
+  },
+  "429": {
+    "caption": "Repère visuel : je prépare"
+  },
+  "430": {
+    "caption": "Repère visuel : tu prépares"
+  },
+  "431": {
+    "caption": "Repère visuel : il prépare"
+  },
+  "432": {
+    "caption": "Repère visuel : nous préparons"
+  },
+  "433": {
+    "caption": "Repère visuel : vous préparez"
+  },
+  "434": {
+    "caption": "Repère visuel : ils préparent"
+  },
+  "435": {
+    "caption": "Repère visuel : je vais"
+  },
+  "436": {
+    "caption": "Repère visuel : tu vas"
+  },
+  "437": {
+    "caption": "Repère visuel : il va"
+  },
+  "438": {
+    "caption": "Repère visuel : nous allons"
+  },
+  "439": {
+    "caption": "Repère visuel : vous allez"
+  },
+  "440": {
+    "caption": "Repère visuel : ils vont"
+  },
+  "441": {
+    "caption": "Repère visuel : je fais"
+  },
+  "442": {
+    "caption": "Repère visuel : tu fais"
+  },
+  "443": {
+    "caption": "Repère visuel : il fait"
+  },
+  "444": {
+    "caption": "Repère visuel : nous faisons"
+  },
+  "445": {
+    "caption": "Repère visuel : vous faites"
+  },
+  "446": {
+    "caption": "Repère visuel : ils font"
+  },
+  "447": {
+    "caption": "Repère visuel : tu as"
+  },
+  "448": {
+    "caption": "Repère visuel : il a"
+  },
+  "449": {
+    "caption": "Repère visuel : nous avons"
+  },
+  "450": {
+    "caption": "Repère visuel : vous avez"
+  },
+  "451": {
+    "caption": "Repère visuel : ils ont"
+  },
+  "452": {
+    "caption": "Schéma : dans la boîte · point orange = personne ou objet"
+  },
+  "453": {
+    "caption": "Schéma : sur la boîte · point orange = personne ou objet"
+  },
+  "454": {
+    "caption": "Schéma : sous la boîte · point orange = personne ou objet"
+  },
+  "455": {
+    "caption": "Schéma : au-dessus de la boîte · point orange = personne ou objet"
+  },
+  "456": {
+    "caption": "Schéma : à côté de la boîte · point orange = personne ou objet"
+  },
+  "457": {
+    "caption": "Schéma : entre les boîtes · point orange = personne ou objet"
+  },
+  "458": {
+    "caption": "Schéma : devant la boîte · point orange = personne ou objet"
+  },
+  "459": {
+    "caption": "Schéma : derrière la boîte · point orange = personne ou objet"
+  },
+  "460": {
+    "caption": "Schéma : à gauche de la boîte · point orange = personne ou objet"
+  },
+  "461": {
+    "caption": "Schéma : à droite de la boîte · point orange = personne ou objet"
+  },
+  "462": {
+    "caption": "Schéma : sous le pont · point orange = personne ou objet"
+  },
+  "463": {
+    "caption": "Schéma : au-dessus du pont · point orange = personne ou objet"
+  },
+  "464": {
+    "caption": "Repère visuel : le sapin de Noël"
+  },
+  "465": {
+    "caption": "Repère visuel : la guirlande"
+  },
+  "466": {
+    "caption": "Repère visuel : le jouet, ici la boule de Noël"
+  },
+  "467": {
+    "caption": "Repère visuel : les jouets, ici les boules de Noël"
+  },
+  "468": {
+    "caption": "Repère visuel : le cadeau"
+  },
+  "469": {
+    "caption": "Repère visuel : les cadeaux"
+  },
+  "470": {
+    "caption": "Repère visuel : le sac, la hotte"
+  },
+  "471": {
+    "caption": "Repère visuel : décorer le sapin"
+  },
+  "472": {
+    "caption": "Repère visuel : le flocon de neige"
+  },
+  "473": {
+    "caption": "Repère visuel : les flocons de neige"
+  },
+  "474": {
+    "caption": "Repère visuel : le bonhomme de neige"
+  },
+  "475": {
+    "caption": "Repère visuel : le traîneau"
+  },
+  "476": {
+    "caption": "Repère visuel : Ded Moroz (le Père Gel)"
+  },
+  "477": {
+    "caption": "Repère visuel : Snégourotchka (la Fille des neiges)"
+  },
+  "478": {
+    "caption": "Repère visuel : danser"
+  },
+  "479": {
+    "caption": "Repère visuel : faire la ronde"
   }
 }

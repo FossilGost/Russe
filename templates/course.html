@@ -2,58 +2,87 @@
 {% from 'illustration.html' import illustrate with context %}
 {% from 'locked_content.html' import lock %}
 {% from 'pronunciation.html' import pronunciation %}
-{% block title %}{{ course.title }} · Cours{% endblock %}
+{% macro listen(text) %}{{ pronunciation(text,url_for('sheet_audio',slug=course.slug,line=audio_indexes[text]),'Lent') }}{% endmacro %}
+{% macro dialogue(q,t,r,a,h) %}
+<div class="study-bubble"><strong lang="ru">{{ q }}</strong><p>{{ t }}</p>{{ listen(q) }}</div>
+{% if r %}<div class="study-bubble reply"><strong lang="ru">{{ r }}</strong><p>{{ a }}</p>{{ listen(r) }}</div>{% endif %}
+{% if h %}<div class="study-tip"><b>À retenir</b><p>{{ h }}</p></div>{% endif %}
+{% endmacro %}
+{% macro start_test() %}
+<form method="post" action="{{ url_for('start') }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <input type="hidden" name="sheet" value="{{ course.slug }}">
+  <input type="hidden" name="category" value="{{ course.category }}">
+  <button class="button primary" name="mode" value="quiz">Accéder au test →</button>
+</form>
+{% endmacro %}
+{% block title %}{{ course.title }} · Fiches{% endblock %}
 {% block content %}
-<a class="text-button" href="{{ url_for('courses') }}">← Tous les cours</a>
-<div class="page-heading"><div><p class="eyebrow">COURS {{ number }} / {{ count }} · LES BASES DU RUSSE</p><h1>{{ course.title }}</h1><p>{{ course.goal }}</p></div>{% if calendar_modes and learning.topics[course.category].unlocked %}<a class="button primary" href="#entrainements-du-cours">S’entraîner sur ce thème ↓</a>{% endif %}</div>
-<div class="lesson-layout">
-  <article class="panel lesson-reading" aria-label="Explications du cours">
-    {% for title, text in course.sections %}<section><span class="tiny">REPÈRE {{ loop.index }}</span><h2>{{ title }}</h2><p>{{ text }}</p></section>{% endfor %}
-    <div class="lesson-tip"><h2>Pour retenir</h2><p>{{ course.tip }}</p></div>
-    <section class="lesson-check"><h2>À toi de vérifier</h2><p>{{ course.question }}</p><details><summary>Voir la réponse et l’explication</summary><p>{{ course.answer }}</p></details></section>
-    {% if reference_words %}{% include 'reference_table.html' %}{% endif %}
-  </article>
-  <aside class="lesson-examples"><div class="section-title"><h2>Écoute et répète</h2></div>
-    {% for word in examples %}<div class="panel lesson-example">{{ illustrate(word) }}<h3 lang="ru">{{ word.ru }}</h3><p>{{ word.fr }}</p>{{ pronunciation(word.ru, url_for('audio', word_id=word.id)) }}<details class="word-source"><summary>Source de l’exemple</summary><p>{{ sources[word.source] }}</p></details></div>{% endfor %}
-    {% for focus, words in course.listening_pairs %}
-    {% set pair = loop.index0 %}
-    <section class="panel lesson-example">
-      <h3 class="pair-focus">{{ focus }}</h3>
-      <div class="pronunciation-pair">
-        {% for ru, fr in words %}
-        <div><strong lang="ru">{{ ru }}</strong><p>{{ fr }}</p>
-          {{ pronunciation(ru, url_for('course_audio', slug=course.slug, pair=pair, side=loop.index0)) }}
-        </div>
-        {% endfor %}
-      </div>
-    </section>
-    {% endfor %}
-    <p id="speech-status" class="tiny" role="status"></p>
-    {% if course.category %}
-    {% set access = learning.topics[course.category] %}
-    <section class="panel lesson-practice" id="entrainements-du-cours">
-      <h2>Entraînements du cours</h2>
-      {% if not access.unlocked %}
-      {{ lock(access, 'Entraînement') }}
-      {% else %}
-      <form method="post" action="{{ url_for('start') }}" class="lesson-practice-actions">
-        <input type="hidden" name="csrf" value="{{ csrf_token }}">
-        <input type="hidden" name="category" value="{{ course.category }}">
-        {% if calendar_modes %}
-        {% for mode in calendar_modes %}
-        <button class="button {{ 'primary' if loop.first else 'outline' }}" type="submit" name="mode" value="{{ mode }}">{{ modes[mode] }}</button>
-        {% endfor %}
-        {% else %}
-        <button class="button primary" type="submit" name="mode" value="{{ practice_mode }}">M’entraîner sur ce thème →</button>
-        {% endif %}
-      </form>
-      {% endif %}
-      <a class="text-button" href="{{ url_for('vocabulary',category=course.category) }}">Voir tous les mots du thème →</a>
-    </section>
-    {% else %}<a class="button primary" href="{{ url_for('alphabet') }}">Retrouver les 33 lettres →</a>{% endif %}
-  </aside>
+<a class="text-button" href="{{ url_for('courses') }}">← Toutes les fiches</a>
+{% set access=learning.topics[course.category] if course.category else none %}
+<div class="page-heading"><div><p class="eyebrow">{{ course.theme }} · Niveau {{ course.access.level }}</p><h1>{{ course.title }}</h1><p>{{ course.goal }}</p></div>
+{% if not completed %}<a class="button outline" href="#lecture">Confirmer ma lecture ↓</a>
+{% elif not course.access.trainable %}{{ lock(course.access,'Entraînement') }}
+{% elif course.words and access.unlocked %}{{ start_test() }}{% elif not course.category %}<a class="button primary" href="{{ url_for('training',foundation=course.slug) }}">Accéder au test →</a>{% endif %}</div>
+<div data-sheet="{{ course.slug }}">
+{% if course.verbs %}
+<nav class="study-steps panel" aria-label="Verbes">
+{% for v in course.verbs %}<button data-pick="{{ loop.index0 }}"><strong lang="ru">{{ v.name }}</strong><br>{{ v.fr }}</button>{% endfor %}
+</nav>
+{% for v in course.verbs %}
+<div class="sheet-columns" data-detail>
+<section class="panel"><div class="study-line"><h2 lang="ru">{{ v.name }}</h2>{{ listen(v.name) }}</div>
+<h3>{{ v.scene }}</h3>{{ dialogue(v.q,v.translation,v.reply,v.answer,v.tip) }}</section>
+<section class="panel"><h2>{{ 'Exprimer la possession' if loop.last else 'Conjugaison au présent' }}</h2>
+{% for ru,fr in v.rows %}<div class="sheet-row"><div><strong lang="ru">{{ ru }}</strong><small>{{ fr }}</small></div>{{ listen(ru) }}</div>{% endfor %}
+<p>{{ 'Pour « elle a », dis у неё есть.' if loop.last else 'Avec она́ et оно́, le verbe prend la même forme qu’avec он.' }}</p>
+</section></div>
+{% endfor %}
+{% elif course.dialogues %}
+<div class="sheet-columns">
+<div class="panel sheet-focus">
+{% for ru,fr,scene,q,t,r,a,h in course.dialogues %}
+{% set word=course.words[loop.index0] %}
+<section data-detail>
+<div class="study-line"><small>{{ loop.index }} / {{ loop.length }}</small><div class="study-tools"><button class="button outline" data-move="-1" aria-label="Précédent">←</button><button class="button outline" data-move="1" aria-label="Suivant">→</button></div></div>
+<h2 lang="ru">{{ ru }}{{ '?' if course.category=='Questions' }}</h2><h3>{{ fr }}</h3>
+{% if course.base=='nombres' and word.fr|int<=10 %}
+<div class="pencils" aria-hidden="true">{% for i in range(word.fr|int) %}<i></i>{% else %}Aucun crayon{% endfor %}</div>
+{% elif course.category!='Questions' %}{{ illustrate(word) }}{% endif %}
+<h3>{{ scene }}</h3>{{ dialogue(q,t,r,a,h) }}
+</section>
+{% endfor %}
 </div>
-<div class="course-completion">{% if completed %}<p class="completed-course">✓ Tu as terminé ce cours. Tu peux le relire quand tu veux.</p>{% else %}<form method="post" action="{{ url_for('complete_course',slug=course.slug) }}"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="button primary">✓ Marquer ce cours comme terminé</button></form>{% endif %}</div>
-<nav class="lesson-pagination" aria-label="Parcourir les cours">{% if previous %}<a class="button outline" href="{{ url_for('course',slug=previous.slug) }}">← {{ previous.title }}</a>{% endif %}{% if following and not following_unlocked %}<span class="button locked-next" aria-disabled="true">&#128274; {{ following.title }} &middot; {{ learning.topics[following.category].xp }} XP</span>{% elif following %}<a class="button primary" href="{{ url_for('course',slug=following.slug) }}">{{ following.title }} →</a>{% else %}<a class="button primary" href="{{ url_for('courses') }}">Revenir à tous les cours →</a>{% endif %}</nav>
-<p class="course-provenance">{% if course.source %}Cours adapté de la {{ course.source }}.{% else %}Complément pédagogique Slovo.{% if examples %} Les exemples de vocabulaire viennent de ton carnet.{% endif %}{% endif %}</p>
+<aside class="panel"><h2>Écoute et répète</h2>
+{% for ru,fr,scene,q,t,r,a,h in course.dialogues %}
+{% set word=course.words[loop.index0] %}
+<div class="sheet-row"><button data-pick="{{ loop.index0 }}"><strong lang="ru">{{ ru }}{{ '?' if course.category=='Questions' }}</strong><small>{{ fr }}</small></button>
+{{ pronunciation(word.ru,url_for('audio',word_id=word.id),'Lent') }}</div>
+{% endfor %}
+</aside>
+</div>
+{% endif %}
+</div>
+{% if reference_words and course.base!='nombres' %}<div class="panel">{% include 'reference_table.html' %}</div>{% endif %}
+<details class="panel study-notes" {% if not course.words %}open{% endif %}><summary>Explications et exemples du thème</summary>
+{% for title,text in course.sections %}<h3>{{ title }}</h3><p>{{ text }}</p>{% endfor %}
+<div class="study-tip"><b>À retenir</b><p>{{ course.tip }}</p></div>
+{% if not course.words %}{% for word in examples %}<div class="sheet-row"><div><strong lang="ru">{{ word.ru }}</strong><small>{{ word.fr }}</small></div>{{ pronunciation(word.ru,url_for('audio',word_id=word.id)) }}</div>{% endfor %}{% endif %}
+{% for focus,words in course.listening_pairs %}{% set pair=loop.index0 %}<h3>{{ focus }}</h3>
+{% for ru,fr in words %}<div class="sheet-row"><div><strong lang="ru">{{ ru }}</strong><small>{{ fr }}</small></div>{{ pronunciation(ru,url_for('course_audio',slug=course.slug,pair=pair,side=loop.index0)) }}</div>{% endfor %}
+{% endfor %}
+</details>
+<p id="speech-status" role="status"></p>
+{% if course.access.trainable and access and access.unlocked and course.words %}
+<details class="panel study-notes"><summary>Autres entraînements sur cette fiche</summary>
+<form method="post" class="study-tools" action="{{ url_for('start') }}">
+<input type="hidden" name="csrf" value="{{ csrf_token }}"><input type="hidden" name="sheet" value="{{ course.slug }}"><input type="hidden" name="category" value="{{ course.category }}">
+{% for mode in calendar_modes if mode!='quiz' %}<button class="button outline" name="mode" value="{{ mode }}">{{ modes[mode] }}</button>{% endfor %}
+</form>
+<a class="text-button" href="{{ url_for('vocabulary',category=course.category) }}">Tout le vocabulaire du thème →</a></details>
+{% elif not access %}<a class="button outline" href="{{ url_for('alphabet') }}">Retrouver les 33 lettres →</a>
+{% elif not access.unlocked %}{{ lock(access,'Entraînement') }}{% endif %}
+<div class="course-completion" id="lecture">{% if completed %}<p class="completed-course">✓ Tu as terminé cette fiche.</p>{% else %}<form method="post" action="{{ url_for('complete_course',slug=course.slug) }}"><p>Confirme ta lecture pour débloquer l’entraînement associé.</p><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="button primary">✓ J’ai lu cette fiche</button></form>{% endif %}</div>
+<nav class="lesson-pagination" aria-label="Parcourir les fiches">{% if previous %}<a class="button outline" href="{{ url_for('course',slug=previous.slug) }}">← {{ previous.title }}</a>{% endif %}{% if following and not following_unlocked %}<span class="button locked-next">🔒 {{ following.title }} · Niveau {{ following.access.level }} · {{ following.access.xp }} XP</span>{% elif following %}<a class="button primary" href="{{ url_for('course',slug=following.slug) }}">{{ following.title }} →</a>{% endif %}</nav>
+<p class="course-provenance">{% if course.source %}Fiche adaptée de la {{ course.source }}.{% endif %} Exemples et dialogues complémentaires de Slovo.</p>
 {% endblock %}

@@ -1,0 +1,274 @@
+{
+  "questions": [
+    [
+      [
+        "Кто",
+        "Qui ?",
+        "On frappe à la porte",
+        "Кто там?",
+        "Qui est là ?",
+        "Э́то я, А́ня.",
+        "C’est moi, Ania.",
+        "Кто sert à identifier une personne. Pour demander qui est là, deux mots suffisent."
+      ],
+      [
+        "Ско́лько",
+        "Combien ?",
+        "À la boulangerie",
+        "Ско́лько сто́ит хлеб?",
+        "Combien coûte le pain ?",
+        "Пятьдеся́т рубле́й.",
+        "Cinquante roubles.",
+        "Pour demander le prix d’un seul article, commence par Ско́лько сто́ит… puis ajoute son nom."
+      ],
+      [
+        "Где",
+        "Où ? (position)",
+        "À la recherche de la gare",
+        "Где вокза́л?",
+        "Où est la gare ?",
+        "Ря́дом с па́рком.",
+        "À côté du parc.",
+        "Где demande où se trouve quelqu’un ou quelque chose. Ici, tu cherches la position de la gare."
+      ],
+      [
+        "Куда́",
+        "Où ? (destination)",
+        "En partant de la maison",
+        "Куда́ ты идёшь?",
+        "Où vas-tu ?",
+        "На вокза́л.",
+        "À la gare.",
+        "Куда́ demande vers quel endroit on se dirige. Compare avec Где ты? (« Où es-tu ? »)."
+      ],
+      [
+        "Почему́",
+        "Pourquoi ?",
+        "Avant de sortir",
+        "Почему́ ты берёшь зо́нт?",
+        "Pourquoi prends-tu un parapluie ?",
+        "Потому́ что идёт дождь.",
+        "Parce qu’il pleut.",
+        "Почему́ demande la raison. Pour répondre « parce que », utilise потому́ что."
+      ],
+      [
+        "Когда́",
+        "Quand ?",
+        "Au cinéma",
+        "Когда́ начина́ется фильм?",
+        "Quand commence le film ?",
+        "В семь часо́в.",
+        "À sept heures.",
+        "Когда́ permet de demander une heure, un jour ou une date."
+      ],
+      [
+        "Чей",
+        "À qui ? (masculin)",
+        "Un téléphone oublié",
+        "Чей э́то телефо́н?",
+        "À qui est ce téléphone ?",
+        "Э́то мой телефо́н.",
+        "C’est mon téléphone.",
+        "Чей s’accorde avec l’objet. Телефо́н est masculin, quel que soit son propriétaire."
+      ],
+      [
+        "Чьё",
+        "À qui ? (neutre)",
+        "Au vestiaire",
+        "Чьё э́то пальто́?",
+        "À qui est ce manteau ?",
+        "Э́то моё пальто́.",
+        "C’est mon manteau.",
+        "Пальто́ est neutre en russe. On demande donc Чьё? et on répond моё (« mon »)."
+      ]
+    ],
+    [
+      [
+        "Како́й",
+        "Quel ? (masculin)",
+        "À l’arrêt de bus",
+        "Како́й авто́бус идёт в центр?",
+        "Quel bus va au centre-ville ?",
+        "Авто́бус но́мер пять.",
+        "Le bus numéro cinq.",
+        "Авто́бус est masculin et sujet de la phrase. On utilise како́й."
+      ],
+      [
+        "Кака́я",
+        "Quelle ? (féminin)",
+        "À la bibliothèque",
+        "Кака́я кни́га тебе́ нра́вится?",
+        "Quel livre te plaît ?",
+        "Вот э́та.",
+        "Celui-ci.",
+        "Кни́га est féminin en russe, même si « livre » est masculin en français. Ici, le livre est le sujet."
+      ],
+      [
+        "Каку́ю",
+        "Quelle ? (féminin à l’accusatif)",
+        "Au club de lecture",
+        "Каку́ю кни́гу ты чита́ешь?",
+        "Quel livre lis-tu ?",
+        "Я чита́ю «Войну́ и мир».",
+        "Je lis Guerre et Paix.",
+        "Le livre est maintenant l’objet direct du verbe « lire ». Кака́я кни́га devient каку́ю кни́гу à l’accusatif."
+      ],
+      [
+        "Каки́е",
+        "Quels ? Quelles ? (pluriel)",
+        "Chez le fleuriste",
+        "Каки́е цветы́ ты лю́бишь?",
+        "Quelles fleurs aimes-tu ?",
+        "Я люблю́ ро́зы.",
+        "J’aime les roses.",
+        "Avec le pluriel цветы́ (« fleurs »), on utilise каки́е. Le genre ne change plus cette forme."
+      ],
+      [
+        "Во что",
+        "En quoi ? Dans quoi ?",
+        "Dans la cour de récréation",
+        "Во что вы игра́ете?",
+        "À quoi jouez-vous ?",
+        "В футбо́л.",
+        "Au foot.",
+        "Avec игра́ть (« jouer »), во что se traduit par « à quoi ». Avec « se transformer », ce serait « en quoi »."
+      ],
+      [
+        "О чём",
+        "À propos de quoi ?",
+        "Devant une affiche",
+        "О чём э́тот фильм?",
+        "De quoi parle ce film ?",
+        "О му́зыке.",
+        "De musique.",
+        "О чём demande le sujet d’une histoire ou d’une conversation."
+      ],
+      [
+        "О ком",
+        "À propos de qui ?",
+        "Entre amis",
+        "О ком вы говори́те?",
+        "De qui parlez-vous ?",
+        "О на́шем учи́теле.",
+        "De notre professeur.",
+        "Utilise о ком pour une personne et о чём pour un sujet."
+      ],
+      [
+        "На чём",
+        "Sur quoi ?",
+        "Dans le salon",
+        "На чём сиди́т кот?",
+        "Sur quoi le chat est-il assis ?",
+        "На кре́сле.",
+        "Sur le fauteuil.",
+        "На чём demande ici sur quel support se trouve le chat. Где demanderait simplement où il est."
+      ]
+    ]
+  ],
+  "verbs": [
+    {
+      "name": "гото́вить",
+      "fr": "Préparer",
+      "scene": "Dans la cuisine",
+      "q": "Что ты гото́вишь?",
+      "translation": "Qu’est-ce que tu prépares ?",
+      "reply": "Я гото́влю у́жин.",
+      "answer": "Je prépare le dîner.",
+      "tip": "Гото́вить signifie aussi « cuisiner ». Pour dire « je prépare », un л apparaît devant ю dans гото́влю. À la deuxième personne, on dit гото́вишь.",
+      "forms": [
+        "гото́влю",
+        "гото́вишь",
+        "гото́вит",
+        "гото́вим",
+        "гото́вите",
+        "гото́вят"
+      ],
+      "french": [
+        "je prépare",
+        "tu prépares",
+        "il prépare",
+        "nous préparons",
+        "vous préparez",
+        "ils préparent"
+      ]
+    },
+    {
+      "name": "идти́",
+      "fr": "Aller à pied",
+      "scene": "Sur le chemin de l’école",
+      "q": "Куда́ ты идёшь?",
+      "translation": "Où vas-tu ?",
+      "reply": "Я иду́ в шко́лу.",
+      "answer": "Je vais à l’école à pied.",
+      "tip": "Идти́ indique ici un trajet à pied en cours, dans une direction. Pour le même trajet en voiture ou en bus, on utilise е́хать. Pour une habitude à pied, on utilise ходи́ть.",
+      "forms": [
+        "иду́",
+        "идёшь",
+        "идёт",
+        "идём",
+        "идёте",
+        "иду́т"
+      ],
+      "french": [
+        "je vais",
+        "tu vas",
+        "il va",
+        "nous allons",
+        "vous allez",
+        "ils vont"
+      ]
+    },
+    {
+      "name": "де́лать",
+      "fr": "Faire",
+      "scene": "Après les cours",
+      "q": "Что ты де́лаешь?",
+      "translation": "Qu’est-ce que tu fais ?",
+      "reply": "Я де́лаю уро́ки.",
+      "answer": "Je fais mes devoirs.",
+      "tip": "Де́лать уро́ки signifie « faire ses devoirs ». Dans les six formes du présent, l’accent reste sur le premier е de де́лать.",
+      "forms": [
+        "де́лаю",
+        "де́лаешь",
+        "де́лает",
+        "де́лаем",
+        "де́лаете",
+        "де́лают"
+      ],
+      "french": [
+        "je fais",
+        "tu fais",
+        "il fait",
+        "nous faisons",
+        "vous faites",
+        "ils font"
+      ]
+    },
+    {
+      "name": "у меня́ есть",
+      "fr": "Avoir",
+      "scene": "En classe",
+      "q": "У тебя́ есть ру́чка?",
+      "translation": "Tu as un stylo ?",
+      "reply": "Да, у меня́ есть ру́чка.",
+      "answer": "Oui, j’ai un stylo.",
+      "tip": "Pour dire ce que tu possèdes, utilise у + la personne au génitif + есть + l’objet. Есть reste identique. Pour « elle a », dis у неё есть. Pour « je n’ai pas de stylo », dis у меня́ нет ру́чки.",
+      "forms": [
+        "у меня́ есть",
+        "у тебя́ есть",
+        "у него́ есть",
+        "у нас есть",
+        "у вас есть",
+        "у них есть"
+      ],
+      "french": [
+        "j’ai",
+        "tu as",
+        "il a",
+        "nous avons",
+        "vous avez",
+        "ils ont"
+      ]
+    }
+  ]
+}

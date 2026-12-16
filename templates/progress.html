@@ -3,6 +3,7 @@
 {% block content %}
 <div class="page-heading"><div><p class="eyebrow">МОЙ ПРОГРЕСС · MES PETITES VICTOIRES</p><h1>Regarde le chemin parcouru.</h1><p>Un mot, une session, un jour à la fois.</p></div><a class="button outline" href="{{ url_for('export') }}">↓ Exporter mes progrès</a></div>
 <div class="stats-grid">{% for value,label,icon in [(stats.xp,'XP au total','✦'),(stats.mastered,'mots maîtrisés','✓'),(stats.streak,'jours de série','🔥'),(stats.accuracy|string+'%','de réussite en entraînement','◎')] %}<div class="metric-card"><span>{{ icon }}</span><strong>{{ value }}</strong><p>{{ label }}</p></div>{% endfor %}</div>
+<a class="panel study-line" href="{{ url_for('courses') }}"><strong>Fiches terminées · {{ finished_sheets }} / {{ sheet_count }}</strong><span>Mes fiches →</span></a>
 {% if lessons %}
 <section class="panel history book-progress" aria-labelledby="book-progress-title">
   <div class="panel-title"><h2 id="book-progress-title">Leçons progressives</h2><span>{{ completed_lessons }} / {{ lessons|length }} validées</span></div>

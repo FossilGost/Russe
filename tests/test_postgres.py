@@ -51,6 +51,7 @@ class PostgresTests(unittest.TestCase):
         return self.post(client, "/register", username=username, password=PASSWORD, confirmation=PASSWORD)
 
     def answer(self, client):
+        self.post(client, "/courses/nombres/complete")
         self.post(client, "/start", mode="copy")
         with client.session_transaction() as state:
             run_id = state["run_id"]

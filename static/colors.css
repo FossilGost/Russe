@@ -9,9 +9,11 @@
 .color-option:has(input:checked){background:var(--blue-soft);border-color:var(--accent)}
 .color-option:has(input:checked) .color-dot{color:#fff;box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--color-chip)}
 .color-option:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
-html[data-color] body{background:radial-gradient(ellipse at 85% 0%,var(--color-halo),transparent 55%),radial-gradient(ellipse at 20% 90%,var(--glow-two),transparent 65%),var(--bg)}
-html[data-color] .sidebar{background:linear-gradient(165deg,var(--paper) 55%,var(--blue-soft))}
+/* Keep the account tint on the canvas without washing out the panel edges. */
+html[data-color] body{background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--color-halo) 40%,transparent),transparent 65%),var(--bg)}
+html[data-color] .sidebar{background:linear-gradient(165deg,var(--paper) 65%,color-mix(in srgb,var(--paper) 60%,var(--blue-soft)))}
 html[data-color] .hero{background:linear-gradient(120deg,var(--hero),var(--hero-end))}
+.nav-link.active,.sheet-row:has([data-pick][aria-pressed=true]){box-shadow:inset 4px 0 var(--accent)}
 html[data-color] .brand-mark{background:linear-gradient(150deg,var(--hero),var(--hero-end));color:#fff}
 html[data-color] .floating-word{color:var(--hero-end)}
 html[data-color] .progress-track>span{background:linear-gradient(90deg,var(--accent),var(--hero-end))}
@@ -39,3 +41,4 @@ html[data-color="teal"]{--accent:#146d72;--accent-hover:#10575b;--blue-soft:#ddf
 html:is([data-theme="semi-dark"],[data-theme="full-dark"])[data-color="teal"]{--accent:#93e0d8;--accent-hover:#f1f5ff;--blue-soft:#1e4140;--on-accent:#122136;--color-halo:#146d7222}
 html[data-color="slate"]{--accent:#4b6077;--accent-hover:#3c4d5f;--blue-soft:#e7edf4;--hero:#384859;--hero-end:#4b6077;--hero-text:#f5f8ff;--on-accent:#fff;--color-halo:#e7edf477}
 html:is([data-theme="semi-dark"],[data-theme="full-dark"])[data-color="slate"]{--accent:#c2d1e2;--accent-hover:#f1f5ff;--blue-soft:#2c3a4b;--on-accent:#122136;--color-halo:#4b607722}
+html[data-theme="semi-dark"][data-color]{--blue-soft:color-mix(in srgb,var(--hero) 34%,#111b2c)}

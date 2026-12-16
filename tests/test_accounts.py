@@ -76,6 +76,7 @@ class AccountTests(unittest.TestCase):
         self.post(self.a, "/settings/interface", volume=37, keyboard_open=1)
         self.post(self.a, "/favorite/1")
         self.post(self.a, "/courses/alphabet/complete")
+        self.post(self.a, "/courses/nombres/complete")
         self.post(self.a, "/start", mode="copy")
         run = self.export(self.a)["runs"][0]
         question = json.loads(run["questions"])[0]
@@ -102,7 +103,7 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(restored["stats"], first["stats"])
         self.assertEqual(restored["settings"]["volume"], 37)
         self.assertEqual(restored["settings"]["keyboard_open"], 1)
-        self.assertEqual(restored["courses"][0]["slug"], "alphabet")
+        self.assertEqual({row["slug"] for row in restored["courses"]}, {"alphabet", "nombres"})
         self.assertEqual(other_device.get("/practice").status_code, 200)
         self.assertIn("Bien joué", other_device.get("/practice").get_data(as_text=True))
         self.assertNotIn("password_hash", json.dumps(restored))

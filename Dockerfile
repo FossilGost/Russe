@@ -22,7 +22,7 @@ RUN apt-get update \
     && useradd --uid 10001 --create-home slovo \
     && install -d -m 0700 -o slovo -g slovo /data /backups
 COPY app.py accounts.py storage.py postgres.py security.py speech.py serve.py wsgi.py ./
-COPY data/*.json data/alphabet.py data/appearance.py data/book_lessons.py data/calendar_numbers.py data/catalog.py data/courses.py data/learning.py data/
+COPY data/*.json data/alphabet.py data/appearance.py data/book_lessons.py data/calendar_numbers.py data/catalog.py data/courses.py data/fiches.py data/learning.py data/
 COPY data/book_lessons/ data/book_lessons/
 COPY templates/ templates/
 COPY static/ static/

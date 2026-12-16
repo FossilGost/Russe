@@ -15,10 +15,10 @@
 {% set unlocked = status == 'available' %}
 {% set topics = groups|selectattr('access.unlocked', 'equalto', unlocked)|list %}
 {% set modes_in_section = learning.modes.values()|selectattr('unlocked', 'equalto', unlocked)|list %}
-{% if topics or modes_in_section %}
+{% if topics or (modes_in_section and (sheets or not unlocked)) %}
 <section class="access-section" id="training-{{ status }}">
   <h3>{{ title }}</h3>
-  {% if modes_in_section %}
+  {% if modes_in_section and (sheets or not unlocked) %}
   <div class="exercise-grid">
     {% for mode, icon, description, tag in exercises if learning.modes[mode].unlocked == unlocked %}
     <form action="{{ url_for('start') }}" method="post" class="exercise-card{{ '' if unlocked else ' quiz-locked' }}">
@@ -36,20 +36,29 @@
   <h4 class="access-topics-title">Par thème</h4>
   <div class="topic-grid">
     {% for group in topics %}
-    <form method="post" action="{{ url_for('start') }}" class="topic-card{{ '' if unlocked else ' quiz-locked' }}">
+    {% if unlocked %}
+    <form method="post" action="{{ url_for('start') }}" class="topic-card">
       <input type="hidden" name="csrf" value="{{ csrf_token }}">
       <input type="hidden" name="mode" value="{{ practice_mode }}">
       <input type="hidden" name="category" value="{{ group.name }}">
-      <div class="topic-top"><span class="topic-symbol" aria-hidden="true">{{ ['⌂','☀','♫','文','✦','☕'][loop.index0%6] }}</span><span class="tiny">{{ group.count }} mots</span></div>
+    {% else %}<article class="topic-card quiz-locked">{% endif %}
+      <div class="topic-top"><span class="topic-symbol" aria-hidden="true">{{ ['⌂','☀','♫','文','✦','☕'][loop.index0%6] }}</span><span class="tiny">{{ group.count ~ " mots" if unlocked else "🔒" }}</span></div>
       <h5>{{ group.name }}</h5>
-      {% if not unlocked %}{{ lock(group.access, 'Thème') }}{% endif %}
+      {% if not unlocked %}
+        {% if group.first and not group.access.remaining %}
+        <a class="button outline" href="{{ url_for('course',slug=group.first.slug) }}">Lire la fiche →</a>
+        {% elif group.first %}{{ lock(group.access,'Thème') }}
+        {% else %}<p>Fiche à venir</p>{% endif %}
+      {% else %}
       <div class="progress-track"><span style="width:{{ group.mastered/group.count*100 }}%"></span></div>
       <div class="topic-bottom"><small>{{ group.mastered }} maîtrisé{{ 's' if group.mastered!=1 }}</small><button {% if not unlocked %}disabled{% endif %} aria-label="Travailler : {{ group.name }}">→</button></div>
-    </form>
+    {% endif %}
+    {% if unlocked %}</form>{% else %}</article>{% endif %}
     {% endfor %}
   </div>
   {% endif %}
 </section>
+{% elif selected == 'available' %}<p>Lis une fiche pour débloquer son entraînement.</p>
 {% elif selected == 'locked' %}
 <p>Tous les entraînements sont déverrouillés.</p>
 {% endif %}

@@ -1,5 +1,7 @@
 {
   "sources": {
+    "nouvel_an": "Новогодний_словарь_RU-FR.pdf",
+    "fiches": "Complément pédagogique Slovo · questions et verbes au présent",
     "calendar_numbers": "Complément pédagogique Slovo demandé : jours de la semaine, mois de l’année et nombres de 0 à 100",
     "prepositions": "Complément pédagogique : prépositions russes courantes et exemples contextualisés (ajout à la demande)",
     "consonnes": "fiche_pedagogique_consonnes.pdf",
@@ -2912,6 +2914,461 @@
       "fr": "100",
       "category": "Les nombres de 0 à 100",
       "source": "calendar_numbers"
+    },
+    {
+      "id": 415,
+      "ru": "кто",
+      "fr": "Qui ?",
+      "category": "Questions",
+      "source": "fiches"
+    },
+    {
+      "id": 416,
+      "ru": "ско́лько",
+      "fr": "Combien ?",
+      "category": "Questions",
+      "source": "fiches"
+    },
+    {
+      "id": 417,
+      "ru": "чей",
+      "fr": "À qui ? (masculin)",
+      "category": "Questions",
+      "source": "fiches"
+    },
+    {
+      "id": 418,
+      "ru": "чьё",
+      "fr": "À qui ? (neutre)",
+      "category": "Questions",
+      "source": "fiches"
+    },
+    {
+      "id": 419,
+      "ru": "како́й",
+      "fr": "Quel ? (masculin)",
+      "category": "Questions",
+      "source": "fiches"
+    },
+    {
+      "id": 420,
+      "ru": "кака́я",
+      "fr": "Quelle ? (féminin)",
+      "category": "Questions",
+      "source": "fiches"
+    },
+    {
+      "id": 421,
+      "ru": "каку́ю",
+      "fr": "Quelle ? (féminin à l’accusatif)",
+      "category": "Questions",
+      "source": "fiches"
+    },
+    {
+      "id": 422,
+      "ru": "каки́е",
+      "fr": "Quels ? Quelles ? (pluriel)",
+      "category": "Questions",
+      "source": "fiches"
+    },
+    {
+      "id": 423,
+      "ru": "во что",
+      "fr": "En quoi ? Dans quoi ?",
+      "category": "Questions",
+      "source": "fiches"
+    },
+    {
+      "id": 424,
+      "ru": "о чём",
+      "fr": "À propos de quoi ?",
+      "category": "Questions",
+      "source": "fiches"
+    },
+    {
+      "id": 425,
+      "ru": "о ком",
+      "fr": "À propos de qui ?",
+      "category": "Questions",
+      "source": "fiches"
+    },
+    {
+      "id": 426,
+      "ru": "на чём",
+      "fr": "Sur quoi ?",
+      "category": "Questions",
+      "source": "fiches"
+    },
+    {
+      "id": 427,
+      "ru": "гото́вить",
+      "fr": "préparer, cuisiner",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 428,
+      "ru": "у меня́ есть",
+      "fr": "j’ai (possession)",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 429,
+      "ru": "я гото́влю",
+      "fr": "je prépare",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 430,
+      "ru": "ты гото́вишь",
+      "fr": "tu prépares",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 431,
+      "ru": "он гото́вит",
+      "fr": "il prépare",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 432,
+      "ru": "мы гото́вим",
+      "fr": "nous préparons",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 433,
+      "ru": "вы гото́вите",
+      "fr": "vous préparez",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 434,
+      "ru": "они́ гото́вят",
+      "fr": "ils préparent",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 435,
+      "ru": "я иду́",
+      "fr": "je vais",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 436,
+      "ru": "ты идёшь",
+      "fr": "tu vas",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 437,
+      "ru": "он идёт",
+      "fr": "il va",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 438,
+      "ru": "мы идём",
+      "fr": "nous allons",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 439,
+      "ru": "вы идёте",
+      "fr": "vous allez",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 440,
+      "ru": "они́ иду́т",
+      "fr": "ils vont",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 441,
+      "ru": "я де́лаю",
+      "fr": "je fais",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 442,
+      "ru": "ты де́лаешь",
+      "fr": "tu fais",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 443,
+      "ru": "он де́лает",
+      "fr": "il fait",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 444,
+      "ru": "мы де́лаем",
+      "fr": "nous faisons",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 445,
+      "ru": "вы де́лаете",
+      "fr": "vous faites",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 446,
+      "ru": "они́ де́лают",
+      "fr": "ils font",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 447,
+      "ru": "у тебя́ есть",
+      "fr": "tu as",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 448,
+      "ru": "у него́ есть",
+      "fr": "il a",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 449,
+      "ru": "у нас есть",
+      "fr": "nous avons",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 450,
+      "ru": "у вас есть",
+      "fr": "vous avez",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 451,
+      "ru": "у них есть",
+      "fr": "ils ont",
+      "category": "Les verbes",
+      "source": "fiches"
+    },
+    {
+      "id": 452,
+      "ru": "в коро́бке",
+      "fr": "dans la boîte",
+      "category": "Les prépositions",
+      "source": "prepositions"
+    },
+    {
+      "id": 453,
+      "ru": "на коро́бке",
+      "fr": "sur la boîte",
+      "category": "Les prépositions",
+      "source": "prepositions"
+    },
+    {
+      "id": 454,
+      "ru": "под коро́бкой",
+      "fr": "sous la boîte",
+      "category": "Les prépositions",
+      "source": "prepositions"
+    },
+    {
+      "id": 455,
+      "ru": "над коро́бкой",
+      "fr": "au-dessus de la boîte",
+      "category": "Les prépositions",
+      "source": "prepositions"
+    },
+    {
+      "id": 456,
+      "ru": "ря́дом с коро́бкой",
+      "fr": "à côté de la boîte",
+      "category": "Les prépositions",
+      "source": "prepositions"
+    },
+    {
+      "id": 457,
+      "ru": "ме́жду коро́бками",
+      "fr": "entre les boîtes",
+      "category": "Les prépositions",
+      "source": "prepositions"
+    },
+    {
+      "id": 458,
+      "ru": "пе́ред коро́бкой",
+      "fr": "devant la boîte",
+      "category": "Les prépositions",
+      "source": "prepositions"
+    },
+    {
+      "id": 459,
+      "ru": "за коро́бкой",
+      "fr": "derrière la boîte",
+      "category": "Les prépositions",
+      "source": "prepositions"
+    },
+    {
+      "id": 460,
+      "ru": "сле́ва от коро́бки",
+      "fr": "à gauche de la boîte",
+      "category": "Les prépositions",
+      "source": "prepositions"
+    },
+    {
+      "id": 461,
+      "ru": "спра́ва от коро́бки",
+      "fr": "à droite de la boîte",
+      "category": "Les prépositions",
+      "source": "prepositions"
+    },
+    {
+      "id": 462,
+      "ru": "под мосто́м",
+      "fr": "sous le pont",
+      "category": "Les prépositions",
+      "source": "prepositions"
+    },
+    {
+      "id": 463,
+      "ru": "над мосто́м",
+      "fr": "au-dessus du pont",
+      "category": "Les prépositions",
+      "source": "prepositions"
+    },
+    {
+      "id": 464,
+      "ru": "ёлка",
+      "fr": "le sapin de Noël",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 465,
+      "ru": "гирля́нда",
+      "fr": "la guirlande",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 466,
+      "ru": "игру́шка",
+      "fr": "le jouet, ici la boule de Noël",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 467,
+      "ru": "игру́шки",
+      "fr": "les jouets, ici les boules de Noël",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 468,
+      "ru": "пода́рок",
+      "fr": "le cadeau",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 469,
+      "ru": "пода́рки",
+      "fr": "les cadeaux",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 470,
+      "ru": "мешо́к",
+      "fr": "le sac, la hotte",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 471,
+      "ru": "наряжа́ть ёлку",
+      "fr": "décorer le sapin",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 472,
+      "ru": "снежи́нка",
+      "fr": "le flocon de neige",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 473,
+      "ru": "снежи́нки",
+      "fr": "les flocons de neige",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 474,
+      "ru": "снегови́к",
+      "fr": "le bonhomme de neige",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 475,
+      "ru": "са́ни",
+      "fr": "le traîneau",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 476,
+      "ru": "Дед Моро́з",
+      "fr": "Ded Moroz (le Père Gel)",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 477,
+      "ru": "Снегу́рочка",
+      "fr": "Snégourotchka (la Fille des neiges)",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 478,
+      "ru": "танцева́ть",
+      "fr": "danser",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
+    },
+    {
+      "id": 479,
+      "ru": "води́ть хорово́д",
+      "fr": "faire la ronde",
+      "category": "Le Nouvel An",
+      "source": "nouvel_an"
     }
   ]
 }

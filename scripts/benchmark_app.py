@@ -29,6 +29,7 @@ def measure(history=10000, samples=12):
             db.executemany('INSERT INTO answers(user_id,run_id,position,word_id,correct,xp,day) VALUES(?,?,?,?,?,?,?)',
                            [(user,'benchmark-history',i,1,1,10,'2026-01-01') for i in range(history)])
             db.commit()
+        client.post('/courses/nombres/complete',data=dict(csrf=csrf))
         client.post('/start',data=dict(csrf=csrf,mode='copy'))
         results = {}
         original = sqlite3.connect

@@ -28,9 +28,11 @@
   <script src="{{ url_for('static',filename='feedback.js') }}" defer></script>
   <script src="{{ url_for('static',filename='writing.js') }}" defer></script>
   {% endif %}
-  {% if request.endpoint in ('practice','answer','next_question','vocabulary','alphabet','course','book_lesson','preferences') %}
+  {% if request.endpoint in ('practice','answer','next_question','vocabulary','alphabet','course','book_path','book_lesson','preferences') %}
   <script src="{{ url_for('static',filename='speech.js') }}" defer></script>
   {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static',filename='study.css') }}">
+  {% if request.endpoint in ('courses','course','book_path','book_lesson','training') %}<script defer src="{{ url_for('static',filename='study.js') }}"></script>{% endif %}
 </head>
 <body data-user-id="{{ account.id if account else '' }}" data-volume="{{ profile.volume }}" data-keyboard-open="{{ profile.keyboard_open }}" data-interface-url="{{ url_for('save_interface') if account else '' }}" data-sound="{{ profile.sound }}" data-voice="{{ profile.voice }}" data-speech-rate="{{ profile.speech_rate }}" data-browser-voice="{{ profile.browser_voice }}">
 <a href="#main" class="skip">Aller au contenu</a>
@@ -41,7 +43,7 @@
     {% for endpoint, icon, label, related in [
       ('home', '◈', 'Accueil', ()),
       ('book_path', '▥', 'Leçons', ('book_lesson', 'book_review')),
-      ('courses', '▤', 'Cours', ('course', 'course_reference', 'alphabet')),
+      ('courses', '▤', 'Fiches', ('course', 'course_reference', 'alphabet')),
       ('vocabulary', 'А', 'Vocabulaire', ()),
       ('training', '▦', 'Entraînements', ('practice', 'answer', 'next_question')),
       ('progress', '↗', 'Ma progression', ())
@@ -59,7 +61,7 @@
   </div>
 </aside>
 <div class="workspace">
-  <header class="topbar"><span><span class="flag">🇷🇺</span> Russe <span class="muted">/</span> <span class="tiny">Niveau débutant</span></span>{% include 'volume_control.html' %}{% include 'top_stats.html' %}{% if account %}<form class="header-logout" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="button logout-button" type="submit"><span aria-hidden="true">&#8618;</span> Se d&eacute;connecter</button></form>{% endif %}</header>
+  <header class="topbar"><span><span class="flag">🇷🇺</span> Russe <span class="muted">/</span> <span class="tiny">Niveau {{ stats.level }}</span></span>{% include 'volume_control.html' %}{% include 'top_stats.html' %}{% if account %}<form class="header-logout" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="button logout-button" type="submit"><span aria-hidden="true">&#8618;</span> Se d&eacute;connecter</button></form>{% endif %}</header>
   <main id="main" tabindex="-1">
     {% for message in get_flashed_messages() %}<div class="toast" role="status">{{ message }}</div>{% endfor %}
     {% block content %}{% endblock %}

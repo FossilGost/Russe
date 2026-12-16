@@ -19,10 +19,11 @@ from speech import AudioBusy, generate_audio, generate_offline_audio
 from data.book_lessons import book_answers, load_book_lessons, normalize_book_answer
 from data.catalog import read_book_lessons, read_courses, read_vocabulary, seed_catalog
 from data.courses import COURSES
+from data.fiches import build_sheets, sheet_lines
 from data.alphabet import LETTERS, BY_LETTER
-from data.learning import learning_state
+from data.learning import XP_PER_LEVEL, learning_state, sheet_level
 from data.appearance import COLORS
-from data.calendar_numbers import DAYS, MONTHS, DAYS_CATEGORY, MONTHS_CATEGORY, NUMBERS_CATEGORY
+from data.calendar_numbers import DAYS_CATEGORY, MONTHS_CATEGORY
 from storage import initialize, backup_database
 from postgres import Postgres, initialize_postgres
 from accounts import install_accounts
@@ -145,11 +146,21 @@ def create_app(test_config=None):
         return g.vocabulary_index
 
     def content_courses():
-        if not use_postgres:
-            return COURSES
         if "content_courses" not in g:
-            g.content_courses = read_courses(db())
+            source = read_courses(db()) if use_postgres else COURSES
+            g.content_courses = build_sheets(source, vocabulary_index())
+            xp = totals()["xp"]
+            for sheet in g.content_courses:
+                level = sheet_level(sheet)
+                threshold = (level - 1) * XP_PER_LEVEL
+                unlocked = not app.config["PROGRESSION_ENABLED"] or xp >= threshold
+                read = sheet["slug"] in completed_courses()
+                sheet["access"] = dict(level=level, xp=threshold, remaining=max(0, threshold-xp),
+                                       unlocked=unlocked or read, read=read, trainable=unlocked and read)
         return g.content_courses
+
+    def find_sheet(slug):
+        return next((item for item in content_courses() if item["slug"] == slug), None)
 
     def content_book_lessons():
         if "content_book_lessons" not in g:
@@ -262,7 +273,7 @@ def create_app(test_config=None):
             COALESCE(SUM(CASE WHEN attempts>0 AND due<=? THEN 1 ELSE 0 END),0) due
             FROM mastery WHERE user_id=?""",(today,user_id())).fetchone()
         g.stats = dict(xp=total["xp"], count=total["n"], accuracy=round(total["good"] / total["n"] * 100) if total["n"] else 0,
-                    level=1+total["xp"]//250, level_progress=total["xp"]%250, streak=streak,
+                    level=1+total["xp"]//XP_PER_LEVEL, level_progress=total["xp"]%XP_PER_LEVEL, streak=streak,
                     today=total["today"], mastered=mastery["learned"], due=mastery["due"],
                     sessions=db().execute("SELECT COUNT(*) FROM runs WHERE user_id=? AND finished IS NOT NULL", (user_id(),)).fetchone()[0])
         return g.stats
@@ -279,7 +290,7 @@ def create_app(test_config=None):
     def limit_account_work():
         if not g.get("user") or request.endpoint in (None, "static", "health"):
             return
-        audio_endpoints = ("audio", "letter_audio", "course_audio", "book_lesson_audio")
+        audio_endpoints = ("audio", "letter_audio", "course_audio", "book_lesson_audio", "sheet_audio", "passage_audio")
         policies = {**dict.fromkeys(audio_endpoints, (240, 60)), "start": (30, 600),
                     "export": (10, 60), "check_answer": (600, 60),
                     "answer": (180, 60), "next_question": (180, 60)}
@@ -312,23 +323,80 @@ def create_app(test_config=None):
         next_index = next_book_lesson_index()
         next_lesson = content_book_lessons()[next_index] if next_index < len(content_book_lessons()) else None
         return render_template("home.html", next_lesson=next_lesson, lesson_count=len(content_book_lessons()),
-                               completed_lessons=next_index, active_run=active_training())
+                               completed_lessons=next_index, active_run=active_training(), review_count=review_count())
+
+    def training_scope():
+        """Resolve the current account's eligible words once per request, including distractors."""
+        if "training_scope" not in g:
+            sheets = [s for s in content_courses() if s["words"] and s["access"]["trainable"]]
+            words = {w["id"]: w for sheet in sheets for w in sheet["words"]}
+            g.training_scope = SimpleNamespace(sheets=sheets, words=words,
+                                               ru={w["ru"] for w in words.values()},
+                                               fr={w["fr"] for w in words.values()})
+        return g.training_scope
+
+    def run_available(run):
+        # Older sessions may have been created before the reading prerequisite.
+        if run["finished"]:
+            return True
+        scope = training_scope()
+        questions = json.loads(run["questions"])
+        if not questions:
+            return False
+        slug = questions[0].get("sheet")
+        if slug and not any(s["slug"] == slug for s in scope.sheets):
+            return False
+        for question in questions:
+            if question["word_id"] not in scope.words:
+                return False
+            labels = scope.fr if question["kind"] == "quiz" and not question.get("choose_russian") else scope.ru
+            if not labels.issuperset(question.get("options", [])):
+                return False
+        return True
+
+    def review_count():
+        eligible = training_scope().words
+        return sum(row[0] in eligible for row in db().execute(
+            "SELECT word_id FROM mastery WHERE user_id=? AND due<=?", (user_id(), date.today().isoformat())))
 
     def active_training():
-        return db().execute("SELECT id FROM runs WHERE user_id=? AND finished IS NULL ORDER BY started DESC LIMIT 1",
-                            (user_id(),)).fetchone()
+        run = db().execute("SELECT id,questions,finished FROM runs WHERE user_id=? AND finished IS NULL ORDER BY started DESC LIMIT 1",
+                           (user_id(),)).fetchone()
+        return run if run and run_available(run) else None
+
+    def require_reading(sheet=None):
+        if sheet and sheet["access"]["remaining"] and app.config["PROGRESSION_ENABLED"]:
+            flash(f"Cet entraînement se débloque au niveau {sheet['access']['level']}.")
+            return redirect(url_for("courses"))
+        if sheet and course_available(sheet):
+            flash("Confirme la lecture de cette fiche avant de t’entraîner.")
+            return redirect(url_for("course", slug=sheet["slug"]))
+        flash("Lis une fiche déverrouillée et confirme sa lecture avant de t’entraîner.")
+        return redirect(url_for("courses"))
 
     @app.get("/entrainements")
     def training():
+        foundation = request.args.get("foundation")
+        if foundation:
+            sheet = find_sheet(foundation)
+            if not sheet or sheet["category"] or not course_available(sheet):
+                abort(404)
+            if not sheet["access"]["trainable"]:
+                return require_reading(sheet)
+            return render_template("foundation_test.html", sheet=sheet)
         category_stats = []
-        topics = progression()["topics"]
+        scope = training_scope()
         mastery = {r["word_id"]: r["chain"] for r in db().execute("SELECT * FROM mastery WHERE user_id=?", (user_id(),))}
-        for category in vocabulary_index().categories:
-            group = vocabulary_index().groups[category]
-            category_stats.append(dict(name=category, count=len(group), access=topics[category],
-                                       mastered=sum(mastery.get(w["id"], 0)>=3 for w in group)))
+        for category, group in vocabulary_index().groups.items():
+            eligible = [w for w in group if w["id"] in scope.words]
+            first = min((s for s in content_courses() if s["category"] == category and s["words"]),
+                        key=lambda s: s["access"]["level"], default=None)
+            access = dict(first["access"] if first else progression()["topics"][category],
+                          unlocked=bool(eligible))
+            category_stats.append(dict(name=category, count=len(eligible), access=access, first=first,
+                                       mastered=sum(mastery.get(w["id"], 0)>=3 for w in eligible)))
         category_stats.sort(key=lambda group: (group["access"]["xp"], group["name"]))
-        return render_template("training.html", groups=category_stats, active_run=active_training())
+        return render_template("training.html", groups=category_stats, sheets=scope.sheets, active_run=active_training(), review_count=review_count())
 
     @app.get("/courses")
     def courses():
@@ -336,7 +404,18 @@ def create_app(test_config=None):
         for item in content_courses():
             status = "available" if course_available(item) else "locked"
             course_groups[status].append(item)
+        for group in course_groups.values():
+            group.sort(key=lambda s: s["access"]["level"])
+        locked = course_groups["locked"]
+        next_access = locked[0]["access"] if locked else None
+        next_sheets = [s for s in locked if s["access"]["level"] == next_access["level"]]
+        last = session.get("last_sheet")
+        available = course_groups["available"]
+        resume = next((s for s in available if s["slug"] == last), None)
+        suggested = next((s for s in available if s["slug"] not in completed_courses()), None)
         return render_template("courses.html", courses=content_courses(), course_groups=course_groups,
+                               resume=resume, suggested=suggested, xp_per_level=XP_PER_LEVEL,
+                               next_access=next_access, next_sheets=next_sheets,
                                completed={item["slug"] for item in content_courses()} & completed_courses().keys())
 
     @app.get("/courses/reperes")
@@ -361,8 +440,11 @@ def create_app(test_config=None):
 
     @app.get("/courses/livre")
     def book_path():
-        return render_template("book_path.html", lessons=content_book_lessons(),
-                               next_index=next_book_lesson_index())
+        lessons = content_book_lessons()
+        if not lessons:
+            return render_template("book_path.html", lessons=[], next_index=0)
+        index = min(next_book_lesson_index(), len(lessons)-1)
+        return book_lesson(lessons[index]["slug"])
 
     @app.route("/courses/livre/<slug>", methods=["GET", "POST"])
     def book_lesson(slug):
@@ -433,10 +515,14 @@ def create_app(test_config=None):
                         quiz_answers[str(number)] = selection
                 if all(quiz_answers.get(str(number)) == question["correct"]
                        for number, question in enumerate(lesson["quiz"], 1)):
+                    before = totals()["xp"]
                     session.pop("book_quiz", None)
                     db().execute("INSERT INTO course_progress(user_id,slug,completed) VALUES(?,?,?) ON CONFLICT DO NOTHING",
                                  (user_id(), lesson["progress_key"], datetime.now().isoformat()))
                     db().commit()
+                    unlocked = sheet_unlocks(before, before + BOOK_LESSON_XP)
+                    if unlocked:
+                        flash(" · ".join(unlocked))
                     return redirect(url_for("book_lesson", slug=slug, section="resultats"), code=303)
                 session["book_quiz"] = dict(slug=slug, answers=quiz_answers)
                 if quiz_answers:
@@ -459,6 +545,7 @@ def create_app(test_config=None):
         quiz_correct = sum(quiz_answers.get(str(number)) == question["correct"]
                            for number, question in enumerate(lesson["quiz"], 1))
         return render_template("book_lesson.html", lesson=lesson, tabs=tabs, section=section, completed=completed,
+                               lessons=content_book_lessons(), next_index=next_index, groups=groups,
                                number=index + 1, count=len(content_book_lessons()), following=following,
                                total=len(exercise_numbers), results=results, quiz_answers=quiz_answers,
                                correct_count=sum(row["correct"] for row in results.values()), lesson_xp=BOOK_LESSON_XP,
@@ -471,50 +558,54 @@ def create_app(test_config=None):
         return redirect(url_for("book_lesson", slug=slug, section=request.args.get("section", "resultats")))
 
     def course_available(item):
-        return not item["category"] or progression()["topics"][item["category"]]["unlocked"] or item["slug"] in completed_courses()
+        return item["access"]["unlocked"]
+
+    def sheet_unlocks(before, after):
+        if not app.config["PROGRESSION_ENABLED"] or before // XP_PER_LEVEL == after // XP_PER_LEVEL:
+            return []
+        unlocked = [s["title"] for s in content_courses() if before < s["access"]["xp"] <= after
+                    and s["slug"] not in completed_courses()]
+        return [f"Niveau {1 + after // XP_PER_LEVEL}", *unlocked]
 
     @app.get("/courses/<slug>")
     def course(slug):
-        curriculum = content_courses()
+        curriculum = sorted(content_courses(), key=lambda s: s["access"]["level"])
         index = next((i for i, item in enumerate(curriculum) if item["slug"] == slug), None)
         if index is None:
             abort(404)
         item = curriculum[index]
         if not course_available(item):
-            access = progression()["topics"][item["category"]]
-            flash(f"Cours verrouillé : déblocage à {access['xp']} XP. Encore {access['remaining']} XP à gagner.")
+            access = item["access"]
+            flash(f"Fiche disponible au niveau {access['level']}. Encore {access['remaining']} XP à gagner.")
             return redirect(url_for("courses"))
-        examples = [vocabulary_index().normalized[normalize(value)] for value in item["examples"]]
-        reference = []
-        calendar_modes = ()
-        if item['category'] == NUMBERS_CATEGORY:
-            reference = sorted(vocabulary_index().groups[item['category']], key=lambda word:int(word['fr']))
-        elif item['category'] in (DAYS_CATEGORY, MONTHS_CATEGORY):
-            entries = DAYS if item['category'] == DAYS_CATEGORY else MONTHS
-            reference = [vocabulary_index().normalized[normalize(ru)] for ru,_ in entries]
-            learning_modes = progression()["modes"]
-            calendar_modes = [mode for mode in ("quiz", "copy", "listen_quiz", "type", "mixed", "dictation")
-                              if learning_modes[mode]["unlocked"]]
+        session["last_sheet"] = slug
+        examples = [vocabulary_index().normalized[normalize(value)] for value in item["examples"]
+                    if normalize(value) in vocabulary_index().normalized]
+        reference = item["words"] if item["category"] in (DAYS_CATEGORY, MONTHS_CATEGORY) else []
+        modes = [name for name, mode in progression()["modes"].items() if mode["unlocked"] and name != "review"]
+        lines = sheet_lines(item)
         following = curriculum[index + 1] if index + 1 < len(curriculum) else None
         return render_template("course.html", course=item, examples=examples,
-                               reference_words=reference, calendar_modes=calendar_modes,
-                               completed=db().execute("SELECT 1 FROM course_progress WHERE user_id=? AND slug=?", (user_id(), slug)).fetchone() is not None,
+                               reference_words=reference, calendar_modes=modes,
+                               audio_indexes={text: i for i, text in enumerate(lines)},
+                               completed=item["access"]["read"],
                                number=index + 1, count=len(curriculum),
-                               previous=curriculum[index - 1] if index else None,
+                               previous=next((x for x in reversed(curriculum[:index]) if course_available(x)), None),
                                following=following, following_unlocked=not following or course_available(following))
 
     @app.post("/courses/<slug>/complete")
     def complete_course(slug):
-        item = next((item for item in content_courses() if item["slug"] == slug), None)
+        item = find_sheet(slug)
         if item is None:
             abort(404)
         if not course_available(item):
-            flash("Ce cours est encore verrouillé. Gagne des XP sur les entraînements disponibles pour le débloquer.")
+            flash("Cette fiche est encore verrouillée. Gagne des XP pour la débloquer.")
             return redirect(url_for("courses"))
         db().execute("INSERT INTO course_progress(user_id,slug,completed) VALUES(?,?,?) ON CONFLICT DO NOTHING",
                      (user_id(), slug, datetime.now().isoformat()))
         db().commit()
-        flash("Cours marqué comme terminé. Tu peux le relire à tout moment.")
+        if not item["access"]["read"]:
+            flash("Fiche lue. Tu peux maintenant t’entraîner sur son contenu.")
         return redirect(url_for("course", slug=slug))
 
     @app.post("/settings/interface")
@@ -554,6 +645,17 @@ def create_app(test_config=None):
     def start():
         mode = request.form.get("mode", "mixed")
         category = request.form.get("category", "")
+        slug = request.form.get("sheet", "")
+        sheet = find_sheet(slug) if slug else None
+        if slug:
+            if not sheet or not sheet["words"] or (category and category != sheet["category"]):
+                abort(400)
+            if not course_available(sheet):
+                flash(f"Ce quiz se débloque au niveau {sheet['access']['level']}. Encore {sheet['access']['remaining']} XP.")
+                return redirect(url_for("courses"))
+            if not sheet["access"]["trainable"]:
+                return require_reading(sheet)
+            category = sheet["category"]
         if mode not in MODES or category and category not in vocabulary_index().categories:
             abort(400)
         learning = progression()
@@ -562,8 +664,13 @@ def create_app(test_config=None):
             required = max(item["xp"] for item in locks)
             flash(f"Ce quiz se débloque à {required} XP. Encore {required-learning['xp']} XP à gagner sur les exercices disponibles !")
             return redirect(url_for("training"))
-        unlocked_words = [w for w in vocabulary_index().words if learning["topics"][w["category"]]["unlocked"]]
-        pool = [w for w in unlocked_words if not category or w["category"] == category]
+        unlocked_words = list(training_scope().words.values())
+        pool = list(sheet["words"]) if sheet else [w for w in unlocked_words if not category or w["category"] == category]
+        if not pool:
+            first = min((s for s in content_courses() if s["category"] == category and s["words"]),
+                        key=lambda s: s["access"]["level"], default=None)
+            return require_reading(first)
+        choices_pool = pool if category and len(pool) >= 4 else unlocked_words
         records = {r["word_id"]: dict(r) for r in db().execute("SELECT * FROM mastery WHERE user_id=?", (user_id(),))}
         if mode == "review":
             pool = [w for w in pool if w["id"] in records and records[w["id"]]["due"] and records[w["id"]]["due"] <= date.today().isoformat()]
@@ -574,12 +681,28 @@ def create_app(test_config=None):
         # Prioritize due words, then unseen words, then already learned words.
         pool.sort(key=lambda w: 0 if (records.get(w["id"], {}).get("due") or "9999") <= date.today().isoformat() else (1 if not records.get(w["id"], {}).get("attempts") else 2))
         questions = []
-        for i, word in enumerate(pool[:settings()["length"]]):
+        sheet_test = bool(sheet and mode == "quiz")
+        limit = len(pool) if sheet_test else settings()["length"]
+        if sheet_test and sheet.get("verbs"):
+            # Two conjugated forms per verb, including the possession construction.
+            forms = {w["ru"]: w for w in pool}
+            pool = []
+            for v in sheet["verbs"]:
+                rows = [forms[ru] for ru, _ in v["rows"] if ru in forms]
+                random.shuffle(rows)
+                pool.extend(rows[:2])
+            random.shuffle(pool)
+        for word in pool[:limit]:
             # Exercise variety is not a security decision; run IDs use secrets.
             kind = random.choice(["quiz", "type"]) if mode in ("mixed", "review") else mode  # nosec B311
             options = []
-            if kind == "quiz":
-                distractors = [w for w in unlocked_words if w["fr"] != word["fr"]]
+            if sheet_test:
+                distractors = [w["ru"] for w in choices_pool if w["fr"] != word["fr"] and w["ru"] != word["ru"]]
+                random.shuffle(distractors)
+                options = [word["ru"], *distractors[:3]]
+                random.shuffle(options)
+            elif kind == "quiz":
+                distractors = [w for w in choices_pool if w["fr"] != word["fr"]]
                 near = [w for w in distractors if w["category"] == word["category"]]
                 random.shuffle(near)
                 random.shuffle(distractors)
@@ -592,8 +715,8 @@ def create_app(test_config=None):
                 random.shuffle(labels)
                 options = labels
             elif kind == "listen_quiz":
-                near = [w for w in unlocked_words if w["id"] != word["id"] and w["category"] == word["category"]]
-                rest = [w for w in unlocked_words if w["id"] != word["id"]]
+                near = [w for w in choices_pool if w["id"] != word["id"] and w["category"] == word["category"]]
+                rest = [w for w in choices_pool if w["id"] != word["id"]]
                 random.shuffle(near)
                 random.shuffle(rest)
                 options = [word["ru"]]
@@ -603,7 +726,18 @@ def create_app(test_config=None):
                     if len(options) == 4:
                         break
                 random.shuffle(options)
-            questions.append(dict(word_id=word["id"], kind=kind, options=options))
+            question = dict(word_id=word["id"], kind=kind, options=options)
+            if sheet_test:
+                question["choose_russian"] = True
+                if sheet["slug"] in ("questions", "mots-interrogatifs"):
+                    row = sheet["dialogues"][sheet["words"].index(word)]
+                    question["prompt"] = row[3].replace(row[0], "___", 1)
+                    question["translation"] = row[4]
+            questions.append(question)
+        if not questions:
+            abort(400)
+        if sheet:
+            questions[0]["sheet"] = slug
         run_id = secrets.token_hex(16)
         db().execute("INSERT INTO runs(id,user_id,mode,category,questions,started) VALUES(?,?,?,?,?,?)",
                      (run_id, user_id(), mode, category, json.dumps(questions), datetime.now().isoformat()))
@@ -619,6 +753,10 @@ def create_app(test_config=None):
                 session["run_id"] = run["id"]
         if not run:
             return None
+        if not run_available(run):
+            if request.endpoint == "practice":
+                flash("Cette session contient des mots de fiches à débloquer ou à lire. Tes résultats restent enregistrés.")
+            return None
         return dict(run)
 
     @app.get("/practice")
@@ -628,12 +766,14 @@ def create_app(test_config=None):
             return redirect(url_for("training"))
         questions = json.loads(run["questions"])
         if run["finished"]:
-            return render_template("result.html", run=run, length=len(questions))
+            return render_template("result.html", run=run, length=len(questions), sheet_slug=questions[0].get("sheet"))
         question = questions[run["position"]]
         word = vocabulary_index().by_id[question["word_id"]]
         feedback = json.loads(run["feedback"]) if run["feedback"] else None
         # Do not expose the answer for translation exercises before submission.
         public_word = dict(word) if question["kind"] != "type" or feedback else {"fr": word["fr"], "category": word["category"]}
+        if question.get("choose_russian") and not feedback:
+            public_word = {"fr": word["fr"], "category": word["category"]}
         if question["kind"] in ("dictation", "listen_quiz") and not feedback:
             public_word = {"id": word["id"]}
         return render_template("practice.html", run=run, question=question, word=public_word, feedback=feedback, length=len(questions))
@@ -681,9 +821,9 @@ def create_app(test_config=None):
             flash("Choisis une réponse ou saisis le mot en russe.")
             return redirect(url_for("practice"))
         correct = value == word["fr"] if question["kind"] == "quiz" else normalize(value, settings()["strict"]) == normalize(word["ru"], settings()["strict"])
-        combo = run["combo"]+1 if correct else 0
-        if question["kind"] == "listen_quiz":
+        if question["kind"] == "listen_quiz" or question.get("choose_russian"):
             correct = value in question["options"] and value == word["ru"]
+        combo = run["combo"]+1 if correct else 0
         xp = (10 if question["kind"] in ("quiz", "listen_quiz") else 15) + min(combo-1, 5)*2 if correct else 0
         old = db().execute("SELECT * FROM mastery WHERE user_id=? AND word_id=?", (user_id(), word["id"])).fetchone()
         chain = (old["chain"] if old else 0)+1 if correct else 0
@@ -695,6 +835,7 @@ def create_app(test_config=None):
         learning = progression()
         unlocks = [stage["title"] for stage in learning["stages"] if learning["xp"] < stage["xp"] <= learning["xp"]+xp]
         unlocks += [MODES[mode] for mode, access in learning["modes"].items() if learning["xp"] < access["xp"] <= learning["xp"]+xp]
+        unlocks += sheet_unlocks(learning["xp"], learning["xp"] + xp)
         feedback = json.dumps(dict(correct=correct, answer=word["ru"], french=word["fr"], input=value, xp=xp, auto_advance=auto_advance, lost_combo=run["combo"] if not correct else 0, unlocks=unlocks))
         db().execute("INSERT INTO answers(user_id,run_id,position,word_id,correct,xp,day) VALUES(?,?,?,?,?,?,?)",
                      (user_id(),run["id"],run["position"],word["id"],int(correct),xp,date.today().isoformat()))
@@ -772,8 +913,12 @@ def create_app(test_config=None):
             activity.append(dict(label=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"][day.weekday()], xp=xp, date=day.strftime("%d/%m")))
         maximum = max(50, max(a["xp"] for a in activity))
         history = [dict(r) for r in db().execute("SELECT * FROM runs WHERE user_id=? AND finished IS NOT NULL ORDER BY finished DESC LIMIT 10", (user_id(),))]
+        sheets = {s["slug"]: s for s in content_courses()}
         for run in history:
-            run["length"] = len(json.loads(run["questions"]))
+            questions = json.loads(run["questions"])
+            run["length"] = len(questions)
+            if questions and questions[0].get("sheet") in sheets:
+                run["category"] = sheets[questions[0]["sheet"]]["title"]
         completed = completed_courses()
         next_index = next_book_lesson_index()
         exercises = {item["slug"]: [] for item in content_book_lessons()}
@@ -791,7 +936,8 @@ def create_app(test_config=None):
                                 total=len(item["exercise_numbers"])))
         return render_template("progress.html", activity=activity, maximum=maximum, history=history,
                                lessons=lessons, completed_lessons=sum(item["completed"] for item in lessons),
-                               lesson_xp=BOOK_LESSON_XP)
+                               lesson_xp=BOOK_LESSON_XP, sheet_count=len(sheets),
+                               finished_sheets=len(sheets.keys() & completed.keys()))
 
     @app.route("/settings", methods=["GET", "POST"])
     def preferences():
@@ -854,9 +1000,26 @@ def create_app(test_config=None):
             abort(404)
         return serve_audio(entry[kind])
 
+    @app.get("/audio/fiche/<slug>/<int:line>")
+    def sheet_audio(slug, line):
+        sheet = find_sheet(slug)
+        if not sheet or not course_available(sheet):
+            abort(404)
+        lines = sheet_lines(sheet)
+        if line >= len(lines):
+            abort(404)
+        return serve_audio(lines[line])
+
+    @app.get("/audio/passage/<slug>/<int:part>")
+    def passage_audio(slug, part):
+        passages = readable_book_lesson(slug)["passages"]
+        if part >= len(passages):
+            abort(404)
+        return serve_audio(" ".join(row[1] for row in passages[part]))
+
     @app.get("/audio/course/<slug>/<int:pair>/<int:side>")
     def course_audio(slug, pair, side):
-        item = next((item for item in content_courses() if item["slug"] == slug), None)
+        item = find_sheet(slug)
         if item is None or pair >= len(item["listening_pairs"]) or side not in (0, 1) or not course_available(item):
             abort(404)
         _, words = item["listening_pairs"][pair]

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Entraînement · {{ sheet.title }}{% endblock %}
+{% block content %}
+<a class="text-button" href="{{ url_for('course',slug=sheet.slug) }}">← Revoir la fiche</a>
+<div class="page-heading"><div><p class="eyebrow">AUTOÉVALUATION · SANS XP</p><h1>{{ sheet.title }}</h1></div></div>
+<section class="panel study-notes">
+  <h2>{{ sheet.question }}</h2>
+  <label>Ta réponse<textarea rows="3" placeholder="Écris ta réponse avant de consulter la correction."></textarea></label>
+  <details><summary>Voir la correction</summary><p>{{ sheet.answer }}</p><p>{{ sheet.tip }}</p></details>
+</section>
+<a class="button outline" href="{{ url_for('training') }}">Tous les entraînements →</a>
+{% endblock %}

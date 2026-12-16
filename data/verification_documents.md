@@ -86,3 +86,11 @@ les nouvelles entrées (arrêter puis relancer `demarrer.bat`).
 - Les images « Вопросительные слова 2.jpg » et « Вопросительные слова 3.jpg » présentent les mêmes formes principales. La troisième ajoute les traductions françaises. La fiche « Вопросительные слова 4.jpg » présente aussi что, как et зачем. « Дни недели Где.jpg » fournit l’exemple Где мы бы́ли? — В понеде́льник — в шко́ле.
 - Le cours explique la différence entre кака́я et каку́ю par la fonction de су́мка dans deux questions. Il écrit на чём avec ё pour guider la lecture et montre que во что peut se traduire par « à quoi » avec игра́ть, selon le contexte.
 - Отку́да, les phrases d’application et l’exercice de révision complètent les fiches. Les images du dossier de sources restent intactes.
+
+## Nouvel An · 16 décembre 2026
+
+La page unique de « Новогодний_словарь_RU-FR.pdf » contient 16 entrées. Slovo conserve les paires singulier et pluriel et répartit les entrées 464 à 479 entre « Le sapin et les cadeaux » et « La neige et la fête ».
+
+- Les dessins du PDF montrent des boules de Noël pour игру́шка et игру́шки. Le sens général est « jouet » ou « jouets ». Les fiches précisent le contexte du sapin et distinguent ёлочная игру́шка (décoration de sapin) et ёлочный шар (boule de Noël).
+- Са́ни est un pluriel russe même lorsqu’on parle d’un seul traîneau. Le français conserve le singulier du document.
+- Les exemples, les explications et les illustrations de Slovo complètent le lexique. Les dessins du PDF ne sont pas repris et le fichier source reste intact.

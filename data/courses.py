@@ -343,3 +343,13 @@ QUESTION_WORDS_COURSE = lesson(
     ),
 )
 COURSES.append(QUESTION_WORDS_COURSE)
+
+NEW_YEAR_COURSE = lesson(
+    "nouvel-an", "Le Nouvel An", "Le Nouvel An", "Prépare la fête en russe.",
+    [("Un ou plusieurs ?", "Un cadeau se dit пода́рок. Pour plusieurs cadeaux, le о disparaît avant le к : пода́рки. Compare aussi игру́шка et игру́шки."),
+     ("Un jouet ou une décoration ?", "Игру́шка signifie « jouet ». Sur le sapin, ёлочная игру́шка désigne une décoration. Pour préciser que c’est une boule, dis ёлочный шар."),
+     ("Décorer le sapin", "Ёлка devient ёлку quand le sapin est l’objet du verbe : Мы наряжа́ем ёлку. Nous décorons le sapin.")],
+    ["ёлка", "пода́рок", "пода́рки"], "Comment dit-on « les cadeaux » ?", "Пода́рки.",
+    "Le ё de ёлка est déjà accentué. Prononce-le « yo ».",
+    source="fiche « Новогодний_словарь_RU-FR.pdf »")
+COURSES.append(NEW_YEAR_COURSE)

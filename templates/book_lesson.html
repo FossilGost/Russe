@@ -24,49 +24,86 @@
 </section>
 {% endmacro %}
 {% block content %}
-<div class="book-review">
-  <header class="book-screen-header">
-    <a class="text-button" href="{{ url_for('book_path') }}">← Leçons progressives</a>
-    <span>Leçon {{ number }} / {{ count }}{% if completed %} · ✓ Validée{% endif %}</span>
-  </header>
-  <h1>{{ lesson.title }}</h1>
-  <nav class="book-screen-sections book-lesson-tabs" aria-label="Onglets de la leçon">
-    {% for id, label in tabs.items() %}
-    <a href="{{ url_for('book_lesson', slug=lesson.slug, section=id) }}"
-       {% if section == id %}aria-current="page"{% endif %}>{{ label }}</a>
+{% set series = groups.keys()|list %}
+<div class="study-layout">
+  <aside class="panel study-menu">
+    <h2>Mon parcours</h2>
+    <p>{{ next_index }} / {{ lessons|length }} leçons validées</p>
+    <progress max="{{ count }}" value="{{ next_index }}" aria-label="Leçons validées"></progress>
+    <select class="study-select" data-lesson-picker aria-label="Choisir la leçon">
+      {% for item in lessons %}<option value="{{ url_for('book_lesson',slug=item.slug) }}" {% if item.slug==lesson.slug %}selected{% endif %} {% if loop.index0>next_index %}disabled{% endif %}>{{ loop.index }} · {{ item.title }} {{ '🔒' if loop.index0>next_index else '✓' if loop.index0<next_index }}</option>{% endfor %}
+    </select>
+    <nav aria-label="Leçons progressives">
+    {% for item in lessons %}
+      {% if loop.index0 > next_index %}
+      <div class="study-link muted-step"><span>🔒</span><div>{{ item.title }}<small>Valide la leçon {{ loop.index - 1 }}</small></div></div>
+      {% else %}
+      <a class="study-link" href="{{ url_for('book_lesson',slug=item.slug) }}" {% if item.slug==lesson.slug %}aria-current="page"{% endif %}>
+        <span>{{ '✓' if loop.index0 < next_index else loop.index }}</span><div>{{ item.title }}<small>{{ 'Validée · Revoir' if loop.index0 < next_index else 'En cours' }}</small></div>
+      </a>
+      {% endif %}
     {% endfor %}
-  </nav>
-
+    </nav>
+    <p>{{ 'Parcours terminé · Revois tes leçons à ton rythme.' if next_index==count else 'Réussis le quiz pour débloquer la leçon suivante.' }}</p>
+  </aside>
+  <div class="study-main">
+    <div class="study-banner">
+      <div><small>LEÇON {{ number }} / {{ count }}{% if completed %} · ✓ VALIDÉE{% endif %}</small>
+      <h1>{{ lesson.title }} <span lang="ru">{{ lesson.title_ru }}</span></h1><p>{{ lesson.goal }}</p></div>
+      <img src="{{ url_for('static',filename='mascot.svg') }}" alt="">
+    </div>
+    {% set end = 'resultats' if completed else 'validation' %}
+    <nav class="study-steps panel" aria-label="Étapes de la leçon">
+      {% for key, label in [('texte','Lire et écouter'),('cours','Comprendre'),(series[0] if series else none,'S’exercer'),(end,'Résultats' if completed else 'Valider')] if key %}
+      <a href="{{ url_for('book_lesson',slug=lesson.slug,section=key) }}" {% if key==section or (group and key==series[0]) or (key==end and section=='validation') %}aria-current="step"{% endif %}>0{{ loop.index }} · {{ label }}</a>
+      {% endfor %}
+    </nav>
   {% if section == 'texte' %}
-  <section class="panel book-screen-card">
-    <h2>Texte et traduction</h2>
+  <section class="panel study-reading" data-passages="{{ lesson.slug }}">
+    <div class="study-line"><h2>Texte et traduction</h2><div class="study-tools">
+      <label><input type="checkbox" checked data-show="translations"> Traduction</label>
+      <label><input type="checkbox" data-show="roman"> Translittération</label>
+    </div></div>
     {% for lines in lesson.passages %}
-    <h3>Passage {{ loop.index }}</h3>
-    {{ bilingual_dialogue(lesson.slug, lines) }}
+    <article data-passage>
+      <div class="study-line"><h3>Passage {{ loop.index }} sur {{ lesson.passages|length }}</h3>
+      <button class="button outline" type="button" data-speak="{{ lines|map(attribute=1)|join(' ') }}" data-audio-url="{{ url_for('passage_audio',slug=lesson.slug,part=loop.index0) }}" data-speech-fallback="offline">▶ Tout écouter</button></div>
+      {{ bilingual_dialogue(lesson.slug, lines) }}
+      <div class="study-line">
+        {% if not loop.first %}<button class="button outline" data-move="-1">← Précédent</button>{% else %}<span></span>{% endif %}
+        {% if not loop.last %}<button class="button primary" data-move="1">Passage suivant →</button>
+        {% else %}<a class="button primary" href="{{ url_for('book_lesson',slug=lesson.slug,section='cours') }}">Comprendre →</a>{% endif %}
+      </div>
+    </article>
     {% endfor %}
+    <p id="speech-status" role="status"></p>
   </section>
   {% elif section == 'cours' %}
   <section class="panel book-screen-card">
-    <h2>Leçon</h2>
+    <h2>Les points à retenir</h2>
     {% if lesson.pronunciation %}
-    <h3>Prononciation</h3>
-    <ol class="book-review-list">{% for note in lesson.pronunciation %}<li>{{ note }}</li>{% endfor %}</ol>
+    <details class="study-rule"><summary>Prononciation</summary>
+    <ol class="book-review-list">{% for note in lesson.pronunciation %}<li>{{ note }}</li>{% endfor %}</ol></details>
     {% endif %}
     <h3>Grammaire</h3>
-    <dl class="book-review-grammar">
-      {% for heading, text in lesson.sections %}<dt lang="ru">{{ heading }}</dt><dd>{{ text }}</dd>{% endfor %}
-    </dl>
+    {% for heading, text in lesson.sections %}
+    <details class="study-rule" {% if loop.first %}open{% endif %}><summary lang="ru">{{ heading }}</summary><p>{{ text }}</p></details>
+    {% endfor %}
     {% if lesson.vocabulary %}<h3>Vocabulaire</h3><p>{{ lesson.vocabulary }}</p>{% endif %}
     {% if lesson.proverb %}
     <h3>Expression</h3>
     <p><strong lang="ru">{{ lesson.proverb[0] }}</strong><br>{{ lesson.proverb[1] }}</p>
     {% endif %}
   </section>
+  <a class="button primary study-forward" href="{{ url_for('book_lesson',slug=lesson.slug,section=series[0] if series else end) }}">{{ 'S’exercer' if series else tabs[end] }} →</a>
   {% elif group %}
+  <nav class="study-series" aria-label="Séries d’exercices">
+    {% for key in series %}<a class="button {{ 'primary' if section==key else 'outline' }}" href="{{ url_for('book_lesson',slug=lesson.slug,section=key) }}">Série {{ loop.index }}</a>{% endfor %}
+  </nav>
   <section class="panel book-screen-card">
     <h2>{{ tabs[section] }}</h2>
     {% if group_answered %}{{ correction_score(group_correct, group_answered, group['items']|length) }}{% endif %}
-    <form method="post" data-book-answer>
+    <form method="post" action="{{ url_for('book_lesson',slug=lesson.slug,section=section) }}" data-book-answer>
       <input type="hidden" name="csrf" value="{{ csrf_token }}">
       {% if group.language == 'ru' and group['items']|selectattr('answers', 'defined')|list %}{% include 'russian_keyboard.html' %}{% endif %}
       <ol class="book-review-exercises">
@@ -115,6 +152,8 @@
       <div class="book-answer-actions"><button class="button primary" type="submit">Corriger l’exercice</button></div>
     </form>
   </section>
+  {% set after=series.index(section)+1 %}
+  <a class="button outline study-forward" href="{{ url_for('book_lesson',slug=lesson.slug,section=series[after] if after<series|length else end) }}">{{ 'Série suivante' if after<series|length else tabs[end] }} →</a>
   {% elif section == 'validation' %}
   <section class="panel book-screen-card">
     <h2>Quiz de validation</h2>
@@ -123,7 +162,7 @@
     <a class="button outline" href="{{ url_for('book_lesson', slug=lesson.slug, section='resultats') }}">Voir les résultats</a>
     {% else %}
     {% if quiz_answers %}{{ correction_score(quiz_correct, quiz_answers|length, lesson.quiz|length) }}{% endif %}
-    <form method="post" data-book-answer>
+    <form method="post" action="{{ url_for('book_lesson',slug=lesson.slug,section=section) }}" data-book-answer>
       <input type="hidden" name="csrf" value="{{ csrf_token }}">
       <ol class="book-review-exercises">
         {% for question in lesson.quiz %}
@@ -135,6 +174,7 @@
           </fieldset>
           {% if selection is not none %}
           <p class="book-answer-result {{ 'correct' if selection == question.correct else 'incorrect' }}">{{ '✓ Bonne réponse' if selection == question.correct else '✕ Réponse incorrecte' }}</p>
+          {% if question.explanation %}<p>{{ question.explanation }}</p>{% endif %}
           {% elif quiz_answers %}
           <p class="book-answer-result unanswered">○ Sans réponse</p>
           {% endif %}
@@ -158,5 +198,6 @@
     {% if following %}<div class="book-answer-actions"><a class="button primary" href="{{ url_for('book_lesson', slug=following.slug) }}">Leçon suivante →</a></div>{% endif %}
   </section>
   {% endif %}
+  </div>
 </div>
 {% endblock %}

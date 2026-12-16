@@ -122,6 +122,7 @@ class SecurityTests(unittest.TestCase):
     def test_client_user_id_cannot_target_another_account(self):
         self.register(self.client, "alice")
         self.post(self.client, "/settings", name="CONFIDENTIEL_ALICE", goal=150, length=10)
+        self.post(self.client, "/courses/nombres/complete")
         self.post(self.client, "/start", mode="copy")
         alice = self.client.get("/export").get_json()
         bob = self.app.test_client()
@@ -159,6 +160,7 @@ class SecurityTests(unittest.TestCase):
 
     def test_work_limits_preserve_data_and_return_retry_after(self):
         self.register(self.client)
+        self.post(self.client, "/courses/nombres/complete")
         for _ in range(30):
             self.assertEqual(self.post(self.client, "/start", mode="copy").status_code, 302)
         response = self.post(self.client, "/start", mode="copy")

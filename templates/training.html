@@ -2,9 +2,10 @@
 {% block title %}Entraînements{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <div><h1>Entraînements</h1><p>Choisis une activité ou travaille les mots d’un thème.</p></div>
+  <div><h1>Entraînements</h1><p>Les activités utilisent uniquement les mots des fiches déverrouillées et lues.</p></div>
   {% if active_run %}<a class="button primary" href="{{ url_for('practice') }}">Reprendre ma session →</a>{% endif %}
 </div>
+{% if sheets %}
 <div class="training-actions">
   <form action="{{ url_for('start') }}" method="post">
     <input type="hidden" name="csrf" value="{{ csrf_token }}">
@@ -14,8 +15,31 @@
   <form action="{{ url_for('start') }}" method="post">
     <input type="hidden" name="csrf" value="{{ csrf_token }}">
     <input type="hidden" name="mode" value="review">
-    <button class="button outline">Réviser mes mots{% if stats.due %} · {{ stats.due }}{% endif %}</button>
+    <button class="button outline">Réviser mes mots{% if review_count %} · {{ review_count }}{% endif %}</button>
   </form>
 </div>
+{% else %}
+<section class="panel training-sheet">
+  <h2>Commence par une fiche</h2>
+  <p>Choisis une fiche de vocabulaire, puis clique sur « J’ai lu cette fiche » en bas de page.</p>
+  <a class="button primary" href="{{ url_for('courses',access='available') }}">Voir les fiches accessibles →</a>
+</section>
+{% endif %}
+{% if sheets and request.args.get('access')!='locked' %}
+<section class="panel training-sheet">
+  <h2>S’entraîner sur une fiche</h2>
+  <p>Choisis une fiche pour travailler uniquement son contenu.</p>
+  <form method="post" class="study-tools" action="{{ url_for('start') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <label>Fiche<select name="sheet">
+    {% for theme,items in sheets|groupby('theme') %}<optgroup label="{{ theme }}">
+      {% for item in items %}<option value="{{ item.slug }}" data-link="{{ url_for('course',slug=item.slug) }}" {% if item.slug==session.get('last_sheet') %}selected{% endif %}>{{ item.title }}</option>{% endfor %}
+    </optgroup>{% endfor %}
+    </select></label>
+    <label>Activité<select name="mode">{% for mode in ('quiz','copy','listen_quiz','type','mixed','dictation') if learning.modes[mode].unlocked %}<option value="{{ mode }}">{{ 'Test de la fiche' if mode=='quiz' else modes[mode] }}</option>{% endfor %}</select></label>
+    <button class="button primary">Démarrer →</button><a class="button outline" data-show-sheet href="{{ url_for('courses') }}">Voir la fiche</a>
+  </form>
+</section>
+{% endif %}
 {% include 'training_catalog.html' %}
 {% endblock %}

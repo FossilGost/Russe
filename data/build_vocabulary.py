@@ -11,6 +11,8 @@ else:
     from calendar_numbers import supplement_rows
 
 SOURCES = {
+    "nouvel_an": "Новогодний_словарь_RU-FR.pdf",
+    "fiches": "Complément pédagogique Slovo · questions et verbes au présent",
     "calendar_numbers": "Complément pédagogique Slovo demandé : jours de la semaine, mois de l’année et nombres de 0 à 100",
     "prepositions": "Complément pédagogique : prépositions russes courantes et exemples contextualisés (ajout à la demande)",
     "consonnes": "fiche_pedagogique_consonnes.pdf",
@@ -325,6 +327,83 @@ ROWS = """
 по у́лице|le long de la rue|Les prépositions|prepositions
 """
 
+FICHE_WORDS = [
+    ('кто', 'Qui ?', 'Questions'),
+    ('ско́лько', 'Combien ?', 'Questions'),
+    ('чей', 'À qui ? (masculin)', 'Questions'),
+    ('чьё', 'À qui ? (neutre)', 'Questions'),
+    ('како́й', 'Quel ? (masculin)', 'Questions'),
+    ('кака́я', 'Quelle ? (féminin)', 'Questions'),
+    ('каку́ю', 'Quelle ? (féminin à l’accusatif)', 'Questions'),
+    ('каки́е', 'Quels ? Quelles ? (pluriel)', 'Questions'),
+    ('во что', 'En quoi ? Dans quoi ?', 'Questions'),
+    ('о чём', 'À propos de quoi ?', 'Questions'),
+    ('о ком', 'À propos de qui ?', 'Questions'),
+    ('на чём', 'Sur quoi ?', 'Questions'),
+    ('гото́вить', 'préparer, cuisiner', 'Les verbes'),
+    ('у меня́ есть', 'j’ai (possession)', 'Les verbes'),
+    ('я гото́влю', 'je prépare', 'Les verbes'),
+    ('ты гото́вишь', 'tu prépares', 'Les verbes'),
+    ('он гото́вит', 'il prépare', 'Les verbes'),
+    ('мы гото́вим', 'nous préparons', 'Les verbes'),
+    ('вы гото́вите', 'vous préparez', 'Les verbes'),
+    ('они́ гото́вят', 'ils préparent', 'Les verbes'),
+    ('я иду́', 'je vais', 'Les verbes'),
+    ('ты идёшь', 'tu vas', 'Les verbes'),
+    ('он идёт', 'il va', 'Les verbes'),
+    ('мы идём', 'nous allons', 'Les verbes'),
+    ('вы идёте', 'vous allez', 'Les verbes'),
+    ('они́ иду́т', 'ils vont', 'Les verbes'),
+    ('я де́лаю', 'je fais', 'Les verbes'),
+    ('ты де́лаешь', 'tu fais', 'Les verbes'),
+    ('он де́лает', 'il fait', 'Les verbes'),
+    ('мы де́лаем', 'nous faisons', 'Les verbes'),
+    ('вы де́лаете', 'vous faites', 'Les verbes'),
+    ('они́ де́лают', 'ils font', 'Les verbes'),
+    ('у тебя́ есть', 'tu as', 'Les verbes'),
+    ('у него́ есть', 'il a', 'Les verbes'),
+    ('у нас есть', 'nous avons', 'Les verbes'),
+    ('у вас есть', 'vous avez', 'Les verbes'),
+    ('у них есть', 'ils ont', 'Les verbes'),
+]
+
+
+PLACE_WORDS = [
+    ("в коро́бке", "dans la boîte"),
+    ("на коро́бке", "sur la boîte"),
+    ("под коро́бкой", "sous la boîte"),
+    ("над коро́бкой", "au-dessus de la boîte"),
+    ("ря́дом с коро́бкой", "à côté de la boîte"),
+    ("ме́жду коро́бками", "entre les boîtes"),
+    ("пе́ред коро́бкой", "devant la boîte"),
+    ("за коро́бкой", "derrière la boîte"),
+    ("сле́ва от коро́бки", "à gauche de la boîte"),
+    ("спра́ва от коро́бки", "à droite de la boîte"),
+    ("под мосто́м", "sous le pont"),
+    ("над мосто́м", "au-dessus du pont"),
+]
+
+
+NEW_YEAR_WORDS = [
+    ("ёлка", "le sapin de Noël"),
+    ("гирля́нда", "la guirlande"),
+    ("игру́шка", "le jouet, ici la boule de Noël"),
+    ("игру́шки", "les jouets, ici les boules de Noël"),
+    ("пода́рок", "le cadeau"),
+    ("пода́рки", "les cadeaux"),
+    ("мешо́к", "le sac, la hotte"),
+    ("наряжа́ть ёлку", "décorer le sapin"),
+    ("снежи́нка", "le flocon de neige"),
+    ("снежи́нки", "les flocons de neige"),
+    ("снегови́к", "le bonhomme de neige"),
+    ("са́ни", "le traîneau"),
+    ("Дед Моро́з", "Ded Moroz (le Père Gel)"),
+    ("Снегу́рочка", "Snégourotchka (la Fille des neiges)"),
+    ("танцева́ть", "danser"),
+    ("води́ть хорово́д", "faire la ronde"),
+]
+
+
 def build_catalog():
     words = []
     for line in ROWS.strip().splitlines():
@@ -341,6 +420,12 @@ def build_catalog():
         word = dict(id=len(words)+1,ru=ru,fr=fr,category=category,source=source)
         words.append(word)
         known[key] = word
+    for ru, fr, category in FICHE_WORDS:
+        words.append(dict(id=len(words)+1, ru=ru, fr=fr, category=category, source="fiches"))
+    for ru, fr in PLACE_WORDS:
+        words.append(dict(id=len(words)+1, ru=ru, fr=fr, category="Les prépositions", source="prepositions"))
+    for ru, fr in NEW_YEAR_WORDS:
+        words.append(dict(id=len(words)+1, ru=ru, fr=fr, category="Le Nouvel An", source="nouvel_an"))
     return dict(sources=SOURCES, words=words)
 
 

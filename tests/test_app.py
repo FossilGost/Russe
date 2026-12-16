@@ -4,11 +4,14 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 
-from app import BY_ID, CATALOG, THEMES, WORDS, create_app, normalize
+from app import BY_ID, CATALOG, LOCAL_VOCABULARY, THEMES, WORDS, create_app, normalize
 from speech import generate_audio
 from data.book_lessons import load_book_lessons
 from data.courses import COURSES
+from data.fiches import build_sheets
 from data.alphabet import LETTERS
+
+SHEETS = build_sheets(COURSES, LOCAL_VOCABULARY)
 
 
 class SlovoTests(unittest.TestCase):
@@ -29,6 +32,11 @@ class SlovoTests(unittest.TestCase):
     def post(self, path, **data):
         return self.client.post(path, data={"csrf": self.csrf, **data}, follow_redirects=True)
 
+    def read_sheet(self, slug="nombres"):
+        path = "/courses/" + slug
+        self.assertEqual(self.client.get(path).status_code, 200)
+        return self.post(path + "/complete").get_data(as_text=True)
+
     def run_record(self):
         import sqlite3
         with self.client.session_transaction() as session:
@@ -36,6 +44,42 @@ class SlovoTests(unittest.TestCase):
         with sqlite3.connect(self.app.config["DATABASE"]) as db:
             db.row_factory = sqlite3.Row
             return dict(db.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone())
+
+    def test_question_feedback_keeps_the_complete_bilingual_prompt(self):
+        for slug in ("questions", "mots-interrogatifs"):
+            self.read_sheet(slug)
+            self.post("/start", sheet=slug, mode="quiz")
+            run = self.run_record()
+            for position, question in enumerate(json.loads(run["questions"])):
+                data = dict(run_id=run["id"], position=position)
+                prompt = self.client.get("/practice").get_data(as_text=True)
+                self.assertIn(question["prompt"], prompt)
+                self.assertIn(question["translation"], prompt)
+                self.assertNotIn("<mark>", prompt)
+                word = BY_ID[question["word_id"]]["ru"]
+                answer = word if position % 2 else next(o for o in question["options"] if o != word)
+                response = self.post("/answer", answer=answer, **data).get_data(as_text=True)
+                self.assertIn(question["prompt"].replace("___", f"<mark>{word.capitalize()}</mark>"), response)
+                self.assertIn(question["translation"], response)
+                self.assertIn(f'data-auto-speak="{run["id"]}:{position}"', response)
+                self.assertIn('data-correct="yes"' if answer == word else 'data-correct="no"', response)
+                self.post("/next", **data)
+
+    def test_copy_pronounces_each_prompt_and_then_the_correction(self):
+        self.read_sheet()
+        self.post("/start", mode="copy", sheet="nombres")
+        run = self.run_record()
+        for position, question in enumerate(json.loads(run["questions"])[:2]):
+            word = BY_ID[question["word_id"]]["ru"]
+            prompt = self.client.get("/practice").get_data(as_text=True)
+            self.assertEqual(prompt.count('data-auto-listen="1"'), 1)
+            self.assertRegex(prompt, f'data-speak="{word}"[^>]+data-auto-listen="1"')
+            self.assertNotIn("data-auto-speak=", prompt)
+            data = dict(run_id=run["id"], position=position)
+            correction = self.post("/answer", answer=word, **data).get_data(as_text=True)
+            self.assertNotIn("data-auto-listen=", correction)
+            self.assertEqual(correction.count("data-auto-speak="), 1)
+            self.post("/next", **data)
 
     def test_pages_and_search(self):
         for route in ["/", "/vocabulary", "/alphabet", "/progress", "/settings", "/export", "/courses/reperes", "/entrainements"]:
@@ -90,7 +134,7 @@ class SlovoTests(unittest.TestCase):
             notes = self.client.get(f"{lesson_url}?section=cours").get_data(as_text=True)
             self.assertIn("Prononciation", notes)
             self.assertIn("Grammaire", notes)
-            self.assertEqual(notes.count('<dt lang="ru">'), len(lesson["sections"]))
+            self.assertEqual(notes.count('<summary lang="ru">'), len(lesson["sections"]))
             validation = {f"answer_{i}": question["correct"] for i, question in enumerate(lesson["quiz"], 1)}
             response = self.post(f"{lesson_url}?section=validation", **validation).get_data(as_text=True)
             self.assertIn("Résultats de la leçon", response)
@@ -107,7 +151,7 @@ class SlovoTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
             self.assertEqual(generate.call_args.args[:3], (lessons[1]["examples"][0][0], "svetlana", "slow"))
         self.assertIn(f"{len(lessons)} / {len(lessons)} leçons validées", self.client.get(path).get_data(as_text=True))
-        self.assertIn(f"0 / {len(COURSES)} COURS TERMINÉS", self.client.get("/courses").get_data(as_text=True))
+        self.assertIn(f"0 / {len(SHEETS)} FICHES TERMINÉES", self.client.get("/courses").get_data(as_text=True))
         self.assertEqual(len(self.client.get("/export").get_json()["courses"]), len(lessons))
 
         self.post("/logout")
@@ -165,22 +209,84 @@ class SlovoTests(unittest.TestCase):
         index = self.client.get("/courses")
         self.assertEqual(index.status_code, 200)
         index_body = index.get_data(as_text=True)
-        for course in COURSES:
+        self.check_sheet_batch(SHEETS[:25], index_body)
+
+    def test_remaining_sheets_link_to_practice(self):
+        self.check_sheet_batch(SHEETS[25:], self.client.get("/courses").get_data(as_text=True))
+
+    def check_sheet_batch(self, batch, index_body):
+        for course in batch:
             path = "/courses/" + course["slug"]
             self.assertIn(path, index_body)
             response = self.client.get(path)
             self.assertEqual(response.status_code, 200, path)
             body = response.get_data(as_text=True)
-            self.assertIn(course["question"], body)
-            self.assertIn(course["answer"], body)
+            self.assertIn(course["title"], body)
+            self.assertNotIn("lesson-check", body)
+            self.assertNotIn("Accéder au test", body)
+            self.assertIn("J’ai lu cette fiche", body)
+            body = self.read_sheet(course["slug"])
+            if course["words"]:
+                self.assertIn('name="sheet" value="'+course["slug"]+'"', body)
+                self.assertIn('Accéder au test', body)
             self.assertIn('data-speech-rate="slow"', body)
+            if not course["category"]:
+                test = self.client.get("/entrainements",query_string={"foundation":course["slug"]})
+                self.assertIn(course["question"],test.get_data(as_text=True))
+                self.assertIn(course["answer"],test.get_data(as_text=True))
             if course["category"]:
                 self.assertIn('value="' + course["category"] + '"', body)
-                self.post("/start", mode="mixed", category=course["category"])
+                response = self.post("/start", mode="mixed", category=course["category"], sheet=course["slug"])
+                self.assertEqual(response.status_code, 200, path)
                 questions = json.loads(self.run_record()["questions"])
                 self.assertTrue(questions)
-                self.assertTrue(all(BY_ID[q["word_id"]]["category"] == course["category"] for q in questions))
+                self.assertTrue({q["word_id"] for q in questions} <= {w["id"] for w in course["words"]})
         self.assertEqual(self.client.get("/courses/inconnu").status_code, 404)
+
+    def test_sheet_quiz_scope_grading_and_restart(self):
+        self.assertEqual(self.post("/start", sheet="unknown", mode="quiz").status_code, 400)
+        self.assertEqual(self.post("/start", sheet="questions", category="Les verbes", mode="quiz").status_code, 400)
+        for slug,count in [("questions",8),("mots-interrogatifs",8),("verbes",8),("nombres",11),("nombres-10",10)]:
+            self.read_sheet(slug)
+            sheet = next(s for s in SHEETS if s["slug"] == slug)
+            response = self.post("/start", sheet=slug, mode="quiz")
+            self.assertEqual(response.status_code, 200)
+            run = self.run_record()
+            questions = json.loads(run["questions"])
+            self.assertEqual(questions[0]["sheet"], slug)
+            self.assertEqual(len(questions), count)
+            scope = {w["ru"] for w in sheet["words"]}
+            for q in questions:
+                self.assertEqual(len(set(q["options"])), 4)
+                self.assertLessEqual(set(q["options"]), scope)
+                self.assertIn(BY_ID[q["word_id"]]["ru"], q["options"])
+                if sheet["category"] == "Questions":
+                    self.assertIn("___", q["prompt"])
+            first = questions[0]
+            self.post("/answer",run_id=run["id"],position=0,answer=BY_ID[first["word_id"]]["ru"])
+            self.assertEqual(self.run_record()["correct"],1)
+        for i, question in enumerate(questions):
+            if i:
+                self.post("/answer", run_id=run["id"], position=i, answer=BY_ID[question["word_id"]]["ru"])
+            response = self.post("/next", run_id=run["id"], position=i)
+        self.assertIn('name="sheet" value="nombres-10"',response.get_data(as_text=True))
+
+    def test_book_workspace_and_passage_access(self):
+        page = self.client.get("/courses/livre").get_data(as_text=True)
+        for text in ("Mon parcours", "Lire et écouter", "Comprendre", "S’exercer", "Valider", "Tout écouter"):
+            self.assertIn(text, page)
+        self.assertEqual(page.count("<article data-passage>"), 3)
+        self.assertEqual(self.client.get("/audio/passage/qui-est-ce/0").status_code,404)
+        self.assertEqual(self.client.get("/audio/passage/la-maison/3").status_code,404)
+        fixture = Path(self.tmp.name)/"study.mp3"
+        fixture.write_bytes(b"ID3-test")
+        with patch("app.generate_audio", return_value=fixture) as audio:
+            with self.client.get("/audio/passage/la-maison/0") as response:
+                self.assertEqual(response.status_code,200)
+                self.assertIn("Ива́н",audio.call_args.args[0])
+            with self.client.get("/audio/fiche/questions/0") as response:
+                self.assertEqual(response.status_code,200)
+                self.assertEqual(audio.call_args.args[0],"Кто")
 
     def test_hard_and_soft_consonants_lesson_audio_and_completion(self):
         slug = "consonnes-dures-et-molles"
@@ -208,7 +314,7 @@ class SlovoTests(unittest.TestCase):
             self.assertEqual(self.client.get(f"/audio/course/{slug}/0/0?voice=inconnue").status_code, 400)
             self.assertEqual(generate.call_count, 16)
         completed = self.post(lesson_url + "/complete").get_data(as_text=True)
-        self.assertIn("Tu as terminé ce cours", completed)
+        self.assertIn("Tu as terminé cette fiche", completed)
 
     def test_catalog_is_curated_and_unique(self):
         self.assertGreater(len(WORDS), 100)
@@ -237,10 +343,10 @@ class SlovoTests(unittest.TestCase):
         fixture = Path(self.tmp.name) / "calendar-phrase.mp3"
         fixture.write_bytes(b"ID3-calendar-phrase")
         for slug,category,count in [('nombres',NUMBERS_CATEGORY,101),('jours-semaine',DAYS_CATEGORY,7),('mois-annee',MONTHS_CATEGORY,12)]:
-            body=self.client.get('/courses/'+slug).get_data(as_text=True)
-            self.assertIn('Toute la liste, dans l’ordre',body)
-            self.assertEqual(body.count('class="reference-russian"'),count)
+            body=self.read_sheet(slug)
             if category in sample_forms:
+                self.assertIn('Toute la liste, dans l’ordre',body)
+                self.assertEqual(body.count('class="reference-russian"'),count)
                 self.assertIn('<th scope="col">Pour dire quand</th>', body)
                 self.assertIn(f'<td lang="ru">{sample_forms[category]}</td>', body)
                 phrase_url = f"/audio/course/{slug}/1/0"
@@ -251,6 +357,10 @@ class SlovoTests(unittest.TestCase):
                         self.assertEqual(response.mimetype, "audio/mpeg")
             else:
                 self.assertNotIn("Pour dire quand", body)
+                parts = [s for s in SHEETS if s['category']==category]
+                self.assertEqual([len(s['words']) for s in parts], [11]+[10]*9)
+                self.assertEqual([int(w['fr']) for s in parts for w in s['words']], list(range(count)))
+                self.assertEqual(body.count('data-pick="'),11)
             for mode in ('quiz','type','copy','listen_quiz','dictation','mixed'):
                 self.post('/start',mode=mode,category=category)
                 run=self.run_record()
@@ -279,6 +389,7 @@ class SlovoTests(unittest.TestCase):
         self.assertIn("Ты готов?", body)
         self.assertNotIn("Ты готовит?", body)
         for category in ("Être au présent", "Avoir au présent", "Phrases et intonation", "Les possessifs", "Les prépositions"):
+            self.read_sheet(next(s["slug"] for s in SHEETS if s["category"]==category))
             for mode in ("quiz", "type", "copy", "mixed"):
                 self.assertEqual(self.post("/start", mode=mode, category=category).status_code, 200)
                 run = self.run_record()
@@ -298,6 +409,7 @@ class SlovoTests(unittest.TestCase):
         self.assertNotEqual(normalize("мой"), normalize("мои"))
 
     def test_listening_hides_hints_and_reveals_illustrated_correction(self):
+        self.read_sheet()
         for mode in ("dictation", "listen_quiz"):
             body = self.post("/start", mode=mode).get_data(as_text=True)
             run = self.run_record()
@@ -353,6 +465,7 @@ class SlovoTests(unittest.TestCase):
         self.assertIn('Page 1',self.client.get('/vocabulary?page=invalid').get_data(as_text=True))
 
     def test_practice_fragments_and_static_cache_remain_private_and_fresh(self):
+        self.read_sheet()
         import re
         self.post('/start',mode='copy')
         full = self.client.get('/practice').get_data(as_text=True)
@@ -372,6 +485,7 @@ class SlovoTests(unittest.TestCase):
             self.assertNotIn('immutable',response.headers['Cache-Control'])
 
     def test_every_mode_scores_and_finishes_without_duplicates(self):
+        self.read_sheet()
         self.post("/settings", name="Test", goal=50, length=5)
         for mode in ["quiz", "type", "copy", "mixed", "dictation", "listen_quiz"]:
             self.assertEqual(self.post("/start", mode=mode).status_code, 200)
@@ -404,6 +518,7 @@ class SlovoTests(unittest.TestCase):
         self.assertEqual(self.client.get("/progress").status_code, 200)
 
     def test_combo_reward_and_interruption_keep_earned_xp(self):
+        self.read_sheet()
         self.post("/start", mode="quiz")
         for index in range(2):
             run = self.run_record()
@@ -421,6 +536,7 @@ class SlovoTests(unittest.TestCase):
         self.assertEqual(json.loads(run["feedback"])["lost_combo"], 2)
 
     def test_review_and_answer_not_exposed(self):
+        self.read_sheet()
         self.assertIn("Aucun mot", self.post("/start", mode="review").get_data(as_text=True))
         self.post("/start", mode="type")
         run = self.run_record()
@@ -438,6 +554,7 @@ class SlovoTests(unittest.TestCase):
         self.assertEqual(questions[0]["word_id"], word["id"])
 
     def test_csrf_settings_favorites_and_stale_form(self):
+        self.read_sheet()
         self.assertEqual(self.client.post("/start", data={"mode":"quiz"}).status_code, 400)
         self.assertEqual(self.post("/settings", goal=9999, length=10).status_code, 400)
         self.post("/settings", name="<script>alert(1)</script>", goal=100, length=5, strict="on")
@@ -532,6 +649,7 @@ class SlovoTests(unittest.TestCase):
         self.assertEqual(saved['accent_color'],'slate')
 
     def test_live_writing_check_does_not_score_or_reveal_answer(self):
+        self.read_sheet()
         self.post("/start", mode="type")
         run = self.run_record()
         word = BY_ID[json.loads(run["questions"])[0]["word_id"]]
@@ -546,6 +664,7 @@ class SlovoTests(unittest.TestCase):
         self.assertTrue(self.post("/check-answer", answer=word["ru"], **data).get_json()["stale"])
 
     def test_empty_enter_answer_is_corrected_spoken_and_can_advance(self):
+        self.read_sheet()
         self.post("/start", mode="copy")
         run = self.run_record()
         word = BY_ID[json.loads(run["questions"])[0]["word_id"]]
@@ -561,6 +680,7 @@ class SlovoTests(unittest.TestCase):
         self.assertIn('id="russian-input"', self.client.get("/practice").get_data(as_text=True))
 
     def test_seamless_session_returns_each_view_without_redirects(self):
+        self.read_sheet()
         self.post("/settings", name="Test", goal=50, length=5)
         self.post("/start", mode="copy")
         for position in range(5):

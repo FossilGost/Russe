@@ -1,34 +1,86 @@
 {% extends 'base.html' %}
 {% from 'locked_content.html' import lock %}
 {% from 'access_filter.html' import access_filter %}
-{% block title %}Cours par thème{% endblock %}
+{% block title %}Mes fiches{% endblock %}
 {% block content %}
-<div class="page-heading">
-  <div><h1>Cours par thème</h1><p>Consulte les explications et écoute les exemples du thème qui t’intéresse.</p></div>
-  <span class="count-tag">{{ completed|length }} / {{ courses|length }} COURS TERMINÉS</span>
-</div>
+{% set selected = request.args.get('access') if request.args.get('access') in course_groups else none %}
+<div class="page-heading"><h1>Mes fiches</h1><span class="count-tag">{{ completed|length }} / {{ courses|length }} FICHES TERMINÉES</span></div>
 {% include 'course_navigation.html' %}
-{% set selected = request.args.get('access') %}
-{% set selected = selected if selected in course_groups else none %}
-{{ access_filter('courses', selected, 'Filtrer les cours') }}
-{% for status, title in [('available', 'Cours déverrouillés'), ('locked', 'Cours verrouillés')] if not selected or selected == status %}
-{% set locked = status == 'locked' %}
-{% if course_groups[status] %}
-<section class="access-section" id="courses-{{ status }}">
-  <h3>{{ title }}</h3>
-  <div class="course-grid">
-    {% for course in course_groups[status] %}
-    {% if locked %}<article class="panel course-card quiz-locked course-locked" aria-label="{{ course.title }} · cours verrouillé">{% else %}<a class="panel course-card" href="{{ url_for('course',slug=course.slug) }}">{% endif %}
-      <span class="tiny">{{ 'Fondations' if not course.category else course.category }}</span><h4>{{ course.title }}</h4>
-      {% if locked %}{{ lock(learning.topics[course.category], 'Cours') }}{% endif %}<p>{{ course.goal }}</p>
-      {% if course.slug in completed %}<span class="completed-course">✓ Terminé</span>{% endif %}
-      {% if not locked %}<span class="course-open">Lire le cours <span aria-hidden="true">→</span></span>{% endif %}
-    {% if locked %}</article>{% else %}</a>{% endif %}
-    {% endfor %}
+<section class="panel sheet-level" aria-label="Progression des fiches">
+  <div class="study-line"><h2>Niveau {{ stats.level }}</h2>
+    <strong>{{ course_groups.available|length }} / {{ courses|length }} fiches accessibles</strong>
   </div>
+  {% if next_access %}
+  <progress value="{{ stats.level_progress }}" max="{{ xp_per_level }}" aria-label="Progression du niveau {{ stats.level }}"></progress>
+  <div class="study-line"><span>{{ stats.level_progress }} / {{ xp_per_level }} XP dans ce niveau</span>
+    <strong>Encore {{ next_access.remaining }} XP pour débloquer {{ next_sheets|length }} fiche{{ 's' if next_sheets|length > 1 }}</strong></div>
+  <details><summary>Niveau {{ next_access.level }} · Voir les prochaines fiches</summary>
+    <ul>{% for s in next_sheets %}<li>{{ s.title }}</li>{% endfor %}</ul>
+  </details>
+  {% else %}<p>✓ Toutes les fiches sont accessibles.</p>{% endif %}
 </section>
-{% elif selected == 'locked' %}
-<p>Tous les cours sont déverrouillés.</p>
+{% set current = resume or suggested %}
+{% if current and not selected %}
+<div class="study-banner">
+  <div><small>{{ 'REPRENDRE MA FICHE' if resume else 'POUR COMMENCER' }}</small>
+  <h2>{{ current.title }}</h2><p>{{ current.goal }}</p>
+  <a class="button light" href="{{ url_for('course',slug=current.slug) }}">{{ 'Continuer' if resume else 'Découvrir' }} →</a></div>
+  <img src="{{ url_for('static',filename='mascot.svg') }}" alt="">
+</div>
 {% endif %}
-{% endfor %}
+<div class="study-layout" data-catalog>
+  <aside class="panel study-menu">
+    <h2>Explorer les fiches</h2>
+    <select class="study-select" data-theme-picker aria-label="Choisir un thème">
+      <option value="">Toutes les fiches</option>
+      {% for theme in courses|map(attribute='theme')|unique %}<option>{{ theme }}</option>{% endfor %}
+    </select>
+    <nav aria-label="Thèmes">
+      <button class="study-link" data-filter="" aria-pressed="true">Toutes les fiches</button>
+      {% for theme in courses|map(attribute='theme')|unique %}
+      <button class="study-link" data-filter="{{ theme }}" aria-pressed="false">{{ theme }}</button>
+      {% endfor %}
+    </nav>
+  </aside>
+  <div class="study-main">
+    <div class="study-line">
+      <input type="search" aria-label="Rechercher une fiche" placeholder="Rechercher en français ou en russe…">
+      <select class="level-picker" aria-label="Filtrer par niveau" data-level-picker>
+        <option value="">Tous les niveaux</option>
+        {% for level in courses|map(attribute='access.level')|unique|sort %}<option value="{{ level }}">Niveau {{ level }}</option>{% endfor %}
+      </select>
+      {{ access_filter('courses',selected,'Filtrer les fiches') }}
+    </div>
+    {% for status, title in [('available','Fiches déverrouillées'),('locked','Fiches verrouillées')] if not selected or selected==status %}
+    {% set locked = status=='locked' %}
+    {% if course_groups[status] %}
+    <section id="courses-{{ status }}" data-filter-group>
+      <h2>{{ title }}</h2>
+      {% for theme in course_groups[status]|map(attribute='theme')|unique %}
+      <div class="panel sheet-list" data-theme-name="{{ theme }}">
+        <h3>{{ theme }}</h3>
+        {% for item in course_groups[status] if item.theme==theme %}
+        <article class="sheet-row {{ 'course-locked' if locked }}" data-level="{{ item.access.level }}" data-search="{{ item.title }} {{ item.goal }} {{ item.category or '' }} {{ theme }} {% for w in item.words %}{{ w.ru }} {{ w.fr }} {% endfor %}">
+          <div><span class="sheet-rank">Niveau {{ item.access.level }}</span><strong>{{ item.title }}</strong>
+          <small>{% if item.verbs %}4 verbes · Préparer, aller, faire et avoir{% elif item.words %}{{ item.words|length }} entrées · {{ item.words[:3]|map(attribute='ru')|join(', ') }}…{% else %}{{ item.goal }}{% endif %}</small>
+          {% if item.slug in completed %}<small class="completed-course">✓ Lue</small>{% endif %}</div>
+          {% if locked %}{{ lock(item.access, 'Fiche') }}
+          {% else %}
+          <div class="study-tools"><a href="{{ url_for('course',slug=item.slug) }}" class="button outline">{{ 'Revoir' if item.access.read else 'Lire la fiche' }} →</a>
+          {% if not item.access.trainable %}<small>{{ 'Test après lecture' if not item.access.read else 'Test au niveau ' ~ item.access.level }}</small>
+          {% elif item.words and learning.topics[item.category].unlocked %}
+          <form method="post" action="{{ url_for('start') }}"><input type="hidden" name="csrf" value="{{ csrf_token }}"><input type="hidden" name="sheet" value="{{ item.slug }}"><button class="button primary" name="mode" value="quiz" aria-label="Test · {{ item.title }}">Test →</button></form>
+          {% elif not item.category %}<a class="button primary" href="{{ url_for('training',foundation=item.slug) }}">Test →</a>
+          {% endif %}</div>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </section>
+    {% elif locked %}<p>Toutes les fiches sont déverrouillées.</p>{% endif %}
+    {% endfor %}
+    <p hidden data-empty role="status">Aucune fiche pour cette sélection.</p>
+  </div>
+</div>
 {% endblock %}

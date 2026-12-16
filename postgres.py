@@ -1,4 +1,5 @@
 """PostgreSQL connection and one-time transfer from the previous SQLite store."""
+import json
 import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
@@ -119,6 +120,33 @@ def initialize_postgres(db, sqlite_path, seed_content):
     if not migration_done(db, "initial-content-v1"):
         seed_content(db)
         mark_migration(db, "initial-content-v1")
+    if not migration_done(db, "fiche-vocabulary-v1"):
+        catalog = json.loads(Path(__file__).with_name("data").joinpath("vocabulary.json").read_text("utf-8"))
+        db.execute("INSERT INTO vocabulary_sources VALUES (?, ?) ON CONFLICT DO NOTHING",
+                   ("fiches", catalog["sources"]["fiches"]))
+        for word in catalog["words"]:
+            if word["source"] == "fiches":
+                db.execute("INSERT INTO vocabulary(id,ru,fr,category,source) VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING",
+                           tuple(word[key] for key in ("id", "ru", "fr", "category", "source")))
+        mark_migration(db, "fiche-vocabulary-v1")
+    if not migration_done(db, "place-vocabulary-v1"):
+        catalog = json.loads(Path(__file__).with_name("data").joinpath("vocabulary.json").read_text("utf-8"))
+        db.executemany("INSERT INTO vocabulary(id,ru,fr,category,source) VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING",
+                       (tuple(w[k] for k in ("id", "ru", "fr", "category", "source"))
+                        for w in catalog["words"] if 452 <= w["id"] <= 463))
+        mark_migration(db, "place-vocabulary-v1")
+    if not migration_done(db, "nouvel-an-v1"):
+        from data.courses import NEW_YEAR_COURSE
+        catalog = json.loads(Path(__file__).with_name("data").joinpath("vocabulary.json").read_text("utf-8"))
+        db.execute("INSERT INTO vocabulary_sources VALUES (?, ?) ON CONFLICT DO NOTHING",
+                   ("nouvel_an", catalog["sources"]["nouvel_an"]))
+        db.executemany("INSERT INTO vocabulary(id,ru,fr,category,source) VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING",
+                       (tuple(w[k] for k in ("id", "ru", "fr", "category", "source"))
+                        for w in catalog["words"] if w["source"] == "nouvel_an"))
+        db.execute("""INSERT INTO courses (slug, position, content)
+            SELECT ?, COALESCE(MAX(position), 0) + 1, ? FROM courses
+            ON CONFLICT (slug) DO NOTHING""", (NEW_YEAR_COURSE["slug"], Jsonb(NEW_YEAR_COURSE)))
+        mark_migration(db, "nouvel-an-v1")
     if not migration_done(db, "course-mots-interrogatifs-v1"):
         db.execute("""INSERT INTO courses (slug, position, content)
             SELECT ?, COALESCE(MAX(position), 0) + 1, ? FROM courses
